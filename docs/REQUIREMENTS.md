@@ -138,3 +138,17 @@ Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Num
 | FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern. | Use Case | UC-03 Album umbenennen | S1 · S2 |
 | FA-09 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album nach einer Bestätigungsabfrage zusammen mit den enthaltenen Fotos zu löschen. | Use Case | UC-04 Album löschen | S2 · S1 · S4 |
 | FA-10 | Das System muss der Nutzerin die Möglichkeit bieten, ein Foto nach einer Bestätigungsabfrage aus dem geöffneten Album zu entfernen. | Use Case | UC-06 Foto entfernen | S1 · S2 |
+
+
+
+## 4. Nichtfunktionale Anforderungen
+
+Jede NFA hat eine Bedingung und eine Messgröße, damit sie prüfbar ist.
+
+| ID | Merkmal | Anforderung | Messgröße | Stakeholder |
+|---|---|---|---|---|
+| NFA-01 | Performance | Wenn eine Nutzerin ein Album mit 100 Fotos öffnet, darf es höchstens 3 Sekunden dauern, bis alle Fotos angezeigt sind. | ≤ 3 s vom Öffnen bis zum letzten sichtbaren Foto, gemessen auf einem Referenz-Laptop des Teams | S1 |
+| NFA-02 | Zuverlässigkeit | Wenn das System eine Aktion an einem Album oder Foto ablehnt oder das Speichern einer Änderung scheitert, muss der gespeicherte Stand derselbe sein wie vor der Aktion. | 0 Abweichungen zwischen gespeichertem Stand vorher und nachher, in jedem Fehlerfall-Test | S1 · S3 |
+| NFA-03 | Wartbarkeit | Wenn sich ein Grenzwert ändert (Anzahl Fotos je Album, Länge von Albumname, Titel oder Beschreibung, Dateigröße, Dateitypen), muss er an genau einer Stelle im Code änderbar sein, ohne dass die Oberfläche angepasst wird. | je Grenzwert 1 geänderte Stelle im Code und 0 geänderte Oberflächen-Klassen · die Unit-Tests der Regeln laufen ohne Oberfläche in < 30 s | S2 · S3 |
+| NFA-04 | Datenschutz | Wenn die Nutzerin das Löschen eines Albums oder das Entfernen eines Fotos bestätigt hat, dürfen in der lokalen Datenhaltung der App nach Abschluss der Aktion keine Bilddaten mehr vorhanden sein, die nur zu diesem Album oder Foto gehörten. | 0 verbleibende Bilddaten direkt nach Abschluss der Aktion | S4 |
+| NFA-05 | Benutzbarkeit | Wenn eine Testperson aus der Zielgruppe die App zum ersten Mal und ohne Anleitung benutzt, muss sie ein Album anlegen können. | mindestens 4 von 5 Testpersonen schaffen es in < 60 s | S1 |
