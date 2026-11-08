@@ -22,7 +22,7 @@ Anforderungen an das Photo Album (Software Engineering II.1, Block 2).
 
 ### 1.2 Systemgrenze
 
-![Kontextdiagramm Photo Album](kontextdiagramm.svg)
+![Kontextdiagramm Photo Album](design/kontextdiagramm.svg)
 
 **Im System:** Albumverwaltung, Fotoverwaltung, Geschäftsregeln, Oberfläche als Desktop-App mit lokaler Datenhaltung.
 
@@ -42,3 +42,21 @@ Anforderungen an das Photo Album (Software Engineering II.1, Block 2).
 - **Nur Nachbarn mit Schnittstelle:** Die übrigen Stakeholder (1.1) stellen Anforderungen, tauschen aber nichts mit der App aus.
 
 **Bewusst außerhalb des Auftrags – wird nicht gebaut:** Cloud · Login · Chat · Bezahlen · Teilen von Alben oder Fotos.
+
+## 2. Use Cases
+
+### 2.1 Use-Case-Diagramm
+
+![Use-Case-Diagramm Photo Album](design/use-case-diagramm.svg)
+
+**Korrekturen gegenüber dem Diagramm auf Folie 12**
+
+| Korrektur | Grund |
+|---|---|
+| ergänzt: Album umbenennen, Album löschen, Foto entfernen, Foto beschreiben | fehlten gegenüber der Pflichtfunktionalität |
+| entfernt: „Eingaben validieren“ | kein Ziel der Nutzerin, sondern ein Schritt in anderen Use Cases |
+| entfernt: „Beschreibung per KI vorschlagen“ und Akteur KI-Dienst | die KI-Funktion wird nicht gebaut, nur entworfen |
+| Dateisystem ist kein Akteur | technische Umgebung ohne eigenes Ziel |
+| „Foto anzeigen“ ist Teil von „Album anzeigen“ | ein eigener Use Case wäre ein Zusatz-Feature |
+
+Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeitet ist der zentrale Ablauf UC-05 „Foto hinzufügen“.
