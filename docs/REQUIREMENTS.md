@@ -60,3 +60,33 @@ Anforderungen an das Photo Album (Software Engineering II.1, Block 2).
 | „Foto anzeigen“ ist Teil von „Album anzeigen“ | ein eigener Use Case wäre ein Zusatz-Feature |
 
 Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeitet ist der zentrale Ablauf UC-05 „Foto hinzufügen“.
+
+### 2.2 UC-05 Foto hinzufügen
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | Die Nutzerin legt ein Foto von ihrem Computer in ein Album, um es dort wiederzufinden. |
+| Primärakteur | Nutzerin |
+| Auslöser | Nutzerin wählt im geöffneten Album „Foto hinzufügen“. |
+| Vorbedingung | Ein Album ist geöffnet. |
+| Nachbedingung (Erfolg) | Das Album enthält das neue Foto. Die Originaldatei ist unverändert. |
+| Nachbedingung (Fehler) | Das Album ist unverändert; eine fachliche Meldung wurde angezeigt. |
+
+| Nr. | Standardablauf |
+|---|---|
+| 1 | Nutzerin wählt im geöffneten Album „Foto hinzufügen“. |
+| 2 | System zeigt eine Dateiauswahl. |
+| 3 | Nutzerin wählt eine Bilddatei aus. |
+| 4 | System liest die Datei und prüft, ob es ein Bild ist. |
+| 5 | System prüft, ob das Foto schon im Album ist und ob die maximale Anzahl erreicht ist. |
+| 6 | System speichert das Foto im Album und zeigt es in der Albumansicht an. |
+
+| Nr. | Alternativablauf |
+|---|---|
+| 3a | Nutzerin bricht die Dateiauswahl ab → Album unverändert, keine Meldung |
+| 4a | Datei nicht lesbar → Meldung, Album unverändert |
+| 4b | Datei ist kein Bild → Meldung, Album unverändert |
+| 4c | Datei größer als 50 MB → Meldung, Album unverändert |
+| 5a | Foto bereits im Album → Ablehnung mit Grund, Album unverändert |
+| 5b | Album enthält bereits 100 Fotos → Ablehnung mit Grund, Album unverändert |
+| 6a | Speichern scheitert → Meldung, keine halb gespeicherten Daten, Album unverändert |
