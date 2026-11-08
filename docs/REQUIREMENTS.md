@@ -121,12 +121,20 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 
 ## 3. Funktionale Anforderungen
 
-FA-01 bis FA-03 sind aus UC-05 „Foto hinzufügen“ abgeleitet, FA-04 und FA-05 aus den Geschäftsregeln. Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Nummer.
+FA-01 bis FA-03 sind aus UC-05 „Foto hinzufügen“ abgeleitet, FA-04 und FA-05 aus den Geschäftsregeln.
+A-06 bis FA-10 aus den übrigen Use Cases. Alle sind nach der SOPHIST-Satzschablone formuliert.
+Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Nummer.
+
 
 | ID | Anforderung | Kategorie | Herkunft | Stakeholder |
 |---|---|---|---|---|
 | FA-01 | Das System muss das Hinzufügen eines Fotos nur in einem geöffneten Album ermöglichen. | Vorbedingung | UC-05: Ein Album ist geöffnet. | S2 · S1 |
-| FA-02 | Das System muss beim Hinzufügen prüfen, ob die ausgewählte Datei ein Bild ist. | Systemschritt | UC-05: Nr. 4: System liest die Datei und prüft, ob es ein Bild ist. | S2 · S1 |
+| FA-02 | Wenn die ausgewählte Datei nicht lesbar ist, kein Bild im Format JPEG oder PNG ist oder größer als 50 MB ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | Systemschritt | UC-05: Nr. 4: und Alternativabläufe 4a–4c | S2 · S1 |
 | FA-03 | Wenn das ausgewählte Foto bereits im Album enthalten ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | Alternativablauf | UC-05: Nr. 5a: Foto bereits im Album | S2 · S1 |
 | FA-04 | Wenn das geöffnete Album bereits 100 Fotos enthält, muss das System das Hinzufügen eines weiteren Fotos ablehnen, den Grund anzeigen und das Album unverändert lassen. | Geschäftsregel | UC-05: Nr. 5b: Ein Album enthält höchstens 100 Fotos | S2 |
-| FA-05 | Das System muss der Nutzerin die Möglichkeit bieten, einem Foto einen Titel mit höchstens 100 Zeichen zu geben. | Geschäftsregel | UC-07: Nr. 4: Ein Fototitel hat höchstens 100 Zeichen. | S2 · S1 |
+| FA-05 | Das System muss der Nutzerin die Möglichkeit bieten, einem Foto einen Titel mit höchstens 100 Zeichen und eine Beschreibung mit höchstens 500 Zeichen zu geben. Titel und Beschreibung dürfen jeweils leer bleiben. | Geschäftsregel | UC-07: Nr. 4 und Alternativabläufe 4a–4b | S2 · S1 |
+| FA-06 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album mit einem nicht leeren Namen von höchstens 50 Zeichen anzulegen. | Use Case | UC-01 Album erstellen | S1 · S2 |
+| FA-07 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album zu öffnen und die darin enthaltenen Fotos anzusehen. | Use Case | UC-02 Album anzeigen | S1 · S2 |
+| FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern. | Use Case | UC-03 Album umbenennen | S1 · S2 |
+| FA-09 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album nach einer Bestätigungsabfrage zusammen mit den enthaltenen Fotos zu löschen. | Use Case | UC-04 Album löschen | S2 · S1 · S4 |
+| FA-10 | Das System muss der Nutzerin die Möglichkeit bieten, ein Foto nach einer Bestätigungsabfrage aus dem geöffneten Album zu entfernen. | Use Case | UC-06 Foto entfernen | S1 · S2 |
