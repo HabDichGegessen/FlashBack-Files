@@ -152,11 +152,88 @@ Jede NFA hat eine Bedingung und eine Messgröße, damit sie prüfbar ist.
 
 Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then. Die Art zeigt, ob ein Normal-, Grenz- oder Fehlerfall geprüft wird.
 
-| ID | FA | Art | Given | When | Then |
-|---|---|---|---|---|---|
-| AK-04.1 | FA-04 | Normal | Album A mit 2 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | Foto wird hinzugefügt; Album hat 3 Fotos |
-| AK-04.2 | FA-04 | Grenze | Album A mit 99 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | Foto wird hinzugefügt; Album hat 100 Fotos |
-| AK-04.3 | FA-04 | Fehler | Album A mit 100 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | abgelehnt; Hinweis, dass das Album voll ist; Album hat weiter 100 Fotos |
-| AK-05.1 | FA-05 | Normal | Foto A ohne Titel | Nutzerin gibt den Titel „Strand“ ein und speichert | Titel „Strand“ ist gespeichert und sichtbar |
-| AK-05.2 | FA-05 | Grenze | Foto A mit Titel „Alt“ | Nutzerin gibt einen Titel mit genau 100 Zeichen ein und speichert | neuer Titel ist gespeichert |
-| AK-05.3 | FA-05 | Fehler | Foto A mit Titel „Alt“ | Nutzerin gibt einen Titel mit 101 Zeichen ein und speichert | abgelehnt; Hinweis, dass der Titel zu lang ist; Titel bleibt „Alt“ |
+**FA-01 · Foto nur im geöffneten Album hinzufügen**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-01.1 | Normal | Album A ist geöffnet | Nutzerin wählt „Foto hinzufügen“ | Dateiauswahl wird angezeigt |
+| AK-01.2 | Fehler (Vorbedingung) | Albenübersicht wird angezeigt, kein Album ist geöffnet | Nutzerin sucht in der Albenübersicht nach „Foto hinzufügen“ | Aktion „Foto hinzufügen“ wird nicht angeboten |
+
+**FA-02 · Datei prüfen**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-02.1 | Normal | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine lesbare JPEG-Datei unter 50 MB | Foto wird hinzugefügt; Album hat 3 Fotos |
+| AK-02.2 | Fehler | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine Datei, die kein Bild ist | abgelehnt; Hinweis, dass nur JPEG und PNG erlaubt sind; Album hat weiter 2 Fotos |
+| AK-02.3 | Fehler | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine Datei, die nicht gelesen werden kann | abgelehnt; Hinweis, dass die Datei nicht lesbar ist; Album hat weiter 2 Fotos |
+| AK-02.4 | Fehler (Sicherheit) | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine Datei mit der Endung `.jpg`, die kein Bild ist | abgelehnt; Hinweis wie AK-02.2; Album hat weiter 2 Fotos |
+| AK-02.5 | Grenze | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine PNG-Datei mit genau 50 MB | Foto wird hinzugefügt |
+| AK-02.6 | Grenze | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine PNG-Datei mit 50 MB + 1 Byte | abgelehnt; Hinweis, dass die Datei zu groß ist; Album hat weiter 2 Fotos |
+
+**FA-03 · Kein Foto doppelt im Album**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-03.1 | Normal | Album A enthält Foto A | Nutzerin wählt Foto B | Foto B wird hinzugefügt |
+| AK-03.2 | Fehler | Album A enthält Foto A | Nutzerin wählt Foto A erneut | abgelehnt; Hinweis, dass das Foto schon im Album ist; Anzahl unverändert |
+| AK-03.3 | Normal | Foto A liegt in Album A | Nutzerin fügt Foto A zu Album B hinzu | Foto A wird hinzugefügt |
+| AK-03.4 | Fehler | Album A enthält Foto A | Nutzerin wählt eine Kopie von Foto A mit gleichem Inhalt, aber anderem Dateinamen | abgelehnt; Hinweis, dass das Foto schon im Album ist; Anzahl unverändert |
+
+**FA-04 · Höchstens 100 Fotos je Album**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-04.1 | Normal | Album A mit 2 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | Foto wird hinzugefügt; Album hat 3 Fotos |
+| AK-04.2 | Grenze | Album A mit 99 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | Foto wird hinzugefügt; Album hat 100 Fotos |
+| AK-04.3 | Fehler | Album A mit 100 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | abgelehnt; Hinweis, dass das Album voll ist; Album hat weiter 100 Fotos |
+
+**FA-05 · Titel und Beschreibung**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-05.1 | Normal | Foto A ohne Titel | Nutzerin gibt den Titel „Strand“ ein und speichert | Titel „Strand“ ist gespeichert und sichtbar |
+| AK-05.2 | Grenze | Foto A mit Titel „Alt“ | Nutzerin gibt einen Titel mit genau 100 Zeichen ein und speichert | neuer Titel ist gespeichert |
+| AK-05.3 | Fehler | Foto A mit Titel „Alt“ | Nutzerin gibt einen Titel mit 101 Zeichen ein und speichert | abgelehnt; Hinweis, dass der Titel zu lang ist; Titel bleibt „Alt“ |
+| AK-05.4 | Grenze | Foto A mit Titel „Alt“ und Beschreibung „Alt“ | Nutzerin löscht Titel und Beschreibung komplett und speichert | gespeichert; Foto hat weder Titel noch Beschreibung |
+| AK-05.5 | Grenze | Foto A ohne Titel und ohne Beschreibung | Nutzerin gibt eine Beschreibung mit genau 500 Zeichen ein und speichert | Beschreibung ist gespeichert; Titel bleibt leer |
+| AK-05.6 | Fehler | Foto A mit Beschreibung „Alt“ | Nutzerin gibt eine Beschreibung mit 501 Zeichen ein und speichert | abgelehnt; Hinweis, dass die Beschreibung zu lang ist; Beschreibung bleibt „Alt“ |
+
+**FA-06 · Album anlegen**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-06.1 | Normal | Albenübersicht mit 2 Alben | Nutzerin legt das Album „Urlaub 2026“ an | Album erscheint in der Übersicht; 3 Alben |
+| AK-06.2 | Fehler | Albenübersicht mit 2 Alben | Nutzerin gibt als Namen nur Leerzeichen ein und bestätigt | kein Album gespeichert; Hinweis „Der Albumname darf nicht leer sein.“; weiter 2 Alben |
+| AK-06.3 | Grenze | Albenübersicht mit 2 Alben | Nutzerin legt ein Album mit einem Namen von genau 50 Zeichen an | Album wird angelegt |
+| AK-06.4 | Grenze | Albenübersicht mit 2 Alben | Nutzerin legt ein Album mit einem Namen von 51 Zeichen an | kein Album; Hinweis, dass der Name zu lang ist; weiter 2 Alben |
+| AK-06.5 | Normal | Album „Urlaub“ existiert | Nutzerin legt ein Album „Urlaub“ an | Album „Urlaub 1“ wird angelegt |
+
+**FA-07 · Album öffnen und Fotos ansehen**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-07.1 | Normal | Album A mit 3 Fotos | Nutzerin öffnet Album A | alle 3 Fotos werden angezeigt |
+| AK-07.2 | Fehler | Album A mit 3 Fotos; die Bilddatei eines Fotos ist nicht mehr lesbar | Nutzerin öffnet Album A | Album ist geöffnet; 2 Fotos werden angezeigt, an der Stelle des dritten ein Hinweis |
+
+**FA-08 · Album umbenennen**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-08.1 | Normal | Album A mit 5 Fotos | Nutzerin benennt Album A in „Album B“ um | Album heißt „Album B“; weiter 5 Fotos |
+| AK-08.2 | Fehler | Album A | Nutzerin gibt als neuen Namen nur Leerzeichen ein und bestätigt | abgelehnt; Hinweis „Der Albumname darf nicht leer sein.“; Album heißt weiter „Album A“ |
+| AK-08.3 | Grenze | Album A | Nutzerin gibt einen neuen Namen mit 51 Zeichen ein und bestätigt | abgelehnt; Hinweis, dass der Name zu lang ist; Album heißt weiter „Album A“ |
+| AK-08.4 | Normal | Alben „Urlaub“ und „Ski“ existieren | Nutzerin benennt „Ski“ in „Urlaub“ um | Album heißt „Urlaub 1“ |
+
+**FA-09 · Album löschen**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-09.1 | Normal | Album A mit 3 Fotos und Album B | Nutzerin wählt bei Album A „Löschen“ und bestätigt die Rückfrage | Album A ist samt seinen 3 Fotos gelöscht; Album B ist unverändert |
+| AK-09.2 | Abbruch | Album A mit 3 Fotos | Nutzerin wählt „Löschen“ und bricht die Rückfrage ab | Album A mit 3 Fotos ist unverändert vorhanden |
+
+**FA-10 · Foto entfernen**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-10.1 | Normal | Album A mit 3 Fotos ist geöffnet | Nutzerin entfernt Foto B und bestätigt die Rückfrage | Album hat 2 Fotos; Foto B ist nicht mehr enthalten |
+| AK-10.2 | Abbruch | Album A mit 3 Fotos ist geöffnet | Nutzerin wählt bei Foto B „Entfernen“ und bricht die Rückfrage ab | Album hat weiter 3 Fotos |
