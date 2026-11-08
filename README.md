@@ -1,30 +1,36 @@
-# Project Photo Album
+# Photo Album
 
-Zweck dieses Gruppenprojekts ist es eine Fotoalbum-App für Jugendliche und junge Erwachsene zu entwerfen und umzusetzen, mit der sie ihre digitalen Fotos in Alben organisieren können. Die Nutzer:innen legen Alben an, sehen sie sich an, benennen sie um oder löschen sie wieder. Fotos lassen sich einem Album hinzufügen, anzeigen und entfernen und mit einem Titel oder einer Beschreibung versehen. Ungültige Eingaben, etwa ein leerer Albumname oder ein Foto, das bereits im Album enthalten ist, erkennt die App und meldet sie, ohne den bisherigen Stand zu verändern.
+Gruppenprojekt im Kurs Software Engineering II.1 an der DHBW Heilbronn (WS 2026/27).
 
-# Team
+Wir entwickeln eine Fotoalbum-App für Jugendliche und junge Erwachsene, mit der sie ihre digitalen Fotos in Alben ordnen können. Alben lassen sich anlegen, ansehen, umbenennen und löschen. Fotos kann man einem Album hinzufügen, ansehen und wieder entfernen und ihnen einen Titel oder eine Beschreibung geben. Ungültige Eingaben, etwa ein leerer Albumname oder ein Foto, das schon im Album liegt, lehnt die App mit einer Meldung ab und lässt den bisherigen Stand unverändert.
 
-Name          | GitHub-Username
---------------------------------
-Steven Frolov | @habdichgegessen
-Dominik Walz  | @dmw0310 
-Eric Heinitz  | @eric1510
-Emily Hägele  | @emihaegele
-Iven Müller   | @IvenMueller 
+## Team
 
-# Vorgehensweise
+| Name | GitHub |
+|---|---|
+| Steven Frolov | @habdichgegessen |
+| Dominik Walz | @dmw0310 |
+| Eric Heinitz | @eric1510 |
+| Emily Hägele | @emihaegele |
+| Iven Müller | @IvenMueller |
 
-Wir arbeiten nach **Kanban** mit GitHub Issues und einem GitHub-Project-Board
-(Spalten: *To Do · In Progress · Review · Done*).
+## Vorgehen
 
-- **WIP-Limit:** höchstens 2 Karten pro Person in „In Progress“.
-- **Arbeitsablauf:** Issue → eigener Branch → Pull Request → Review durch eine andere Person → Merge in `main`. Direkte Pushes auf `main` sind gesperrt.
-- **Takt:** Die Vorlesungsblöcke geben die Lieferpunkte vor. Zu jedem Block taggen wir einen prüfbaren Stand (`block-1`, `block-2`, …).
-- **Abstimmung:** kurzes Teamtreffen pro Woche (Board durchgehen, Blocker klären, Aufgaben verteilen).
+Wir arbeiten mit Kanban. Jede Aufgabe ist ein GitHub Issue auf unserem Project-Board mit den Spalten *To Do → In Progress → Review → Done*.
 
-Begründung:
-Wir sind ein kleines Team (5 Personen), die Lieferpunkte stehen durch die Blöcke schon fest, und der Auftraggeber ändert Anforderungen im Projektverlauf (Feedback nach Block 2/3, Change Request in Block 6). Kanban macht unsere Arbeit sichtbar und lässt uns flexibel umpriorisieren, ohne den Overhead fester Scrum-Sprints und -Rollen.
+- **WIP-Limit:** höchstens 2 Karten pro Person in „In Progress“. Erst abschließen, dann Neues anfangen.
+- **Ablauf je Karte:** Issue → eigener Branch → Pull Request → Review durch eine andere Person → Merge in `main`. Auf `main` wird nicht direkt gepusht.
+- **Definition of Done:** Eine Karte ist fertig, wenn ihr Pull Request von einer anderen Person reviewed und in `main` gemergt ist. Sobald die CI läuft (ab Block 4), muss sie zusätzlich grün sein.
+- **Takt:** Am Ende jedes Blocks taggen wir den Stand auf `main` (`block-1`, `block-2`, …).
+- **Abstimmung:** ein kurzes Treffen pro Woche, um das Board durchzugehen, Blocker zu klären und Karten zu verteilen.
 
-Verworfen:
-- **Wasserfall**: weil sich Anforderungen ändern und nicht alles am Anfang festgelegt werden kann.
-- **Scrum**: die Blöcke übernehmen schon die Rolle von Sprints.
+### Warum Kanban
+
+Wir arbeiten nach Kanban, weil es zu unserer Projektsituation passt. Als Team von fünf Personen brauchen wir keine festen Scrum-Rollen und Sprint-Meetings. Ein Board, auf dem jede Aufgabe als Karte sichtbar ist, reicht uns, um den Überblick zu behalten. Die Vorlesungsblöcke geben feste Liefertermine vor, die wir mit Tags (block-1, block-2, …) markieren. Dazwischen ändern sich teilweise die Anforderungen durch Feedback einen Change Request in Block 6. Mit Kanban können wir neue Aufgaben jederzeit einplanen und umpriorisieren, ohne auf das Ende eines Sprints zu warten. Das WIP-Limit von zwei Karten pro Person verhindert, dass zu viel gleichzeitig angefangen und nichts fertig wird. Durch den festen Ablauf bleibt jede Änderung nachvollziehbar.
+
+### Verworfene Alternativen
+
+- **Scrum:** Scrum plant in festen Sprints. Unsere Blöcke geben aber schon einen Takt vor, Sprints daneben wären doppelt. Feste Rollen wie Product Owner und Scrum Master und Termine wie das Daily wären für fünf Leute zu viel Aufwand.
+- **Wasserfall:** Hier wird erst alles geplant, dann gebaut und erst am Ende
+getestet. Fehler in den Anforderungen würden wir dadurch sehr spät bemerken,
+wenn es schon viel Arbeit kostet, sie zu beheben.
