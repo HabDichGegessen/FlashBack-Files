@@ -147,3 +147,16 @@ Jede NFA hat eine Bedingung und eine Messgröße, damit sie prüfbar ist.
 | NFA-03 | Wartbarkeit | Wenn sich ein Grenzwert ändert (Anzahl Fotos je Album, Länge von Albumname, Titel oder Beschreibung, Dateigröße, Dateitypen), muss er an genau einer Stelle im Code änderbar sein, ohne dass die Oberfläche angepasst wird. | je Grenzwert 1 geänderte Stelle im Code und 0 geänderte Oberflächen-Klassen · die Unit-Tests der Regeln laufen ohne Oberfläche in < 30 s | S2 · S3 |
 | NFA-04 | Datenschutz | Wenn die Nutzerin das Löschen eines Albums oder das Entfernen eines Fotos bestätigt hat, dürfen in der lokalen Datenhaltung der App nach Abschluss der Aktion keine Bilddaten mehr vorhanden sein, die nur zu diesem Album oder Foto gehörten. | 0 verbleibende Bilddaten direkt nach Abschluss der Aktion | S4 |
 | NFA-05 | Benutzbarkeit | Wenn eine Testperson aus der Zielgruppe die App zum ersten Mal und ohne Anleitung benutzt, muss sie ein Album anlegen können. | mindestens 4 von 5 Testpersonen schaffen es in < 60 s | S1 |
+
+## 5. Akzeptanzkriterien
+
+Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then. Die Art zeigt, ob ein Normal-, Grenz- oder Fehlerfall geprüft wird.
+
+| ID | FA | Art | Given | When | Then |
+|---|---|---|---|---|---|
+| AK-04.1 | FA-04 | Normal | Album A mit 2 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | Foto wird hinzugefügt; Album hat 3 Fotos |
+| AK-04.2 | FA-04 | Grenze | Album A mit 99 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | Foto wird hinzugefügt; Album hat 100 Fotos |
+| AK-04.3 | FA-04 | Fehler | Album A mit 100 Fotos ist geöffnet | Nutzerin fügt ein neues Foto hinzu | abgelehnt; Hinweis, dass das Album voll ist; Album hat weiter 100 Fotos |
+| AK-05.1 | FA-05 | Normal | Foto A ohne Titel | Nutzerin gibt den Titel „Strand“ ein und speichert | Titel „Strand“ ist gespeichert und sichtbar |
+| AK-05.2 | FA-05 | Grenze | Foto A mit Titel „Alt“ | Nutzerin gibt einen Titel mit genau 100 Zeichen ein und speichert | neuer Titel ist gespeichert |
+| AK-05.3 | FA-05 | Fehler | Foto A mit Titel „Alt“ | Nutzerin gibt einen Titel mit 101 Zeichen ein und speichert | abgelehnt; Hinweis, dass der Titel zu lang ist; Titel bleibt „Alt“ |
