@@ -121,10 +121,12 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 
 ## 3. Funktionale Anforderungen
 
-Abgeleitet aus UC-05 „Foto hinzufügen“. Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Nummer.
+FA-01 bis FA-03 sind aus UC-05 „Foto hinzufügen“ abgeleitet, FA-04 und FA-05 aus den Geschäftsregeln. Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Nummer.
 
-| ID | Anforderung | Kategorie | Herkunft (UC-05) | Stakeholder |
+| ID | Anforderung | Kategorie | Herkunft | Stakeholder |
 |---|---|---|---|---|
-| FA-01 | Das System muss das Hinzufügen eines Fotos nur in einem geöffneten Album ermöglichen. | Vorbedingung | Ein Album ist geöffnet. | S2 · S1 |
-| FA-02 | Das System muss beim Hinzufügen prüfen, ob die ausgewählte Datei ein Bild ist. | Systemschritt | Nr. 4: System liest die Datei und prüft, ob es ein Bild ist. | S2 · S1 |
-| FA-03 | Wenn das ausgewählte Foto bereits im Album enthalten ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | Alternativablauf | Nr. 5a: Foto bereits im Album | S2 · S1 |
+| FA-01 | Das System muss das Hinzufügen eines Fotos nur in einem geöffneten Album ermöglichen. | Vorbedingung | UC-05: Ein Album ist geöffnet. | S2 · S1 |
+| FA-02 | Das System muss beim Hinzufügen prüfen, ob die ausgewählte Datei ein Bild ist. | Systemschritt | UC-05: Nr. 4: System liest die Datei und prüft, ob es ein Bild ist. | S2 · S1 |
+| FA-03 | Wenn das ausgewählte Foto bereits im Album enthalten ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | Alternativablauf | UC-05: Nr. 5a: Foto bereits im Album | S2 · S1 |
+| FA-04 | Wenn das geöffnete Album bereits 100 Fotos enthält, muss das System das Hinzufügen eines weiteren Fotos ablehnen, den Grund anzeigen und das Album unverändert lassen. | Geschäftsregel | UC-05: Nr. 5b: Ein Album enthält höchstens 100 Fotos | S2 |
+| FA-05 | Das System muss der Nutzerin die Möglichkeit bieten, einem Foto einen Titel mit höchstens 100 Zeichen zu geben. | Geschäftsregel | UC-07: Nr. 4: Ein Fototitel hat höchstens 100 Zeichen. | S2 · S1 |
