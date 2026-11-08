@@ -118,3 +118,13 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 | 4a | Titel länger als 100 Zeichen → Meldung, gespeicherter Stand unverändert |
 | 4b | Beschreibung länger als 500 Zeichen → Meldung, gespeicherter Stand unverändert |
 | 5a | Speichern scheitert → Meldung, gespeicherter Stand unverändert |
+
+## 3. Funktionale Anforderungen
+
+Abgeleitet aus UC-05 „Foto hinzufügen“. Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Nummer.
+
+| ID | Anforderung | Kategorie | Herkunft (UC-05) | Stakeholder |
+|---|---|---|---|---|
+| FA-01 | Das System muss das Hinzufügen eines Fotos nur in einem geöffneten Album ermöglichen. | Vorbedingung | Ein Album ist geöffnet. | S2 · S1 |
+| FA-02 | Das System muss beim Hinzufügen prüfen, ob die ausgewählte Datei ein Bild ist. | Systemschritt | Nr. 4: System liest die Datei und prüft, ob es ein Bild ist. | S2 · S1 |
+| FA-03 | Wenn das ausgewählte Foto bereits im Album enthalten ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | Alternativablauf | Nr. 5a: Foto bereits im Album | S2 · S1 |
