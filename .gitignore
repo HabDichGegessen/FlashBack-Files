@@ -1,0 +1,20 @@
+# Build
+target/
+out/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+
+# Lokale Albumdaten beim Ausprobieren (gehören nicht ins Repository)
+data/
+photo-album-data/
