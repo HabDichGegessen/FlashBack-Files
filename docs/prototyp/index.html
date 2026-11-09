@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashback Files Prototyp</title>
+<style>
+  :root {
+    --pink: #f29bc1; --pink-soft: #fbe3ee; --pink-ink: #8c2f5a; --teal: #2b8f96;
+    --bg: #f6eef2; --win: #ffffff; --bar: #faf7f8; --line: #e3dbe0; --ink: #161616; --muted: #6b6468;
+    --danger: #b3261e; --danger-bg: #fdecea; --ok: #1d6b3a; --ok-bg: #e6f4ea; --info: #6a4a00; --info-bg: #fff4d6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 Arial, "Helvetica Neue", system-ui, sans-serif; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; border: 1px solid var(--line); background: #fff; border-radius: 7px; padding: 6px 12px; }
+  button:hover { border-color: #b9aeb4; }
+  button:focus-visible, .input:focus-visible { outline: 3px solid #f6c3da; outline-offset: 1px; }
+  button.primary { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; }
+  button.primary:hover { background: #333; }
+  button.danger { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 700; }
+  button.ghost-danger { color: var(--danger); }
+  button.link { border: 0; background: none; padding: 2px 4px; color: var(--ink); text-decoration: underline; text-underline-offset: 2px; }
+  button.link.red { color: var(--danger); }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+
+  header.top { background: var(--pink); padding: 14px 20px; }
+  header.top .in { max-width: 1320px; margin: 0 auto; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  header.top b { font-size: 20px; }
+  header.top span { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; font-weight: 700; }
+
+  .layout { display: flex; gap: 20px; padding: 20px; align-items: flex-start; max-width: 1320px; margin: 0 auto; }
+  .window { flex: 1; min-width: 0; background: var(--win); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 30px rgba(60, 20, 40, .10); overflow: hidden; }
+  .titlebar { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--bar); border-bottom: 1px solid var(--line); font-weight: 700; }
+  .titlebar img { width: 22px; height: 22px; border-radius: 5px; }
+  .titlebar .local { margin-left: auto; font-weight: 400; font-size: 12px; color: var(--muted); }
+  .toolbar { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .toolbar h1 { font-size: 20px; margin: 0; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .count { color: var(--muted); font-size: 13px; }
+  .count.full { color: var(--danger); font-weight: 700; }
+  .content { padding: 18px; min-height: 480px; }
+  .empty { color: var(--muted); text-align: center; padding: 70px 20px; }
+
+  .banner { margin: 12px 18px 0; padding: 10px 12px; border-radius: 7px; display: none; gap: 10px; align-items: flex-start; }
+  .banner.show { display: flex; }
+  .banner .code { font-size: 11px; font-weight: 700; opacity: .75; white-space: nowrap; padding-top: 2px; }
+  .banner.error { background: var(--danger-bg); color: var(--danger); }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); }
+  .banner.info { background: var(--info-bg); color: var(--info); }
+
+  .albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+  .album { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; background: #fff; }
+  .album .cover { height: 120px; overflow: hidden; background: var(--pink-soft); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 2px; cursor: pointer; border: 0; padding: 0; border-radius: 0; width: 100%; }
+  .album .cover.single { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr); }
+  .album .cover img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; }
+  .album .cover .ph { display: flex; align-items: center; justify-content: center; color: var(--pink-ink); font-size: 12px; }
+  .album .meta { padding: 9px 11px 4px; }
+  .album .meta b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .album .meta span { color: var(--muted); font-size: 12px; }
+  .album .actions { display: flex; gap: 6px; padding: 6px 11px 11px; flex-wrap: wrap; }
+  .album .actions button { font-size: 12px; padding: 4px 9px; }
+
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+  .photo { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #fff; }
+  .photo .thumb { height: 125px; width: 100%; background: #efe9ec; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 12px; text-align: center; padding: 0; border: 0; border-radius: 0; }
+  .photo .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo .thumb.broken { background: repeating-linear-gradient(45deg, #f5eef1, #f5eef1 8px, #ece2e7 8px, #ece2e7 16px); color: var(--danger); padding: 8px; }
+  .photo .cap { padding: 7px 9px 0; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .photo .cap.none { color: var(--muted); font-weight: 400; font-style: italic; }
+  .photo .desc { padding: 0 9px; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 18px; }
+  .photo .actions { display: flex; justify-content: space-between; padding: 2px 5px 7px; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(30, 15, 22, .38); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .overlay.open { display: flex; }
+  .dialog { background: #fff; border-radius: 12px; width: 100%; max-width: 460px; box-shadow: 0 20px 50px rgba(0,0,0,.28); max-height: calc(100vh - 32px); overflow: auto; }
+  .dialog.wide { max-width: 560px; }
+  .dialog > header { padding: 16px 18px 6px; font-weight: 700; font-size: 17px; }
+  .dialog .sub { padding: 0 18px; color: var(--muted); font-size: 12px; }
+  .dialog .body { padding: 8px 18px 10px; }
+  .dialog footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px 16px; }
+  .field { display: block; margin: 10px 0 3px; font-weight: 700; font-size: 13px; }
+  .field small { font-weight: 400; color: var(--muted); }
+  .input { width: 100%; padding: 8px 10px; border: 1px solid #cfc5ca; border-radius: 7px; }
+  .input.bad { border-color: var(--danger); }
+  textarea.input { height: 100px; resize: vertical; }
+  .counter { text-align: right; color: var(--muted); font-size: 12px; }
+  .counter.over { color: var(--danger); font-weight: 700; }
+  .err { color: var(--danger); font-size: 13px; margin-top: 6px; min-height: 18px; font-weight: 700; }
+  .preview { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; display: block; background: #efe9ec; }
+
+  .picker { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .picker .path { background: var(--bar); padding: 6px 10px; font-size: 12px; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .picker button.file { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 8px 10px; background: #fff; }
+  .picker button.file:last-child { border-bottom: 0; }
+  .picker button.file:hover, .picker button.file.sel { background: var(--pink-soft); }
+  .picker .ico { width: 26px; height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; }
+  .picker .size { color: var(--muted); font-size: 12px; }
+  .picker .hint { display: block; font-size: 11px; color: var(--muted); }
+
+  .side { width: 330px; flex: none; }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 15px; margin-bottom: 14px; }
+  .panel h2 { font-size: 14px; margin: 0 0 8px; }
+  .panel p, .panel li { color: #4c4549; font-size: 12.5px; margin: 0 0 6px; }
+  .panel ol, .panel ul { padding-left: 18px; margin: 0 0 6px; }
+  .tag { display: inline-block; background: var(--pink); color: var(--ink); font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-bottom: 8px; letter-spacing: .03em; }
+  .uc { border-top: 1px solid var(--line); padding-top: 9px; margin-top: 9px; }
+  .uc h3 { font-size: 13px; margin: 0 0 4px; }
+  .uc h3 em { font-style: normal; background: var(--pink-soft); color: var(--pink-ink); padding: 1px 6px; border-radius: 4px; margin-right: 4px; font-size: 11.5px; }
+  .panel .tools button { width: 100%; text-align: left; margin-top: 6px; font-size: 12.5px; }
+  .switch { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; margin-top: 10px; color: #4c4549; }
+  .switch input { margin-top: 2px; }
+  .trace { list-style: none; padding: 0; margin: 0; font-size: 12.5px; }
+  .trace li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 3px 0; color: #4c4549; margin: 0; }
+  .trace li .st { font-weight: 700; text-align: center; }
+  .trace li.ok .st { color: var(--ok); }
+  .trace li.no .st { color: var(--danger); }
+  .trace li.no { color: var(--danger); }
+  .trace-head { font-weight: 700; font-size: 12.5px; margin-bottom: 4px; }
+  .muted { color: var(--muted); }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+
+  @media (max-width: 960px) { .layout { flex-direction: column; } .side { width: 100%; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="in"><b>Flashback Files</b></div></header>
+
+<div class="layout">
+  <main class="window" aria-label="Flashback Files App">
+    <div class="titlebar"><img src="data:image/jpeg;base64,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" alt="">Flashback Files<span class="local">lokal · ohne Konto · ohne Cloud</span></div>
+    <div id="view"></div>
+  </main>
+
+  <aside class="side">
+    <div class="panel">
+      <h2>Testfälle</h2>
+      <div class="tools">
+        <button onclick="scenarioFull(99)">Album mit 99 Fotos anlegen</button>
+        <button onclick="scenarioFull(100)">Album mit 100 Fotos anlegen</button>
+        <button onclick="scenarioLongText('title')">Titel mit 101 Zeichen</button>
+        <button onclick="scenarioLongText('desc')">Beschreibung mit 501 Zeichen</button>
+        <button onclick="scenarioBreakPhoto()">Bilddatei eines Fotos beschädigen</button>
+        <button onclick="resetAll()">Alles zurücksetzen</button>
+      </div>
+      <label class="switch"><input type="checkbox" id="saveFail" onchange="state.saveFails = this.checked; render()"> <span>Speichern scheitert</span></label>
+    </div>
+
+    <div class="panel">
+      <h2>Regeln im Prototyp</h2>
+      <ul>
+        <li>Albumname nicht leer, max. 50 Zeichen. Gibt es den Namen schon, wird „ 1“ angehängt (FA-06, FA-08)</li>
+        <li>Foto hinzufügen nur im geöffneten Album (FA-01)</li>
+        <li>Datei lesbar, JPEG oder PNG nach Dateiinhalt, max. 50 MB (FA-02)</li>
+        <li>Kein Foto doppelt im selben Album. Es zählt der Inhalt, nicht der Dateiname (FA-03, AK-03.4)</li>
+        <li>Max. 100 Fotos je Album (FA-04)</li>
+        <li>Titel max. 100, Beschreibung max. 500 Zeichen, beides optional (FA-05)</li>
+        <li>Unlesbares Foto im Album zeigt einen Hinweis (FA-07)</li>
+        <li>Album löschen und Foto entfernen nur nach Rückfrage. Originale bleiben unangetastet (FA-09, FA-10)</li>
+        <li>Bei jedem Fehler bleibt der Stand wie vorher (NFA-02)</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<div class="overlay" id="overlay"><div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"></div></div>
+<input type="file" id="realFile" accept=".jpg,.jpeg,.png,image/*" hidden>
+
+<script>
+"use strict";
+
+/* ===== Grenzwerte: genau eine Stelle (NFA-03) ===== */
+const RULES = { nameMax: 50, maxPhotos: 100, titleMax: 100, descMax: 500, maxBytes: 50 * 1024 * 1024 };
+
+/* ===== Meldungstexte ===== */
+const MSG = {
+  E01: "Der Albumname darf nicht leer sein.",
+  E02: "Der Albumname darf höchstens 50 Zeichen lang sein.",
+  E03: "Nur JPEG- und PNG-Bilder können hinzugefügt werden.",
+  E04: "Die Datei ist zu groß. Erlaubt sind höchstens 50 MB.",
+  E05: "Die Datei konnte nicht gelesen werden.",
+  E06: "Dieses Foto ist bereits im Album.",
+  E07: "Das Album ist voll (100 Fotos). Entferne zuerst ein Foto.",
+  E08: "Der Titel darf höchstens 100 Zeichen lang sein.",
+  E09: "Die Beschreibung darf höchstens 500 Zeichen lang sein.",
+  E10: "Die Änderung konnte nicht gespeichert werden. Es wurde nichts verändert.",
+  E11: "Das Album konnte nicht gelöscht werden. Es ist unverändert vorhanden."
+};
+
+/* ===== Zustand ===== */
+const state = { albums: [], openId: null, saveFails: false };
+let seq = 1;
+const newId = p => p + (seq++);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const findAlbum = id => state.albums.find(a => a.id === id);
+const openAlbum = () => findAlbum(state.openId);
+const fotos = n => n === 1 ? "1 Foto" : n + " Fotos";
+const mb = b => (b / 1024 / 1024).toLocaleString("de-DE", { maximumFractionDigits: 1, minimumFractionDigits: b >= 1048576 ? 1 : 0 }) + " MB";
+const kb = b => b >= 1048576 ? mb(b) : Math.max(1, Math.round(b / 1024)) + " KB";
+
+/* ===== Domänenregeln ===== */
+function checkName(raw) {
+  const v = (raw || "").trim();
+  if (!v) return { error: "E01" };
+  if (v.length > RULES.nameMax) return { error: "E02" };
+  return { value: v };
+}
+/* FA-06 / FA-08: doppelter Name -> " 1" anhängen (bei weiterer Kollision " 2" usw.) */
+function uniqueName(name, exceptId) {
+  const taken = n => state.albums.some(a => a.id !== exceptId && a.name.toLowerCase() === n.toLowerCase());
+  if (!taken(name)) return name;
+  let i = 1;
+  while (taken(name + " " + i)) i++;
+  return name + " " + i;
+}
+function detectFormat(bytes) {
+  const png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
+  if (bytes.length >= 8 && png.every((b, i) => bytes[i] === b)) return "PNG";
+  if (bytes.length >= 3 && bytes[0] === 0xFF && bytes[1] === 0xD8 && bytes[2] === 0xFF) return "JPEG";
+  return null;
+}
+
+/* SHA-256 über den Inhalt (Duplikaterkennung, AK-03.4). Web Crypto, sonst eigene Umsetzung (file://). */
+async function sha256(buffer) {
+  if (window.crypto && crypto.subtle && window.isSecureContext) {
+    const d = await crypto.subtle.digest("SHA-256", buffer);
+    return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+  return sha256js(new Uint8Array(buffer));
+}
+function sha256js(data) {
+  const K = new Uint32Array(64), H = new Uint32Array(8);
+  const frac = x => ((x - Math.floor(x)) * 4294967296) >>> 0;
+  for (let n = 2, i = 0; i < 64; n++) {
+    let prime = true; for (let d = 2; d * d <= n; d++) if (n % d === 0) { prime = false; break; }
+    if (prime) { if (i < 8) H[i] = frac(Math.pow(n, 1 / 2)); K[i++] = frac(Math.pow(n, 1 / 3)); }
+  }
+  const len = data.length, total = ((len + 9 + 63) >> 6) << 6, m = new Uint8Array(total);
+  m.set(data); m[len] = 0x80;
+  const dv = new DataView(m.buffer);
+  dv.setUint32(total - 8, Math.floor(len / 536870912)); dv.setUint32(total - 4, (len * 8) >>> 0);
+  const w = new Uint32Array(64), r = (x, n) => (x >>> n) | (x << (32 - n));
+  for (let o = 0; o < total; o += 64) {
+    for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + i * 4);
+    for (let i = 16; i < 64; i++) w[i] = (w[i - 16] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10))) >>> 0;
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let i = 0; i < 64; i++) {
+      const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0;
+      const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] += a; H[1] += b; H[2] += c; H[3] += d; H[4] += e; H[5] += f; H[6] += g; H[7] += h;
+  }
+  return [...H].map(x => x.toString(16).padStart(8, "0")).join("");
+}
+
+/* ===== Meldungen und Ablauf-Protokoll ===== */
+let bannerTimer;
+function banner(kind, text, code) {
+  const el = document.getElementById("banner");
+  if (!el) return;
+  el.innerHTML = (code ? `<span class="code">${code}</span>` : "") + `<span>${esc(text)}</span>`;
+  el.className = "banner show " + kind;
+  el.setAttribute("role", kind === "error" ? "alert" : "status");
+  clearTimeout(bannerTimer);
+  if (kind === "ok") bannerTimer = setTimeout(() => { el.className = "banner"; }, 4000);
+}
+const fail = code => banner("error", MSG[code], code);
+function trace(title, steps) {
+  const el = document.getElementById("trace");
+  if (!el) return;
+  el.innerHTML =
+    `<div class="trace-head">${esc(title)}</div><ul class="trace">` +
+    steps.map(s => `<li class="${s[0] === true ? "ok" : s[0] === false ? "no" : ""}"><span class="st">${s[0] === true ? "✓" : s[0] === false ? "✗" : "·"}</span><span>${esc(s[1])}</span></li>`).join("") + "</ul>";
+}
+
+/* ===== Ansichten ===== */
+function render() {
+  document.getElementById("view").innerHTML = state.openId ? renderAlbum() : renderOverview();
+}
+
+function coverHtml(a) {
+  const shown = a.photos.filter(p => p.readable).slice(0, 4);
+  if (!shown.length) return `<span class="ph">noch keine Fotos</span>`;
+  if (shown.length < 4) return `<img src="${shown[0].url}" alt="">`;
+  return shown.map(p => `<img src="${p.url}" alt="">`).join("");
+}
+
+function renderOverview() {
+  const list = state.albums.map(a => `
+    <div class="album">
+      <button class="cover ${a.photos.filter(p => p.readable).length >= 4 ? "" : "single"}" onclick="openAlbumView('${a.id}')" aria-label="Album ${esc(a.name)} öffnen">${coverHtml(a)}</button>
+      <div class="meta"><b title="${esc(a.name)}">${esc(a.name)}</b><span>${fotos(a.photos.length)}</span></div>
+      <div class="actions">
+        <button onclick="openAlbumView('${a.id}')">Öffnen</button>
+        <button onclick="nameDialog('${a.id}')">Umbenennen</button>
+        <button class="ghost-danger" onclick="deleteAlbumDialog('${a.id}')">Löschen</button>
+      </div>
+    </div>`).join("");
+  return `
+    <div class="toolbar"><h1>Meine Alben</h1><span class="count">${state.albums.length} ${state.albums.length === 1 ? "Album" : "Alben"}</span><button class="primary" onclick="nameDialog(null)">+ Neues Album</button></div>
+    <div class="banner" id="banner"></div>
+    <div class="content">${state.albums.length ? `<div class="albums">${list}</div>` : `<div class="empty">Noch keine Alben.<br>Lege mit „+ Neues Album“ dein erstes Album an.</div>`}</div>`;
+}
+
+function renderAlbum() {
+  const a = openAlbum();
+  const n = a.photos.length;
+  const items = a.photos.map(p => `
+    <div class="photo">
+      ${p.readable
+        ? `<button class="thumb" onclick="describeDialog('${p.id}')" aria-label="Foto beschreiben"><img src="${p.url}" alt="${esc(p.title || p.fileName)}"></button>`
+        : `<div class="thumb broken">Bilddatei nicht lesbar<br>${esc(p.fileName)}</div>`}
+      <div class="cap ${p.title ? "" : "none"}" title="${esc(p.title)}">${p.title ? esc(p.title) : "ohne Titel"}</div>
+      <div class="desc" title="${esc(p.desc)}">${esc(p.desc)}</div>
+      <div class="actions">
+        <button class="link" onclick="describeDialog('${p.id}')">Beschreiben</button>
+        <button class="link red" onclick="removePhotoDialog('${p.id}')">Entfernen</button>
+      </div>
+    </div>`).join("");
+  return `
+    <div class="toolbar">
+      <button onclick="closeAlbumView()" aria-label="Zurück zu Meine Alben">← Alben</button>
+      <h1 title="${esc(a.name)}">${esc(a.name)}</h1>
+      <span class="count ${n >= RULES.maxPhotos ? "full" : ""}">${n} von ${RULES.maxPhotos} Fotos</span>
+      <button class="primary" onclick="filePicker()">+ Foto hinzufügen</button>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div class="content">${n ? `<div class="photos">${items}</div>` : `<div class="empty">Noch keine Fotos in diesem Album.<br>Füge mit „+ Foto hinzufügen“ das erste hinzu.</div>`}</div>`;
+}
+
+/* FA-07: Album anzeigen, unlesbare Fotos melden */
+function openAlbumView(id) {
+  state.openId = id; render();
+  const a = openAlbum(), broken = a.photos.filter(p => !p.readable).length;
+  if (broken) {
+    banner("info", broken === 1 ? "1 Foto kann nicht angezeigt werden, weil die Bilddatei nicht lesbar ist. Alle anderen Fotos sind da." : `${broken} Fotos können nicht angezeigt werden, weil ihre Bilddateien nicht lesbar sind.`, "FA-07");
+    trace("Album anzeigen", [[true, "Album geöffnet (FA-07)"], [false, `${broken} Bilddatei(en) nicht lesbar: Hinweis statt Absturz, Album bleibt bedienbar`]]);
+  }
+}
+function closeAlbumView() { state.openId = null; render(); }
+
+/* ===== Dialog-Grundgerüst ===== */
+let onCancel = null;
+function openDialog(html, wide, cancelHook) {
+  const d = document.getElementById("dialog");
+  d.className = "dialog" + (wide ? " wide" : "");
+  d.innerHTML = html;
+  onCancel = cancelHook || null;
+  document.getElementById("overlay").classList.add("open");
+  const first = d.querySelector("[data-focus]") || d.querySelector("input, textarea, footer button");
+  if (first) setTimeout(() => first.focus(), 30);
+}
+function closeDialog() { document.getElementById("overlay").classList.remove("open"); onCancel = null; }
+function cancelDialog() { const hook = onCancel; closeDialog(); if (hook) hook(); }
+document.getElementById("overlay").addEventListener("mousedown", e => { if (e.target.id === "overlay") cancelDialog(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && document.getElementById("overlay").classList.contains("open")) cancelDialog(); });
+
+function counter(el, max, outId) {
+  const n = el.value.trim().length, out = document.getElementById(outId);
+  out.textContent = `${n} / ${max}`;
+  out.className = "counter" + (n > max ? " over" : "");
+}
+
+/* ===== Album erstellen / umbenennen (FA-06, FA-08) ===== */
+function nameDialog(albumId) {
+  const a = albumId ? findAlbum(albumId) : null;
+  const arg = a ? `'${a.id}'` : "null";
+  openDialog(`
+    <header id="dlgTitle">${a ? "Album umbenennen" : "Neues Album"}</header>
+    <div class="body">
+      <label class="field" for="nameIn">Albumname</label>
+      <input class="input" id="nameIn" value="${a ? esc(a.name) : ""}" placeholder="z. B. Abifahrt 2026" autocomplete="off"
+        oninput="counter(this, ${RULES.nameMax}, 'nameC'); document.getElementById('nameErr').textContent=''; this.classList.remove('bad')"
+        onkeydown="if(event.key==='Enter') saveName(${arg})">
+      <div class="counter" id="nameC">${a ? a.name.length : 0} / ${RULES.nameMax}</div>
+      <div class="err" id="nameErr" role="alert"></div>
+    </div>
+    <footer><button onclick="cancelDialog()">Abbrechen</button><button class="primary" onclick="saveName(${arg})">${a ? "Umbenennen" : "Album anlegen"}</button></footer>`);
+}
+function saveName(albumId) {
+  const input = document.getElementById("nameIn");
+  const res = checkName(input.value);
+  const uc = albumId ? "Album umbenennen" : "Album erstellen";
+  const fa = albumId ? "FA-08" : "FA-06";
+  if (res.error) {
+    document.getElementById("nameErr").textContent = MSG[res.error]; input.classList.add("bad");
+    trace(uc, [[false, `Name geprüft: ${MSG[res.error]} (${fa})`], [null, "Nichts gespeichert, Dialog bleibt offen"]]);
+    return;
+  }
+  const finalName = uniqueName(res.value, albumId);
+  if (state.saveFails) {
+    closeDialog(); fail("E10");
+    trace(uc, [[true, `Name gültig (${fa})`], [false, "Speichern gescheitert: Stand unverändert (NFA-02)"]]);
+    return;
+  }
+  const steps = [[true, `Name gültig: ${res.value.length} von ${RULES.nameMax} Zeichen (${fa})`]];
+  if (finalName !== res.value) steps.push([null, `Name gab es schon, gespeichert als „${finalName}“ (${fa})`]);
+  if (albumId) {
+    findAlbum(albumId).name = finalName;
+    closeDialog(); render();
+    banner("ok", finalName !== res.value ? `Den Namen gab es schon. Das Album heißt jetzt „${finalName}“.` : `Album heißt jetzt „${finalName}“.`);
+  } else {
+    state.albums.push({ id: newId("a"), name: finalName, photos: [] });
+    closeDialog(); render();
+    banner("ok", finalName !== res.value ? `Den Namen gab es schon. Das neue Album heißt „${finalName}“.` : `Album „${finalName}“ angelegt.`);
+  }
+  steps.push([true, "Gespeichert"]);
+  trace(uc, steps);
+}
+
+/* ===== Album löschen (FA-09) ===== */
+function deleteAlbumDialog(albumId) {
+  const a = findAlbum(albumId);
+  trace("Album löschen (FA-09)", [[null, "Nutzerin wählt bei einem Album „Löschen“"], [null, "System zeigt Rückfrage (FA-09)"]]);
+  openDialog(`
+    <header id="dlgTitle">Album löschen?</header>
+    <div class="body">
+      <p>Das Album <b>„${esc(a.name)}“</b> mit ${fotos(a.photos.length)} wird gelöscht. Die Fotos in diesem Album werden mitgelöscht.</p>
+      <p class="muted">Deine Originaldateien auf dem Rechner bleiben erhalten. Das Löschen kann nicht rückgängig gemacht werden.</p>
+    </div>
+    <footer><button data-focus onclick="cancelDialog()">Abbrechen</button><button class="danger" onclick="deleteAlbum('${albumId}')">Album löschen</button></footer>`,
+    false,
+    () => trace("Album löschen (FA-09)", [[null, "Nutzerin wählt „Löschen“, Rückfrage erscheint"], [false, "Nutzerin bricht ab: Album mit allen Fotos unverändert (AK-09.2)"]]));
+}
+function deleteAlbum(albumId) {
+  const a = findAlbum(albumId);
+  closeDialog();
+  if (state.saveFails) {
+    fail("E11");
+    trace("Album löschen (FA-09)", [[true, "Rückfrage bestätigt"], [false, "Löschen gescheitert: Album und Fotos unverändert vorhanden (NFA-02)"]]);
+    return;
+  }
+  const n = a.photos.length;
+  a.photos.forEach(p => p.url && URL.revokeObjectURL(p.url));
+  state.albums = state.albums.filter(x => x.id !== albumId);
+  if (state.openId === albumId) state.openId = null;
+  render();
+  banner("ok", `Album „${a.name}“ mit ${fotos(n)} gelöscht.`);
+  trace("Album löschen (FA-09)", [[true, "Rückfrage bestätigt"], [true, `Album samt ${fotos(n)} gelöscht, keine Bilddaten bleiben übrig (FA-09, NFA-04)`], [true, "Übersicht ohne das Album angezeigt, andere Alben unverändert (AK-09.1)"]]);
+}
+
+/* ===== Foto entfernen (FA-10) ===== */
+function removePhotoDialog(photoId) {
+  const p = openAlbum().photos.find(x => x.id === photoId);
+  openDialog(`
+    <header id="dlgTitle">Foto entfernen?</header>
+    <div class="body"><p>„${esc(p.title || p.fileName)}“ aus dem Album „${esc(openAlbum().name)}“ entfernen?</p><p class="muted">Die Originaldatei auf deinem Rechner bleibt erhalten.</p></div>
+    <footer><button data-focus onclick="cancelDialog()">Abbrechen</button><button class="danger" onclick="removePhoto('${photoId}')">Entfernen</button></footer>`);
+}
+function removePhoto(photoId) {
+  closeDialog();
+  if (state.saveFails) { fail("E10"); trace("Foto entfernen", [[true, "Rückfrage bestätigt"], [false, "Speichern gescheitert: Foto bleibt im Album (NFA-02)"]]); return; }
+  const a = openAlbum(), p = a.photos.find(x => x.id === photoId);
+  if (p.url) URL.revokeObjectURL(p.url);
+  a.photos = a.photos.filter(x => x.id !== photoId);
+  render(); banner("ok", `Foto entfernt. Das Album hat jetzt ${fotos(a.photos.length)}.`);
+  trace("Foto entfernen", [[true, "Rückfrage bestätigt (FA-10)"], [true, "Foto und seine Kopie im Album entfernt, Original unangetastet"]]);
+}
+
+/* ===== Use Case Foto beschreiben (FA-05) ===== */
+function describeDialog(photoId, preset) {
+  const p = openAlbum().photos.find(x => x.id === photoId);
+  const t = preset && preset.title != null ? preset.title : p.title;
+  const d = preset && preset.desc != null ? preset.desc : p.desc;
+  trace("Foto beschreiben", [[null, "1 Nutzerin wählt bei einem Foto „Beschreiben“"], [null, "2 System zeigt aktuellen Titel und Beschreibung (FA-05)"]]);
+  openDialog(`
+    <header id="dlgTitle">Foto beschreiben</header>
+    <div class="sub">${esc(p.fileName)}</div>
+    <div class="body">
+      ${p.readable ? `<img class="preview" src="${p.url}" alt="">` : ""}
+      <label class="field" for="tIn">Titel <small>optional</small></label>
+      <input class="input" id="tIn" value="${esc(t)}" placeholder="z. B. Letzter Abend am Strand" autocomplete="off" oninput="counter(this, ${RULES.titleMax}, 'tC')">
+      <div class="counter" id="tC"></div>
+      <label class="field" for="dIn">Beschreibung <small>optional</small></label>
+      <textarea class="input" id="dIn" placeholder="Was ist auf dem Foto passiert?" oninput="counter(this, ${RULES.descMax}, 'dC')">${esc(d)}</textarea>
+      <div class="counter" id="dC"></div>
+      <div class="err" id="dErr" role="alert"></div>
+    </div>
+    <footer><button onclick="cancelDialog()">Abbrechen</button><button class="primary" onclick="saveDescription('${photoId}')">Speichern</button></footer>`,
+    true,
+    () => trace("Foto beschreiben", [[null, "1 bis 2 Dialog geöffnet"], [false, "3a Nutzerin bricht ab: nichts gespeichert, keine Meldung"]]));
+  counter(document.getElementById("tIn"), RULES.titleMax, "tC");
+  counter(document.getElementById("dIn"), RULES.descMax, "dC");
+}
+function saveDescription(photoId) {
+  const tIn = document.getElementById("tIn"), dIn = document.getElementById("dIn");
+  const t = tIn.value.trim(), d = dIn.value.trim();
+  const err = document.getElementById("dErr");
+  tIn.classList.remove("bad"); dIn.classList.remove("bad");
+  const head = [[null, "3 Nutzerin ändert Titel und Beschreibung und bestätigt"]];
+  if (t.length > RULES.titleMax) {
+    err.textContent = MSG.E08; tIn.classList.add("bad");
+    trace("Foto beschreiben", head.concat([[false, `4a Titel hat ${t.length} Zeichen, erlaubt sind ${RULES.titleMax}: abgelehnt, gespeicherter Stand unverändert (AK-05.3)`]]));
+    return;
+  }
+  if (d.length > RULES.descMax) {
+    err.textContent = MSG.E09; dIn.classList.add("bad");
+    trace("Foto beschreiben", head.concat([[true, `4 Titel ok (${t.length}/${RULES.titleMax})`], [false, `4b Beschreibung hat ${d.length} Zeichen, erlaubt sind ${RULES.descMax}: abgelehnt, Stand unverändert (AK-05.7)`]]));
+    return;
+  }
+  const checks = head.concat([[true, `4 Titel ${t.length}/${RULES.titleMax}, Beschreibung ${d.length}/${RULES.descMax}${!t && !d ? ", leer ist erlaubt (AE-05)" : ""}`]]);
+  if (state.saveFails) {
+    closeDialog(); fail("E10");
+    trace("Foto beschreiben", checks.concat([[false, "5a Speichern gescheitert: Titel und Beschreibung unverändert (NFA-02)"]]));
+    return;
+  }
+  const p = openAlbum().photos.find(x => x.id === photoId);
+  p.title = t; p.desc = d;
+  closeDialog(); render(); banner("ok", "Titel und Beschreibung gespeichert.");
+  trace("Foto beschreiben", checks.concat([[true, "5 Gespeichert"], [true, "6 Foto mit neuem Titel angezeigt"]]));
+}
+
+/* ===== Use Case Foto hinzufügen (FA-01 bis FA-04) ===== */
+/* Simulierte Dateiauswahl des Betriebssystems, damit jeder Fehlerfall ohne passende Testdateien klickbar ist. */
+const SAMPLE_FILES = [
+  { name: "strand.jpg", kind: "photo", seed: 3, type: "jpeg", hint: "Urlaubsfoto" },
+  { name: "sonnenuntergang.png", kind: "photo", seed: 7, type: "png", hint: "Urlaubsfoto" },
+  { name: "berge.jpg", kind: "photo", seed: 11, type: "jpeg", hint: "Urlaubsfoto" },
+  { name: "strand_kopie.jpg", kind: "copyOf", of: "strand.jpg", hint: "gleicher Inhalt wie strand.jpg, anderer Name (5a)" },
+  { name: "einkaufsliste.jpg", kind: "text", hint: "Textdatei, nur in .jpg umbenannt (4b)" },
+  { name: "referat.pdf", kind: "pdf", hint: "PDF, kein Bild (4b)" },
+  { name: "beschaedigt.png", kind: "unreadable", hint: "Datei lässt sich nicht lesen (4a)" },
+  { name: "panorama_genau_50MB.png", kind: "big", size: RULES.maxBytes, hint: "genau 50 MB, Grenzwert (erlaubt)" },
+  { name: "panorama_50MB_plus_1_Byte.png", kind: "big", size: RULES.maxBytes + 1, hint: "1 Byte zu groß (4c)" }
+];
+const blobCache = new Map();
+
+function sceneCanvas(seed, w, h) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h;
+  const g = c.getContext("2d");
+  const hue = (seed * 53) % 360;
+  const sky = g.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, `hsl(${hue} 70% 78%)`); sky.addColorStop(1, `hsl(${(hue + 40) % 360} 80% 88%)`);
+  g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  g.fillStyle = `hsl(${(hue + 20) % 360} 95% 70%)`;
+  g.beginPath(); g.arc(w * (0.2 + (seed % 7) / 10), h * 0.32, h * 0.13, 0, Math.PI * 2); g.fill();
+  for (let layer = 0; layer < 2; layer++) {
+    g.fillStyle = `hsl(${(hue + 150 + layer * 20) % 360} ${30 + layer * 15}% ${55 - layer * 15}%)`;
+    g.beginPath(); g.moveTo(0, h);
+    for (let x = 0; x <= w; x += w / 8) g.lineTo(x, h * (0.55 + layer * 0.15) - Math.abs(Math.sin((x / w) * 6 + seed + layer)) * h * 0.22);
+    g.lineTo(w, h); g.closePath(); g.fill();
+  }
+  return c;
+}
+/* toDataURL statt toBlob: synchron und auch in gedrosselten Tabs schnell */
+function canvasBlob(c, type) {
+  const mime = type === "jpeg" ? "image/jpeg" : "image/png";
+  const bin = atob(c.toDataURL(mime, 0.86).split(",")[1]);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return Promise.resolve(new Blob([bytes], { type: mime }));
+}
+
+async function sampleBlob(f) {
+  if (blobCache.has(f.name)) return blobCache.get(f.name);
+  let blob;
+  if (f.kind === "photo") blob = await canvasBlob(sceneCanvas(f.seed, 480, 360), f.type);
+  else if (f.kind === "copyOf") blob = await sampleBlob(SAMPLE_FILES.find(x => x.name === f.of));
+  else if (f.kind === "text") blob = new Blob(["Milch, Brot, Äpfel, Kaffee"], { type: "image/jpeg" });
+  else if (f.kind === "pdf") blob = new Blob(["%PDF-1.7\n% Referat\n"], { type: "application/pdf" });
+  else if (f.kind === "unreadable") blob = null;
+  else if (f.kind === "big") {
+    const head = new Uint8Array(await (await canvasBlob(sceneCanvas(23, 480, 360), "png")).arrayBuffer());
+    const bytes = new Uint8Array(f.size); bytes.set(head);
+    blob = new Blob([bytes], { type: "image/png" });
+  }
+  blobCache.set(f.name, blob);
+  return blob;
+}
+function sampleSize(f) {
+  if (f.kind === "big") return f.size;
+  if (f.kind === "unreadable") return 2.1 * 1048576;
+  const b = blobCache.get(f.kind === "copyOf" ? f.of : f.name);
+  return b ? b.size : null;
+}
+
+async function filePicker() {
+  await Promise.all(SAMPLE_FILES.filter(f => f.kind !== "big").map(sampleBlob));
+  trace("Foto hinzufügen", [[true, "1 Nutzerin wählt im geöffneten Album „Foto hinzufügen“ (FA-01)"], [null, "2 System zeigt die Dateiauswahl"]]);
+  const icon = f => {
+    const ext = f.name.split(".").pop().toUpperCase();
+    const col = f.kind === "pdf" ? "#b3261e" : f.kind === "text" ? "#8a8a8a" : ext === "PNG" ? "#2b8f96" : "#d16a98";
+    return `<span class="ico" style="background:${col}">${ext}</span>`;
+  };
+  const rows = SAMPLE_FILES.map((f, i) => {
+    const s = sampleSize(f);
+    return `<button class="file" onclick="pickSample(${i})"><span>${icon(f)}</span><span>${esc(f.name)}<span class="hint">${esc(f.hint)}</span></span><span class="size">${s != null ? kb(s) : ""}</span></button>`;
+  }).join("");
+  openDialog(`
+    <header id="dlgTitle">Foto auswählen</header>
+    <div class="sub">Simulierte Dateiauswahl. In der echten App ist das der Dialog des Betriebssystems.</div>
+    <div class="body">
+      <div class="picker"><div class="path">Dieser PC › Bilder › Testdateien</div>${rows}</div>
+      <p class="muted" style="margin:10px 0 0">Oder <button class="link" onclick="pickReal()">eigene Datei vom Rechner wählen</button>. Sie verlässt deinen Browser nicht.</p>
+    </div>
+    <footer><button onclick="cancelDialog()">Abbrechen</button></footer>`,
+    true,
+    () => trace("Foto hinzufügen", [[true, "1 Foto hinzufügen gewählt"], [null, "2 Dateiauswahl angezeigt"], [false, "3a Nutzerin bricht ab: Album unverändert, keine Meldung"]]));
+}
+async function pickSample(i) {
+  const f = SAMPLE_FILES[i];
+  closeDialog();
+  const blob = await sampleBlob(f);
+  await addPhoto({ name: f.name, size: f.kind === "big" ? f.size : (blob ? blob.size : 0), read: () => blob ? blob.arrayBuffer() : Promise.reject(new Error("unreadable")) });
+}
+function pickReal() {
+  closeDialog();
+  const input = document.getElementById("realFile");
+  input.value = "";
+  input.onchange = () => { const file = input.files[0]; if (file) addPhoto({ name: file.name, size: file.size, read: () => file.arrayBuffer() }); };
+  input.click();
+}
+
+async function addPhoto(file) {
+  const a = openAlbum();
+  const t = [[true, "1 bis 2 Foto hinzufügen im geöffneten Album, Dateiauswahl angezeigt (FA-01)"], [true, `3 Nutzerin wählt „${file.name}“`]];
+  const reject = (code, line) => { fail(code); trace("Foto hinzufügen", t.concat([[false, line], [null, `Album unverändert: weiter ${fotos(a.photos.length)} (NFA-02)`]])); };
+
+  /* 4: Datei lesen und prüfen (FA-02). Reihenfolge wie in der Entscheidungstabelle: lesbar, Format, Größe. */
+  let buffer;
+  try { buffer = await file.read(); } catch (e) { return reject("E05", "4a Datei nicht lesbar: abgelehnt (FA-02, AK-02.3)"); }
+  t.push([true, "4 Datei gelesen"]);
+  const format = detectFormat(new Uint8Array(buffer, 0, Math.min(8, buffer.byteLength)));
+  if (!format) return reject("E03", `4b Inhalt ist kein JPEG oder PNG${/\.(jpe?g|png)$/i.test(file.name) ? ", obwohl die Endung danach aussieht" : ""}: abgelehnt (FA-02, AK-02.2/02.4)`);
+  t.push([true, `4 Format am Inhalt erkannt: ${format}`]);
+  if (file.size > RULES.maxBytes) return reject("E04", `4c ${mb(file.size)} (${file.size.toLocaleString("de-DE")} Byte) ist größer als 50 MB: abgelehnt (FA-02)`);
+  t.push([true, `4 Größe ${kb(file.size)} ≤ 50 MB`]);
+
+  /* 5: Duplikat (Inhalt, nicht Name) und Höchstzahl */
+  const hash = await sha256(buffer);
+  const dup = a.photos.find(p => p.hash === hash);
+  if (dup) return reject("E06", `5a Gleicher Inhalt wie „${dup.fileName}“${dup.fileName !== file.name ? " trotz anderem Dateinamen" : ""}: abgelehnt (FA-03, AK-03.2/03.4)`);
+  t.push([true, "5 Foto ist noch nicht in diesem Album (Inhaltsvergleich SHA-256)"]);
+  if (a.photos.length >= RULES.maxPhotos) return reject("E07", `5b Album hat schon ${RULES.maxPhotos} Fotos: abgelehnt (FA-04, AK-04.3)`);
+  t.push([true, `5 Platz frei: ${a.photos.length} von ${RULES.maxPhotos}`]);
+
+  /* 6: Speichern, alles oder nichts */
+  if (state.saveFails) return reject("E10", "6a Speichern gescheitert: keine halb gespeicherten Daten");
+  a.photos.push({ id: newId("p"), hash, fileName: file.name, title: "", desc: "", readable: true, url: URL.createObjectURL(new Blob([buffer], { type: format === "PNG" ? "image/png" : "image/jpeg" })) });
+  render();
+  banner("ok", `„${file.name}“ hinzugefügt. Das Album hat jetzt ${a.photos.length} von ${RULES.maxPhotos} Fotos.`);
+  trace("Foto hinzufügen", t.concat([[true, "6 Kopie im Album gespeichert und angezeigt, Original unverändert (AK-04.1/04.2)"]]));
+}
+
+/* ===== Testszenarien (nur Prototyp) ===== */
+async function photoFromSeed(seed, name, title, desc) {
+  const blob = await canvasBlob(sceneCanvas(seed, 240, 180), "png");
+  const buffer = await blob.arrayBuffer();
+  return { id: newId("p"), hash: await sha256(buffer), fileName: name, title: title || "", desc: desc || "", readable: true, url: URL.createObjectURL(blob) };
+}
+async function scenarioFull(n) {
+  const a = { id: newId("a"), name: uniqueName(`Test ${n} Fotos`), photos: [] };
+  for (let i = 1; i <= n; i++) a.photos.push(await photoFromSeed(1000 + n * 200 + i, `IMG_${String(i).padStart(4, "0")}.png`, ""));
+  state.albums.push(a); openAlbumView(a.id);
+  banner("info", n === 100 ? "Testalbum mit 100 Fotos angelegt. Probier jetzt „+ Foto hinzufügen“ mit einer neuen Datei." : "Testalbum mit 99 Fotos angelegt. Das nächste neue Foto muss noch klappen, das übernächste nicht.");
+  trace("Testszenario", [[null, `Album „${a.name}“ mit ${n} Fotos angelegt (${n === 100 ? "AK-04.3" : "AK-04.2"})`]]);
+}
+function ensurePhotoOpen() {
+  let a = openAlbum();
+  if (!a || !a.photos.some(p => p.readable)) {
+    a = state.albums.find(x => x.photos.some(p => p.readable));
+    if (!a) { alertBanner("Lege zuerst ein Album mit mindestens einem Foto an."); return null; }
+    openAlbumView(a.id);
+  }
+  return a.photos.find(p => p.readable);
+}
+function alertBanner(text) { if (!document.getElementById("banner")) render(); banner("info", text); }
+function scenarioLongText(which) {
+  const p = ensurePhotoOpen(); if (!p) return;
+  const long = n => ("Der schönste Abend der ganzen Abifahrt war direkt am Meer mit allen zusammen. ").repeat(10).slice(0, n - 1) + "!"; /* endet nie auf Leerzeichen, sonst kürzt trim() */
+  describeDialog(p.id, which === "title" ? { title: long(RULES.titleMax + 1) } : { desc: long(RULES.descMax + 1) });
+}
+function scenarioBreakPhoto() {
+  const a = openAlbum() && openAlbum().photos.some(p => p.readable) ? openAlbum() : state.albums.find(x => x.photos.some(p => p.readable));
+  if (!a) { alertBanner("Es gibt kein Foto, das beschädigt werden könnte."); return; }
+  const p = a.photos.find(x => x.readable);
+  p.readable = false;
+  state.openId = null; render();
+  banner("info", `Die Bilddatei von „${p.fileName}“ in „${a.name}“ ist jetzt nicht mehr lesbar. Öffne das Album, um den Hinweis zu sehen.`);
+  trace("Testszenario", [[null, `Bilddatei von „${p.fileName}“ beschädigt (FA-07, AK-07.3)`]]);
+}
+
+/* ===== Ausgangszustand ===== */
+async function seed() {
+  const trip = { id: newId("a"), name: "Abifahrt Barcelona", photos: [] };
+  const data = [
+    [41, "IMG_2041.jpg", "Ankunft am Hafen", "Nach elf Stunden Bus endlich da."],
+    [42, "IMG_2058.jpg", "Sagrada Família", ""],
+    [43, "IMG_2077.jpg", "", ""],
+    [44, "IMG_2102.jpg", "Letzter Abend am Strand", "Alle zusammen, bevor es zurückging."],
+    [45, "IMG_2110.jpg", "", ""]
+  ];
+  for (const d of data) trip.photos.push(await photoFromSeed(...d));
+  const bday = { id: newId("a"), name: "Geburtstag Lena", photos: [] };
+  for (const d of [[61, "IMG_3001.jpg", "Torte", ""], [62, "IMG_3004.jpg", "", ""], [63, "IMG_3010.jpg", "Gruppenfoto", ""]]) bday.photos.push(await photoFromSeed(...d));
+  const empty = { id: newId("a"), name: "Konzert im Oktober", photos: [] };
+  state.albums = [trip, bday, empty];
+}
+async function resetAll() {
+  state.albums.forEach(a => a.photos.forEach(p => p.url && URL.revokeObjectURL(p.url)));
+  state.openId = null; state.saveFails = false; document.getElementById("saveFail").checked = false;
+  await seed(); render();
+}
+
+render();
+seed().then(render);
+</script>
+</body>
+</html>
