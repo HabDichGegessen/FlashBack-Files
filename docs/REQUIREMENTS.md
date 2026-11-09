@@ -267,3 +267,25 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | FA-06 | AK-06.5 prüft einen doppelten Albumnamen, FA-06 verlangt dazu nichts | FA-06 ergänzt: „ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen“ |
 | FA-07 | AK-07.2 prüft ein nicht lesbares Foto, FA-07 verlangt dazu nichts | FA-07 ergänzt: „ist ein Foto nicht lesbar, muss das System an seiner Stelle einen Hinweis anzeigen“ |
 | FA-08 | AK-08.4 prüft einen doppelten Albumnamen, FA-08 verlangt dazu nichts | FA-08 ergänzt: „ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen“ |
+
+## 7. Traceability
+
+Kette vom Stakeholder-Bedarf über Use Case und Anforderung bis zum Akzeptanzkriterium, in beide Richtungen lesbar. Die Testfälle folgen in Block 5 (TESTING.md) und verweisen auf die AK-IDs.
+
+| Anforderung | Stakeholder | Use Case | Akzeptanzkriterien |
+|---|---|---|---|
+| FA-01 | S2 · S1 | UC-05 Foto hinzufügen | AK-01.1 – AK-01.2 |
+| FA-02 | S2 · S1 | UC-05 Foto hinzufügen | AK-02.1 – AK-02.6 |
+| FA-03 | S2 · S1 | UC-05 Foto hinzufügen | AK-03.1 – AK-03.4 |
+| FA-04 | S2 | UC-05 Foto hinzufügen | AK-04.1 – AK-04.3 |
+| FA-05 | S2 · S1 | UC-07 Foto beschreiben | AK-05.1 – AK-05.6 |
+| FA-06 | S1 · S2 | UC-01 Album erstellen | AK-06.1 – AK-06.5 |
+| FA-07 | S1 · S2 | UC-02 Album anzeigen | AK-07.1 – AK-07.2 |
+| FA-08 | S1 · S2 | UC-03 Album umbenennen | AK-08.1 – AK-08.4 |
+| FA-09 | S2 · S1 · S4 | UC-04 Album löschen | AK-09.1 – AK-09.2 |
+| FA-10 | S1 · S2 | UC-06 Foto entfernen | AK-10.1 – AK-10.2 |
+| NFA-01 | S1 | – | Messgröße in Abschnitt 4 |
+| NFA-02 | S1 · S3 | – | Messgröße in Abschnitt 4 |
+| NFA-03 | S2 · S3 | – | Messgröße in Abschnitt 4 |
+| NFA-04 | S4 | – | Messgröße in Abschnitt 4 |
+| NFA-05 | S1 | – | Messgröße in Abschnitt 4 |
