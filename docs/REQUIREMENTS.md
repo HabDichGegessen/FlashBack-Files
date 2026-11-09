@@ -91,7 +91,6 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 | 5b | Album enthält bereits 100 Fotos → Ablehnung mit Grund, Album unverändert |
 | 6a | Speichern scheitert → Meldung, keine halb gespeicherten Daten, Album unverändert |
 
-
 ### 2.3 UC-07 Foto beschreiben
 
 | Feld | Inhalt |
@@ -118,3 +117,33 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 | 4a | Titel länger als 100 Zeichen → Meldung, gespeicherter Stand unverändert |
 | 4b | Beschreibung länger als 500 Zeichen → Meldung, gespeicherter Stand unverändert |
 | 5a | Speichern scheitert → Meldung, gespeicherter Stand unverändert |
+
+## 3. Funktionale Anforderungen
+
+FA-01 bis FA-03 sind aus UC-05 „Foto hinzufügen“ abgeleitet, FA-04 und FA-05 aus den Geschäftsregeln, FA-06 bis FA-10 aus den übrigen Use Cases. Alle sind nach der SOPHIST-Satzschablone formuliert.
+Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Nummer.
+
+| ID | Anforderung | Verbindlichkeit | Kategorie | Herkunft | Stakeholder |
+|---|---|---|---|---|---|
+| FA-01 | Das System muss das Hinzufügen eines Fotos nur in einem geöffneten Album ermöglichen. | muss | Vorbedingung | UC-05: Ein Album ist geöffnet. | S2 · S1 |
+| FA-02 | Wenn die ausgewählte Datei nicht lesbar ist, kein Bild im Format JPEG oder PNG ist oder größer als 50 MB ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Systemschritt | UC-05 Nr. 4 und Alternativabläufe 4a–4c | S2 · S1 |
+| FA-03 | Wenn das ausgewählte Foto bereits im Album enthalten ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Alternativablauf | UC-05 Nr. 5a: Foto bereits im Album | S2 · S1 |
+| FA-04 | Wenn das geöffnete Album bereits 100 Fotos enthält, muss das System das Hinzufügen eines weiteren Fotos ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Geschäftsregel | UC-05 Nr. 5b: Album enthält bereits 100 Fotos | S2 |
+| FA-05 | Das System muss der Nutzerin die Möglichkeit bieten, einem Foto einen Titel mit höchstens 100 Zeichen und eine Beschreibung mit höchstens 500 Zeichen zu geben. Titel und Beschreibung dürfen jeweils leer bleiben. | muss | Geschäftsregel | UC-07 Nr. 4 und Alternativabläufe 4a–4b | S2 · S1 |
+| FA-06 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album mit einem nicht leeren Namen von höchstens 50 Zeichen anzulegen. | muss | Use Case | UC-01 Album erstellen | S1 · S2 |
+| FA-07 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album zu öffnen und die darin enthaltenen Fotos anzusehen. | muss | Use Case | UC-02 Album anzeigen | S1 · S2 |
+| FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern. | muss | Use Case | UC-03 Album umbenennen | S1 · S2 |
+| FA-09 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album nach einer Bestätigungsabfrage zusammen mit den enthaltenen Fotos zu löschen. | muss | Use Case | UC-04 Album löschen | S2 · S1 · S4 |
+| FA-10 | Das System muss der Nutzerin die Möglichkeit bieten, ein Foto nach einer Bestätigungsabfrage aus dem geöffneten Album zu entfernen. | muss | Use Case | UC-06 Foto entfernen | S1 · S2 |
+
+## 4. Nichtfunktionale Anforderungen
+
+Jede NFA hat eine Bedingung und eine Messgröße, damit sie prüfbar ist.
+
+| ID | Merkmal | Anforderung | Messgröße | Stakeholder |
+|---|---|---|---|---|
+| NFA-01 | Performance | Wenn eine Nutzerin ein Album mit 100 Fotos öffnet, darf es höchstens 3 Sekunden dauern, bis alle Fotos angezeigt sind. | ≤ 3 s vom Öffnen bis zum letzten sichtbaren Foto, gemessen auf einem Referenz-Laptop des Teams | S1 |
+| NFA-02 | Zuverlässigkeit | Wenn das System eine Aktion an einem Album oder Foto ablehnt oder das Speichern einer Änderung scheitert, muss der gespeicherte Stand derselbe sein wie vor der Aktion. | 0 Abweichungen zwischen gespeichertem Stand vorher und nachher, in jedem Fehlerfall-Test | S1 · S3 |
+| NFA-03 | Wartbarkeit | Wenn sich ein Grenzwert ändert (Anzahl Fotos je Album, Länge von Albumname, Titel oder Beschreibung, Dateigröße, Dateitypen), muss er an genau einer Stelle im Code änderbar sein, ohne dass die Oberfläche angepasst wird. | je Grenzwert 1 geänderte Stelle im Code und 0 geänderte Oberflächen-Klassen · die Unit-Tests der Regeln laufen ohne Oberfläche in < 30 s | S2 · S3 |
+| NFA-04 | Datenschutz | Wenn die Nutzerin das Löschen eines Albums oder das Entfernen eines Fotos bestätigt hat, dürfen in der lokalen Datenhaltung der App nach Abschluss der Aktion keine Bilddaten mehr vorhanden sein, die nur zu diesem Album oder Foto gehörten. | 0 verbleibende Bilddaten direkt nach Abschluss der Aktion | S4 |
+| NFA-05 | Benutzbarkeit | Wenn eine Testperson aus der Zielgruppe die App zum ersten Mal und ohne Anleitung benutzt, muss sie ein Album anlegen können. | mindestens 4 von 5 Testpersonen schaffen es in < 60 s | S1 |
