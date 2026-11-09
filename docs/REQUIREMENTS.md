@@ -22,7 +22,7 @@ Anforderungen an das Photo Album (Software Engineering II.1, Block 2).
 
 ### 1.2 Systemgrenze
 
-![Kontextdiagramm Photo Album](kontextdiagramm.svg)
+![Kontextdiagramm Photo Album](design/kontextdiagramm.svg)
 
 **Im System:** Albumverwaltung, Fotoverwaltung, Geschäftsregeln, Oberfläche als Desktop-App mit lokaler Datenhaltung.
 
@@ -42,3 +42,79 @@ Anforderungen an das Photo Album (Software Engineering II.1, Block 2).
 - **Nur Nachbarn mit Schnittstelle:** Die übrigen Stakeholder (1.1) stellen Anforderungen, tauschen aber nichts mit der App aus.
 
 **Bewusst außerhalb des Auftrags – wird nicht gebaut:** Cloud · Login · Chat · Bezahlen · Teilen von Alben oder Fotos.
+
+## 2. Use Cases
+
+### 2.1 Use-Case-Diagramm
+
+![Use-Case-Diagramm Photo Album](design/use-case-diagramm.svg)
+
+**Korrekturen gegenüber dem Diagramm auf Folie 12**
+
+| Korrektur | Grund |
+|---|---|
+| ergänzt: Album umbenennen, Album löschen, Foto entfernen, Foto beschreiben | fehlten gegenüber der Pflichtfunktionalität |
+| entfernt: „Eingaben validieren“ | kein Ziel der Nutzerin, sondern ein Schritt in anderen Use Cases |
+| entfernt: „Beschreibung per KI vorschlagen“ und Akteur KI-Dienst | die KI-Funktion wird nicht gebaut, nur entworfen |
+| Dateisystem ist kein Akteur | technische Umgebung ohne eigenes Ziel |
+| „Foto anzeigen“ ist Teil von „Album anzeigen“ | ein eigener Use Case wäre ein Zusatz-Feature |
+
+Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeitet sind die zwei zentralen Abläufe: UC-05 „Foto hinzufügen“ und UC-07 „Foto beschreiben“.
+
+### 2.2 UC-05 Foto hinzufügen
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | Die Nutzerin legt ein Foto von ihrem Computer in ein Album, um es dort wiederzufinden. |
+| Primärakteur | Nutzerin |
+| Auslöser | Nutzerin wählt im geöffneten Album „Foto hinzufügen“. |
+| Vorbedingung | Ein Album ist geöffnet. |
+| Nachbedingung (Erfolg) | Das Album enthält das neue Foto. Die Originaldatei ist unverändert. |
+| Nachbedingung (Fehler) | Das Album ist unverändert; eine fachliche Meldung wurde angezeigt. |
+
+| Nr. | Standardablauf |
+|---|---|
+| 1 | Nutzerin wählt im geöffneten Album „Foto hinzufügen“. |
+| 2 | System zeigt eine Dateiauswahl. |
+| 3 | Nutzerin wählt eine Bilddatei aus. |
+| 4 | System liest die Datei und prüft, ob es ein Bild ist. |
+| 5 | System prüft, ob das Foto schon im Album ist und ob die maximale Anzahl erreicht ist. |
+| 6 | System speichert das Foto im Album und zeigt es in der Albumansicht an. |
+
+| Nr. | Alternativablauf |
+|---|---|
+| 3a | Nutzerin bricht die Dateiauswahl ab → Album unverändert, keine Meldung |
+| 4a | Datei nicht lesbar → Meldung, Album unverändert |
+| 4b | Datei ist kein Bild → Meldung, Album unverändert |
+| 4c | Datei größer als 50 MB → Meldung, Album unverändert |
+| 5a | Foto bereits im Album → Ablehnung mit Grund, Album unverändert |
+| 5b | Album enthält bereits 100 Fotos → Ablehnung mit Grund, Album unverändert |
+| 6a | Speichern scheitert → Meldung, keine halb gespeicherten Daten, Album unverändert |
+
+
+### 2.3 UC-07 Foto beschreiben
+
+| Feld | Inhalt |
+|---|---|
+| Ziel | Die Nutzerin gibt einem Foto einen Titel und eine Beschreibung, um es später wiederzufinden. |
+| Primärakteur | Nutzerin |
+| Auslöser | Nutzerin wählt im geöffneten Album bei einem Foto „Beschreiben“. |
+| Vorbedingung | Ein Album mit mindestens einem Foto ist geöffnet. |
+| Nachbedingung (Erfolg) | Titel und Beschreibung des Fotos sind gespeichert. |
+| Nachbedingung (Fehler) | Titel und Beschreibung sind unverändert; eine fachliche Meldung wurde angezeigt. |
+
+| Nr. | Standardablauf |
+|---|---|
+| 1 | Nutzerin wählt bei einem Foto „Beschreiben“. |
+| 2 | System zeigt den aktuellen Titel und die aktuelle Beschreibung zum Bearbeiten. |
+| 3 | Nutzerin ändert Titel und/oder Beschreibung und bestätigt. |
+| 4 | System prüft, ob der Titel höchstens 100 und die Beschreibung höchstens 500 Zeichen hat. Leer ist erlaubt. |
+| 5 | System speichert Titel und Beschreibung. |
+| 6 | System zeigt das Foto mit dem neuen Titel an. |
+
+| Nr. | Alternativablauf |
+|---|---|
+| 3a | Nutzerin bricht ab → nichts wird gespeichert, keine Meldung |
+| 4a | Titel länger als 100 Zeichen → Meldung, gespeicherter Stand unverändert |
+| 4b | Beschreibung länger als 500 Zeichen → Meldung, gespeicherter Stand unverändert |
+| 5a | Speichern scheitert → Meldung, gespeicherter Stand unverändert |
