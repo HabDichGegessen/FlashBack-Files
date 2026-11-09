@@ -130,9 +130,9 @@ Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Num
 | FA-03 | Wenn das ausgewählte Foto bereits im Album enthalten ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Alternativablauf | UC-05 Nr. 5a: Foto bereits im Album | S2 · S1 |
 | FA-04 | Wenn das geöffnete Album bereits 100 Fotos enthält, muss das System das Hinzufügen eines weiteren Fotos ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Geschäftsregel | UC-05 Nr. 5b: Album enthält bereits 100 Fotos | S2 |
 | FA-05 | Das System muss der Nutzerin die Möglichkeit bieten, einem Foto einen Titel mit höchstens 100 Zeichen und eine Beschreibung mit höchstens 500 Zeichen zu geben. Titel und Beschreibung dürfen jeweils leer bleiben. | muss | Geschäftsregel | UC-07 Nr. 4 und Alternativabläufe 4a–4b | S2 · S1 |
-| FA-06 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album mit einem nicht leeren Namen von höchstens 50 Zeichen anzulegen. | muss | Use Case | UC-01 Album erstellen | S1 · S2 |
-| FA-07 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album zu öffnen und die darin enthaltenen Fotos anzusehen. | muss | Use Case | UC-02 Album anzeigen | S1 · S2 |
-| FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern. | muss | Use Case | UC-03 Album umbenennen | S1 · S2 |
+| FA-06 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album mit einem nicht leeren Namen von höchstens 50 Zeichen anzulegen; ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen. | muss | Use Case | UC-01 Album erstellen | S1 · S2 |
+| FA-07 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album zu öffnen und die darin enthaltenen Fotos anzusehen; ist ein Foto nicht lesbar, muss das System an seiner Stelle einen Hinweis anzeigen. | muss | Use Case | UC-02 Album anzeigen | S1 · S2 |
+| FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern; ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen. | muss | Use Case | UC-03 Album umbenennen | S1 · S2 |
 | FA-09 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album nach einer Bestätigungsabfrage zusammen mit den enthaltenen Fotos zu löschen. | muss | Use Case | UC-04 Album löschen | S2 · S1 · S4 |
 | FA-10 | Das System muss der Nutzerin die Möglichkeit bieten, ein Foto nach einer Bestätigungsabfrage aus dem geöffneten Album zu entfernen. | muss | Use Case | UC-06 Foto entfernen | S1 · S2 |
 
@@ -237,3 +237,33 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 |---|---|---|---|---|
 | AK-10.1 | Normal | Album A mit 3 Fotos ist geöffnet | Nutzerin entfernt Foto B und bestätigt die Rückfrage | Album hat 2 Fotos; Foto B ist nicht mehr enthalten |
 | AK-10.2 | Abbruch | Album A mit 3 Fotos ist geöffnet | Nutzerin wählt bei Foto B „Entfernen“ und bricht die Rückfrage ab | Album hat weiter 3 Fotos |
+
+## 6. SOPHIST-Check und Konsistenz
+
+**SOPHIST-Check:** Signalwörter und Bündelungen; jede Fundstelle ist repariert oder begründet.
+
+**SOPHIST-Check:** Signalwörter und Bündelungen; jede Fundstelle ist repariert, begründet oder als offen markiert.
+
+| Fundstelle | Signalwort / Regel | Ergebnis |
+|---|---|---|
+| 1.1, S1 | „ohne Anleitung“ – nicht messbar | präzisiert durch NFA-05 (4 von 5 Testpersonen in < 60 s) |
+| 1.1, S2 | „ohne die App umzubauen“ – nicht messbar | präzisiert durch NFA-03 (je Grenzwert 1 Stelle im Code, 0 Oberflächen-Klassen) |
+| 1.1, S3 | „ohne Oberfläche testen“ – nicht messbar | präzisiert durch NFA-03 (Unit-Tests der Regeln ohne Oberfläche in < 30 s) |
+| 1.1, S4 | „wirklich“ – nicht messbar | präzisiert durch NFA-04 (0 verbleibende Bilddaten) |
+| 1.1, S5 | „ausdrücklich will“ – unklar, wie das geprüft wird | erfüllt durch die Systemgrenze (1.2): Die App gibt keine Fotos nach außen, Teilen und Cloud sind außerhalb des Auftrags |
+| 1.1, S6 | „verständliche Meldung“ – nicht messbar | teilweise präzisiert: FA-02 bis FA-04 verlangen, den Grund anzuzeigen; die Formulierung der Meldungen ist offen |
+| NFA-01 | „alle Fotos“ – Generalisierung | bewusst: genau die 100 Fotos des geöffneten Albums |
+| FA-09, FA-10 | „Bestätigungsabfrage“ – Substantivierung | bewusst: genau eine Rückfrage vor dem Löschen bzw. Entfernen; geprüft in AK-09.2 und AK-10.2 |
+| FA-02 | drei Ablehnungsgründe in einer FA | bewusst gebündelt: eine Prüfung beim Hinzufügen mit derselben Reaktion |
+| FA-05 | Titel und Beschreibung in einer FA | bewusst gebündelt: werden im selben Schritt bearbeitet (UC-07) |
+
+**Konsistenz:** Prüffragen der Requirement Clinic; jede Fundstelle ist repariert.
+
+| Fundstelle | Prüfung | Ergebnis |
+|---|---|---|
+| alle FA | Widersprechen sich zwei Anforderungen? | nein |
+| alle FA | Ist jede FA mindestens einem Use Case zugeordnet? | ja, alle 10 (Spalte Herkunft) |
+| alle muss-FA | Hat jede muss-FA mindestens ein Akzeptanzkriterium? | ja, alle 10, jeweils mit Normal- und Fehler- bzw. Abbruchfall |
+| FA-06 | AK-06.5 prüft einen doppelten Albumnamen, FA-06 verlangt dazu nichts | FA-06 ergänzt: „ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen“ |
+| FA-07 | AK-07.2 prüft ein nicht lesbares Foto, FA-07 verlangt dazu nichts | FA-07 ergänzt: „ist ein Foto nicht lesbar, muss das System an seiner Stelle einen Hinweis anzeigen“ |
+| FA-08 | AK-08.4 prüft einen doppelten Albumnamen, FA-08 verlangt dazu nichts | FA-08 ergänzt: „ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen“ |
