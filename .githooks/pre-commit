@@ -1,0 +1,8 @@
+#!/bin/sh
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ "$branch" = "main" ]; then
+  echo "STOP: Du bist auf main!"
+  echo "Neuen Branch erstellen mit: git switch -c feature/dein-name"
+  exit 1
+fi

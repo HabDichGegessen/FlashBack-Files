@@ -34,3 +34,15 @@ Wir arbeiten nach Kanban, weil es zu unserer Projektsituation passt. Als Team vo
 - **Wasserfall:** Hier wird erst alles geplant, dann gebaut und erst am Ende
 getestet. Fehler in den Anforderungen würden wir dadurch sehr spät bemerken,
 wenn es schon viel Arbeit kostet, sie zu beheben.
+
+## Git Hooks einrichten
+
+Damit nicht versehentlich direkt auf `main` committet oder gepusht wird, nutzen wir eigene Git Hooks.
+Nach dem Klonen einmalig ausführen:
+
+```sh
+git config core.hooksPath .githooks
+```
+
+Danach werden Commits und Pushes auf `main` automatisch blockiert.
+Bitte immer einen Feature-Branch erstellen: `git switch -c feature/dein-feature`
