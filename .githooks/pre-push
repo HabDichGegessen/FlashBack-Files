@@ -1,0 +1,10 @@
+#!/bin/sh
+while read local_ref local_sha remote_ref remote_sha
+do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "STOP: Direkter Push auf main ist blockiert!"
+    echo "Bitte auf einen Feature-Branch pushen und einen Pull Request erstellen."
+    exit 1
+  fi
+done
+exit 0
