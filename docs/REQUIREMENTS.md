@@ -132,6 +132,22 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 
 Dass ein Foto nicht doppelt im selben Album liegen darf, steht bereits in der Projektbeschreibung und ist deshalb keine eigene Entscheidung.
 
+### 3.2 Annahmen
+
+Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwesend; vollständige und belegbare Aussagen liegen uns nicht vor. Was wir daraus nicht sicher belegen können, steht hier als Annahme mit Verweis auf die Quelle. Bestätigt der Auftraggeber einen Punkt, wird daraus eine Auftraggeber-Entscheidung.
+
+| ID | Annahme | Begründung | betrifft |
+|---|---|---|---|
+| A-01 | Eine Bilddatei darf höchstens 50 MB groß sein. | keine Vorgabe; ohne Grenze wäre der Fall „Datei zu groß“ nicht prüfbar; Wert vom Team | FA-02 · AK-02.5, 02.6 · NFA-03 |
+| A-02 | Die App verändert oder löscht nie Originaldateien der Nutzerin. | Das Löschen eines Originals wäre nicht umkehrbar. | FA-10 · NFA-04 |
+| A-03 | Erlaubt sind Bilder im Format JPEG und PNG. | Interview mit dem Auftraggeber (nicht vollständig belegt); GIF bewusst nicht, da keine Fotos | FA-02 · AK-02.1–02.6 · NFA-03 |
+| A-04 | Ein Albumname hat 1–50 Zeichen, nachdem Leerzeichen am Anfang und Ende entfernt wurden; Emojis sind erlaubt, ein Emoji zählt als ein Zeichen. | Interview mit dem Auftraggeber (nicht vollständig belegt) | FA-06 · FA-08 · AK-06.2–06.4, 08.2, 08.3 · NFA-03 |
+| A-05 | Identisch heißt gleicher Dateiinhalt (gleicher SHA-256-Hash); der Dateiname spielt keine Rolle. Dasselbe Foto darf in verschiedenen Alben liegen, im selben nicht. | Interview mit dem Auftraggeber (nicht vollständig belegt) | FA-03 · AK-03.2–03.4 |
+| A-06 | Gibt es den Albumnamen schon, hängt das System „ 1“ an, sonst die nächste freie Zahl („Urlaub 2“) – beim Anlegen und Umbenennen; würde der Name dadurch länger als 50 Zeichen, wird er abgelehnt. | Interview mit dem Auftraggeber (nicht vollständig belegt), Details vom Team ergänzt | FA-06 · FA-08 · AK-06.5, 08.4 |
+| A-07 | Die App speichert beim Hinzufügen eine eigene Kopie der Bilddatei je Album. | folgt aus A-02, AE-03 und NFA-04: Originale bleiben unberührt, und das Löschen eines Albums betrifft kein anderes | FA-09 · FA-10 · NFA-04 |
+| A-08 | Ist beim Öffnen eines Albums ein Foto nicht lesbar, zeigt das System an seiner Stelle einen Hinweis; die übrigen Fotos werden normal angezeigt. | keine Vorgabe; vom Team festgelegt, damit ein einzelnes defektes Foto nicht das ganze Album blockiert | FA-07 · AK-07.2 |
+
+
 
 ## 4. Funktionale Anforderungen
 
