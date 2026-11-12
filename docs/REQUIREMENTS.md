@@ -147,6 +147,11 @@ Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwese
 | A-07 | Die App speichert beim Hinzufügen eine eigene Kopie der Bilddatei je Album. | folgt aus A-02, AE-03 und NFA-04: Originale bleiben unberührt, und das Löschen eines Albums betrifft kein anderes | FA-09 · FA-10 · NFA-04 |
 | A-08 | Ist beim Öffnen eines Albums ein Foto nicht lesbar, zeigt das System an seiner Stelle einen Hinweis; die übrigen Fotos werden normal angezeigt. | keine Vorgabe; vom Team festgelegt, damit ein einzelnes defektes Foto nicht das ganze Album blockiert | FA-07 · AK-07.2 |
 
+### 3.3 Offene Fragen an den Auftraggeber
+
+Keine. Alle Werte, die der Auftraggeber nicht vorgegeben hat, sind in 3.2 als Annahmen festgelegt.
+
+
 
 
 ## 4. Funktionale Anforderungen
