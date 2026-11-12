@@ -286,7 +286,7 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | 1.1, S2 | „ohne die App umzubauen“ – nicht messbar | präzisiert durch NFA-03 (je Grenzwert 1 Stelle im Code, 0 Oberflächen-Klassen) |
 | 1.1, S3 | „ohne Oberfläche testen“ – nicht messbar | präzisiert durch NFA-03 (Unit-Tests der Regeln ohne Oberfläche in < 30 s) |
 | 1.1, S4 | „wirklich“ – nicht messbar | präzisiert durch NFA-04 (0 verbleibende Bilddaten) |
-| 1.1, S5 | „ausdrücklich will“ – unklar, wie das geprüft wird | präzisiert durch KS-01 (9.2): Daten eines Fotos verlassen die App nur, wenn die Nutzerin die Übertragung vorher bestätigt hat |
+| 1.1, S5 | „ausdrücklich will“ – unklar, wie das geprüft wird | präzisiert durch KS-01 (9.2): Übertragung nur nach Bestätigung der Nutzerin |
 | 1.1, S6 | „verständliche Meldung“ – nicht messbar | teilweise präzisiert: FA-02 bis FA-04 verlangen, den Grund anzuzeigen; die Formulierung der Meldungen ist offen |
 | NFA-01 | „alle Fotos“ – Generalisierung | bewusst: genau die 100 Fotos des geöffneten Albums |
 | FA-09, FA-10 | „Bestätigungsabfrage“ – Substantivierung | bewusst: genau eine Rückfrage vor dem Löschen bzw. Entfernen; geprüft in AK-09.2 und AK-10.2 |
@@ -357,6 +357,6 @@ Für den Entwurf nehmen wir an, die Beschreibungsfunktion wäre ein Agent mit de
 
 | ID | Art | Given | When | Then |
 |---|---|---|---|---|
-| AK-KS-01.1 | Normal | Die App ist gestartet; Album A mit 3 Fotos ist vorhanden; der Netzwerkverkehr der App wird aufgezeichnet | Nutzerin legt Album B an, fügt Foto D hinzu, gibt ihm einen Titel, entfernt es wieder und löscht Album B | Für die App ist während des gesamten Ablaufs keine Verbindung zu einem Ziel außerhalb des Geräts aufgezeichnet. |
+| AK-KS-01.1 | Normal | App ist gestartet; der Netzwerkverkehr des Rechners wird aufgezeichnet | Nutzerin legt Album A an, fügt ein Foto hinzu, beschreibt es, entfernt es und löscht Album A | Die Aufzeichnung enthält keine Verbindung der App zu einem Dienst außerhalb des Geräts. |
 
 **Messweg:** Systemtest unter Windows. Vor dem Ablauf den Ressourcenmonitor öffnen (`resmon.exe`, Reiter „Netzwerk“), im Bereich „Prozesse mit Netzwerkaktivität“ den Java-Prozess der App auswählen und den Bereich „TCP-Verbindungen“ beobachten. Bestanden, wenn dort für die App während des gesamten Ablaufs kein Eintrag erscheint.
