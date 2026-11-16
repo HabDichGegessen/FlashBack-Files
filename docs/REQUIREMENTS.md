@@ -183,7 +183,7 @@ Jede NFA hat eine Bedingung und eine Messgröße, damit sie prüfbar ist.
 
 ## 6. Akzeptanzkriterien
 
-Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then. Die Art zeigt, ob ein Normal-, Grenz- oder Fehlerfall geprüft wird.
+Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then; AK-NFA-xx.n prüft eine NFA. Die Art zeigt, ob ein Normal-, Grenz- oder Fehlerfall geprüft wird.
 
 **FA-01 · Foto nur im geöffneten Album hinzufügen**
 
@@ -202,6 +202,8 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | AK-02.4 | Fehler (Sicherheit) | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine Datei mit der Endung `.jpg`, die kein Bild ist | abgelehnt; Hinweis wie AK-02.2; Album hat weiter 2 Fotos |
 | AK-02.5 | Grenze | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine PNG-Datei mit genau 50 MB | Foto wird hinzugefügt |
 | AK-02.6 | Grenze | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine PNG-Datei mit 50 MB + 1 Byte | abgelehnt; Hinweis, dass die Datei zu groß ist; Album hat weiter 2 Fotos |
+| AK-02.7 | Fehler | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt ein Bild im Format GIF | abgelehnt; Hinweis, dass nur JPEG und PNG erlaubt sind; Album hat weiter 2 Fotos |
+| AK-02.8 | Fehler | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine PDF-Datei mit 60 MB | abgelehnt; nur der Hinweis, dass nur JPEG und PNG erlaubt sind (A-13); Album hat weiter 2 Fotos |
 
 **FA-03 · Kein Foto doppelt im Album**
 
@@ -240,6 +242,8 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | AK-06.3 | Grenze | Albenübersicht mit 2 Alben | Nutzerin legt ein Album mit einem Namen von genau 50 Zeichen an | Album wird angelegt |
 | AK-06.4 | Grenze | Albenübersicht mit 2 Alben | Nutzerin legt ein Album mit einem Namen von 51 Zeichen an | kein Album; Hinweis, dass der Name zu lang ist; weiter 2 Alben |
 | AK-06.5 | Normal | Album „Urlaub“ existiert | Nutzerin legt ein Album „Urlaub“ an | Album „Urlaub 1“ wird angelegt |
+| AK-06.6 | Normal | Album „Urlaub“ existiert | Nutzerin legt ein Album „urlaub“ an | Album „urlaub 1“ wird angelegt |
+| AK-06.7 | Normal | Alben „Urlaub“ und „Urlaub 1“ existieren | Nutzerin legt ein Album „Urlaub 1“ an | Album „Urlaub 1 1“ wird angelegt |
 
 **FA-07 · Album öffnen und Fotos ansehen**
 
@@ -256,6 +260,7 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | AK-08.2 | Fehler | Album A | Nutzerin gibt als neuen Namen nur Leerzeichen ein und bestätigt | abgelehnt; Hinweis „Der Albumname darf nicht leer sein.“; Album heißt weiter „Album A“ |
 | AK-08.3 | Grenze | Album A | Nutzerin gibt einen neuen Namen mit 51 Zeichen ein und bestätigt | abgelehnt; Hinweis, dass der Name zu lang ist; Album heißt weiter „Album A“ |
 | AK-08.4 | Normal | Alben „Urlaub“ und „Ski“ existieren | Nutzerin benennt „Ski“ in „Urlaub“ um | Album heißt „Urlaub 1“ |
+| AK-08.5 | Normal | Album „Urlaub“ | Nutzerin benennt „Urlaub“ in „Urlaub“ um | Album heißt weiter „Urlaub“ |
 
 **FA-09 · Album löschen**
 
@@ -263,6 +268,7 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 |---|---|---|---|---|
 | AK-09.1 | Normal | Album A mit 3 Fotos und Album B | Nutzerin wählt bei Album A „Löschen“ und bestätigt die Rückfrage | Album A ist samt seinen 3 Fotos gelöscht; Album B ist unverändert |
 | AK-09.2 | Abbruch | Album A mit 3 Fotos | Nutzerin wählt „Löschen“ und bricht die Rückfrage ab | Album A mit 3 Fotos ist unverändert vorhanden |
+| AK-09.3 | Fehler | Album A mit 3 Fotos; die Bildkopie eines Fotos lässt sich nicht löschen | Nutzerin wählt bei Album A „Löschen“ und bestätigt die Rückfrage | Album A ist gelöscht; Hinweis, dass nicht alle Bilddaten entfernt werden konnten; nach dem nächsten Start ist die übrige Bildkopie entfernt |
 
 **FA-10 · Foto entfernen**
 
@@ -270,6 +276,12 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 |---|---|---|---|---|
 | AK-10.1 | Normal | Album A mit 3 Fotos ist geöffnet | Nutzerin entfernt Foto B und bestätigt die Rückfrage | Album hat 2 Fotos; Foto B ist nicht mehr enthalten |
 | AK-10.2 | Abbruch | Album A mit 3 Fotos ist geöffnet | Nutzerin wählt bei Foto B „Entfernen“ und bricht die Rückfrage ab | Album hat weiter 3 Fotos |
+
+**NFA-02 · Stand bleibt bei Fehlern gleich**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-NFA-02.1 | Fehler | Album A mit 2 Fotos ist geöffnet; das Speichern der Albumdaten scheitert | Nutzerin fügt ein gültiges Foto hinzu | Hinweis, dass nicht gespeichert werden konnte; Album hat weiter 2 Fotos; in der Ablage liegt keine neue Bildkopie |
 
 ## 7. SOPHIST-Check und Konsistenz
 
@@ -306,17 +318,17 @@ Kette vom Stakeholder-Bedarf über Use Case und Anforderung bis zum Akzeptanzkri
 | Anforderung | Stakeholder | Use Case | Akzeptanzkriterien |
 |---|---|---|---|
 | FA-01 | S2 · S1 | UC-05 Foto hinzufügen | AK-01.1 – AK-01.2 |
-| FA-02 | S2 · S1 | UC-05 Foto hinzufügen | AK-02.1 – AK-02.6 |
+| FA-02 | S2 · S1 | UC-05 Foto hinzufügen | AK-02.1 – AK-02.8 |
 | FA-03 | S2 · S1 | UC-05 Foto hinzufügen | AK-03.1 – AK-03.4 |
 | FA-04 | S2 | UC-05 Foto hinzufügen | AK-04.1 – AK-04.3 |
 | FA-05 | S2 · S1 | UC-07 Foto beschreiben | AK-05.1 – AK-05.6 |
-| FA-06 | S1 · S2 | UC-01 Album erstellen | AK-06.1 – AK-06.5 |
+| FA-06 | S1 · S2 | UC-01 Album erstellen | AK-06.1 – AK-06.7 |
 | FA-07 | S1 · S2 | UC-02 Album anzeigen | AK-07.1 – AK-07.2 |
-| FA-08 | S1 · S2 | UC-03 Album umbenennen | AK-08.1 – AK-08.4 |
-| FA-09 | S2 · S1 · S4 | UC-04 Album löschen | AK-09.1 – AK-09.2 |
+| FA-08 | S1 · S2 | UC-03 Album umbenennen | AK-08.1 – AK-08.5 |
+| FA-09 | S2 · S1 · S4 | UC-04 Album löschen | AK-09.1 – AK-09.3 |
 | FA-10 | S1 · S2 | UC-06 Foto entfernen | AK-10.1 – AK-10.2 |
 | NFA-01 | S1 | – | Messgröße in Abschnitt 5 |
-| NFA-02 | S1 · S3 | – | Messgröße in Abschnitt 5 |
+| NFA-02 | S1 · S3 | – | Messgröße in Abschnitt 5 · AK-NFA-02.1 |
 | NFA-03 | S2 · S3 | – | Messgröße in Abschnitt 5 |
 | NFA-04 | S4 | – | Messgröße in Abschnitt 5 |
 | NFA-05 | S1 | – | Messgröße in Abschnitt 5 |
