@@ -304,12 +304,14 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then;
 
 | Fundstelle | Prüfung | Ergebnis |
 |---|---|---|
-| alle FA | Widersprechen sich zwei Anforderungen? | nein |
+| alle FA | Widersprechen sich zwei Anforderungen? | zwei Fälle gefunden, beide repariert (siehe NFA-02 und UC-05 unten) |
 | alle FA | Ist jede FA mindestens einem Use Case zugeordnet? | ja, alle 10 (Spalte Herkunft) |
 | alle muss-FA | Hat jede muss-FA mindestens ein Akzeptanzkriterium? | ja, alle 10, jeweils mit Normal- und Fehler- bzw. Abbruchfall |
 | FA-06 | AK-06.5 prüft einen doppelten Albumnamen, FA-06 verlangt dazu nichts | FA-06 ergänzt: „ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen“ |
 | FA-07 | AK-07.2 prüft ein nicht lesbares Foto, FA-07 verlangt dazu nichts | FA-07 ergänzt: „ist ein Foto nicht lesbar, muss das System an seiner Stelle einen Hinweis anzeigen“ |
 | FA-08 | AK-08.4 prüft einen doppelten Albumnamen, FA-08 verlangt dazu nichts | FA-08 ergänzt: „ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen“ |
+| NFA-02 · NFA-04 | Scheitert ein bestätigtes Löschen mittendrin, verlangt NFA-02 den alten Stand, NFA-04 keine Bilddaten | NFA-02 nimmt bestätigtes Löschen aus; NFA-04 um den Fehlerfall ergänzt; AK-09.3 |
+| UC-05 · FA-02 | UC-05 Nr. 4 prüfte „ob es ein Bild ist“, FA-02 erlaubt nur JPEG und PNG | UC-05 Nr. 4 und 4b an FA-02 angeglichen; AK-02.7 |
 
 ## 8. Traceability
 
