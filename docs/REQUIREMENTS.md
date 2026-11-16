@@ -151,9 +151,6 @@ Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwese
 
 Keine. Alle Werte, die der Auftraggeber nicht vorgegeben hat, sind in 3.2 als Annahmen festgelegt.
 
-
-
-
 ## 4. Funktionale Anforderungen
 
 FA-01 bis FA-03 sind aus UC-05 „Foto hinzufügen“ abgeleitet, FA-04 und FA-05 aus den Geschäftsregeln, FA-06 bis FA-10 aus den übrigen Use Cases. Alle sind nach der SOPHIST-Satzschablone formuliert.
@@ -275,8 +272,6 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | AK-10.2 | Abbruch | Album A mit 3 Fotos ist geöffnet | Nutzerin wählt bei Foto B „Entfernen“ und bricht die Rückfrage ab | Album hat weiter 3 Fotos |
 
 ## 7. SOPHIST-Check und Konsistenz
-
-**SOPHIST-Check:** Signalwörter und Bündelungen; jede Fundstelle ist repariert oder begründet.
 
 **SOPHIST-Check:** Signalwörter und Bündelungen; jede Fundstelle ist repariert, begründet oder als offen markiert.
 
