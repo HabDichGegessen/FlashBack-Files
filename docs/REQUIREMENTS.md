@@ -352,7 +352,7 @@ Für den Entwurf nehmen wir an, die Beschreibungsfunktion wäre ein Agent mit de
 
 | ID | Anforderung | Verbindlichkeit | Schutzebene | Stakeholder |
 |---|---|---|---|---|
-| KS-01 | Das System darf Bilddaten, Metadaten, Titel oder Beschreibungen eines Fotos nur dann an einen Dienst außerhalb der App übertragen, wenn die Nutzerin die Übertragung dieses Fotos vorher bestätigt hat. | muss, auch ohne KI-Funktion | Human Approval | S5 · S4 · S1 |
+| KS-01 | Das System darf Bilddaten, Metadaten, Titel oder Beschreibungen eines Fotos nur dann von sich aus an einen Dienst außerhalb des Geräts übertragen, wenn die Nutzerin die Übertragung dieses Fotos vorher bestätigt hat. | muss, auch ohne KI-Funktion | Human Approval | S5 · S4 · S1 |
 | KS-02 | Wenn die KI-Funktion einen Vorschlag erzeugt, muss das System ihr nur das Bild ohne Metadaten übergeben und ihr als einzige Fähigkeit die Rückgabe eines Textes erlauben; Werkzeuge zum Teilen, Löschen oder Verschieben von Alben und Fotos stehen ihr nicht zur Verfügung. | muss, wenn die KI-Funktion gebaut wird | Isolation · Least Privilege | S5 · S1 |
 | KS-03 | Wenn die KI-Funktion einen Vorschlag zurückgibt, muss das System ihn auf höchstens 500 Zeichen prüfen, als Vorschlag kennzeichnen und erst speichern, nachdem die Nutzerin ihn bestätigt hat. | muss, wenn die KI-Funktion gebaut wird | Output-Validierung · Human Approval | S1 |
 
@@ -364,6 +364,6 @@ Für den Entwurf nehmen wir an, die Beschreibungsfunktion wäre ein Agent mit de
 
 | ID | Art | Given | When | Then |
 |---|---|---|---|---|
-| AK-KS-01.1 | Normal | App ist gestartet; der Netzwerkverkehr des Rechners wird aufgezeichnet | Nutzerin legt Album A an, fügt ein Foto hinzu, beschreibt es, entfernt es und löscht Album A | Die Aufzeichnung enthält keine Verbindung der App zu einem Dienst außerhalb des Geräts. |
+| AK-KS-01.1 | Normal | App ist gestartet; ihre Ablage liegt im lokalen, nicht synchronisierten Anwendungsordner (A-12); der Netzwerkverkehr der App wird aufgezeichnet | Nutzerin legt Album A an, fügt ein Foto hinzu, beschreibt es, entfernt es und löscht Album A | Die Aufzeichnung enthält keine Verbindung der App zu einem Dienst außerhalb des Geräts. |
 
-**Messweg:** Systemtest unter Windows. Vor dem Ablauf den Ressourcenmonitor öffnen (`resmon.exe`, Reiter „Netzwerk“), im Bereich „Prozesse mit Netzwerkaktivität“ den Java-Prozess der App auswählen und den Bereich „TCP-Verbindungen“ beobachten. Bestanden, wenn dort für die App während des gesamten Ablaufs kein Eintrag erscheint.
+**Messweg:** Systemtest unter Windows. Vor dem Ablauf den Ressourcenmonitor öffnen (`resmon.exe`, Reiter „Netzwerk“), im Bereich „Prozesse mit Netzwerkaktivität“ den Java-Prozess der App auswählen und den Bereich „Netzwerkaktivität“ beobachten – er zeigt alle Verbindungen der App, nicht nur TCP. Bestanden, wenn dort für die App während des gesamten Ablaufs kein Eintrag erscheint.
