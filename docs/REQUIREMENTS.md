@@ -134,7 +134,7 @@ Dass ein Foto nicht doppelt im selben Album liegen darf, steht bereits in der Pr
 
 ### 3.2 Annahmen
 
-Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwesend; vollständige und belegbare Aussagen liegen uns nicht vor. Was wir daraus nicht sicher belegen können, steht hier als Annahme mit Verweis auf die Quelle. Bestätigt der Auftraggeber einen Punkt, wird daraus eine Auftraggeber-Entscheidung.
+Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwesend; vollständige und belegbare Aussagen liegen uns nicht vor. Was wir daraus nicht sicher belegen können, steht hier als Annahme mit Verweis auf die Quelle.
 
 | ID | Annahme | Begründung | betrifft |
 |---|---|---|---|
@@ -143,9 +143,14 @@ Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwese
 | A-03 | Erlaubt sind Bilder im Format JPEG und PNG. | Interview mit dem Auftraggeber (nicht vollständig belegt); GIF bewusst nicht, da keine Fotos | FA-02 · AK-02.1–02.6 · NFA-03 |
 | A-04 | Ein Albumname hat 1–50 Zeichen, nachdem Leerzeichen am Anfang und Ende entfernt wurden; Emojis sind erlaubt, ein Emoji zählt als ein Zeichen. | Interview mit dem Auftraggeber (nicht vollständig belegt) | FA-06 · FA-08 · AK-06.2–06.4, 08.2, 08.3 · NFA-03 |
 | A-05 | Identisch heißt gleicher Dateiinhalt (gleicher SHA-256-Hash); der Dateiname spielt keine Rolle. Dasselbe Foto darf in verschiedenen Alben liegen, im selben nicht. | Interview mit dem Auftraggeber (nicht vollständig belegt) | FA-03 · AK-03.2–03.4 |
-| A-06 | Gibt es den Albumnamen schon, hängt das System „ 1“ an, sonst die nächste freie Zahl („Urlaub 2“) – beim Anlegen und Umbenennen; würde der Name dadurch länger als 50 Zeichen, wird er abgelehnt. | Interview mit dem Auftraggeber (nicht vollständig belegt), Details vom Team ergänzt | FA-06 · FA-08 · AK-06.5, 08.4 |
+| A-06 | Gibt es den Albumnamen schon, hängt das System „ 1“ an, sonst die nächste freie Zahl („Urlaub 2“) – beim Anlegen und Umbenennen. Verglichen wird nur mit den anderen Alben, nach Entfernen der Leerzeichen am Rand und ohne Unterscheidung von Groß- und Kleinschreibung; gespeichert wird der Name so, wie er eingegeben wurde (ohne Leerzeichen am Rand). Die Zahl wird an den eingegebenen Namen angehängt („Urlaub 1“ → „Urlaub 1 1“). Würde der Name dadurch länger als 50 Zeichen, wird er abgelehnt. | Interview mit dem Auftraggeber (nicht vollständig belegt), Details vom Team ergänzt | FA-06 · FA-08 · AK-06.5–06.7, 08.4, 08.5 |
 | A-07 | Die App speichert beim Hinzufügen eine eigene Kopie der Bilddatei je Album. | folgt aus A-02, AE-03 und NFA-04: Originale bleiben unberührt, und das Löschen eines Albums betrifft kein anderes | FA-09 · FA-10 · NFA-04 |
 | A-08 | Ist beim Öffnen eines Albums ein Foto nicht lesbar, zeigt das System an seiner Stelle einen Hinweis; die übrigen Fotos werden normal angezeigt. | keine Vorgabe; vom Team festgelegt, damit ein einzelnes defektes Foto nicht das ganze Album blockiert | FA-07 · AK-07.2 |
+| A-09 | Ein Album mit 100 Fotos muss in höchstens 3 Sekunden vollständig angezeigt sein. | Der Auftraggeber hat nur „schnell“ gesagt; Wert vom Team festgelegt | NFA-01 |
+| A-10 | Die Testfotos für NFA-01 sind JPEG-Fotos mit je etwa 4 MB. | übliche Größe eines Handyfotos im JPEG-Format (12 Megapixel: etwa 2–5 MB); wir nehmen den oberen Bereich, damit die Messung nicht zu günstig ausfällt; die Obergrenze von 50 MB (A-01) ist kein typischer Fall | NFA-01 |
+| A-11 | Der Benutzbarkeitstest gilt als bestanden, wenn mindestens 4 von 5 Testpersonen in weniger als 60 Sekunden ein Album anlegen. | 5 Testpersonen sind für das Team realistisch zu organisieren; 60 Sekunden, weil das Anlegen eines Albums ein einziger kurzer Ablauf ist; Werte vom Team | NFA-05 |
+| A-12 | Die App speichert ihre Daten in einem lokalen Anwendungsordner, der nicht mit einem Cloud-Speicher synchronisiert wird (unter Windows z. B. in AppData\Local). | Läge die Ablage in einem synchronisierten Ordner wie „Dokumente“, würden Fotos ohne Bestätigung das Gerät verlassen (KS-01) | KS-01 · AK-KS-01.1 · A-07 |
+| A-13 | Beim Hinzufügen prüft das System in dieser Reihenfolge: lesbar, JPEG oder PNG, höchstens 50 MB, nicht schon im Album, Album hat weniger als 100 Fotos. Angezeigt wird nur der Grund der ersten fehlgeschlagenen Prüfung. | Reihenfolge wie in UC-05 (Nr. 4, dann Nr. 5); eine einzige Meldung ist für die Nutzerin verständlicher | FA-02 · FA-03 · FA-04 · AK-02.8 |
 
 ### 3.3 Offene Fragen an den Auftraggeber
 
