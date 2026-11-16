@@ -77,7 +77,7 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 | 1 | Nutzerin wählt im geöffneten Album „Foto hinzufügen“. |
 | 2 | System zeigt eine Dateiauswahl. |
 | 3 | Nutzerin wählt eine Bilddatei aus. |
-| 4 | System liest die Datei und prüft, ob es ein Bild ist. |
+| 4 | System liest die Datei und prüft, ob es ein Bild im Format JPEG oder PNG ist. |
 | 5 | System prüft, ob das Foto schon im Album ist und ob die maximale Anzahl erreicht ist. |
 | 6 | System speichert das Foto im Album und zeigt es in der Albumansicht an. |
 
@@ -85,7 +85,7 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 |---|---|
 | 3a | Nutzerin bricht die Dateiauswahl ab → Album unverändert, keine Meldung |
 | 4a | Datei nicht lesbar → Meldung, Album unverändert |
-| 4b | Datei ist kein Bild → Meldung, Album unverändert |
+| 4b | Datei ist kein Bild im Format JPEG oder PNG → Meldung, Album unverändert |
 | 4c | Datei größer als 50 MB → Meldung, Album unverändert |
 | 5a | Foto bereits im Album → Ablehnung mit Grund, Album unverändert |
 | 5b | Album enthält bereits 100 Fotos → Ablehnung mit Grund, Album unverändert |
@@ -163,9 +163,9 @@ Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Num
 | FA-03 | Wenn das ausgewählte Foto bereits im Album enthalten ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Alternativablauf | UC-05 Nr. 5a: Foto bereits im Album | S2 · S1 |
 | FA-04 | Wenn das geöffnete Album bereits 100 Fotos enthält, muss das System das Hinzufügen eines weiteren Fotos ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Geschäftsregel | UC-05 Nr. 5b: Album enthält bereits 100 Fotos | S2 |
 | FA-05 | Das System muss der Nutzerin die Möglichkeit bieten, einem Foto einen Titel mit höchstens 100 Zeichen und eine Beschreibung mit höchstens 500 Zeichen zu geben. Titel und Beschreibung dürfen jeweils leer bleiben. | muss | Geschäftsregel | UC-07 Nr. 4 und Alternativabläufe 4a–4b | S2 · S1 |
-| FA-06 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album mit einem nicht leeren Namen von höchstens 50 Zeichen anzulegen; ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen. | muss | Use Case | UC-01 Album erstellen | S1 · S2 |
+| FA-06 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album mit einem nicht leeren Namen von höchstens 50 Zeichen anzulegen; ist der Name bereits vergeben, muss das System eine Zahl nach A-06 anhängen. | muss | Use Case | UC-01 Album erstellen | S1 · S2 |
 | FA-07 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album zu öffnen und die darin enthaltenen Fotos anzusehen; ist ein Foto nicht lesbar, muss das System an seiner Stelle einen Hinweis anzeigen. | muss | Use Case | UC-02 Album anzeigen | S1 · S2 |
-| FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern; ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen. | muss | Use Case | UC-03 Album umbenennen | S1 · S2 |
+| FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern; ist der Name bereits vergeben, muss das System eine Zahl nach A-06 anhängen. | muss | Use Case | UC-03 Album umbenennen | S1 · S2 |
 | FA-09 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album nach einer Bestätigungsabfrage zusammen mit den enthaltenen Fotos zu löschen. | muss | Use Case | UC-04 Album löschen | S2 · S1 · S4 |
 | FA-10 | Das System muss der Nutzerin die Möglichkeit bieten, ein Foto nach einer Bestätigungsabfrage aus dem geöffneten Album zu entfernen. | muss | Use Case | UC-06 Foto entfernen | S1 · S2 |
 
