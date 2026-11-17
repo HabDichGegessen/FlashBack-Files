@@ -1,0 +1,189 @@
+# ARCHITECTURE.md · Photo Album
+
+Architektur und Entwurf des Photo Album (Software Engineering II.1, Block 3). Grundlage sind die Anforderungen in [REQUIREMENTS.md](REQUIREMENTS.md).
+
+## 1. Komponentenübersicht
+
+![Komponentenübersicht Photo Album](design/komponentenuebersicht.svg)
+
+| Schicht | Paket | Klassen | Verantwortlichkeit |
+|---|---|---|---|
+| Oberfläche | `ui` | Albenübersicht, Albumansicht, Dialoge zum Erstellen, Umbenennen und Löschen (JavaFX) | zeigt an, nimmt Eingaben entgegen, fragt vor dem Löschen nach, zeigt die Meldung aus dem `Result`; enthält keine Regel und kennt keine Speicherung |
+| Anwendung | `application` | 7 Use Cases, 3 Ports | koordiniert den Ablauf eines Use Case, legt über Ports fest, was von außen gebraucht wird, übersetzt Fehler in ein `Result` |
+| Domäne | `domain` | `Album`, `Photo` | alle Geschäftsregeln; kennt weder Oberfläche noch Dateien |
+| Infrastruktur | `infrastructure` | `FileAlbumRepository`, `FileImageInspector`, `FilePhotoStorage` | setzt die Ports um; austauschbar, in Tests ersetzt |
+
+**Use Cases:** je Pflichtfunktion einer.
+
+| Use Case | Klasse |
+|---|---|
+| UC-01 Album erstellen | `CreateAlbumUseCase` |
+| UC-02 Album anzeigen | `ShowAlbumUseCase` |
+| UC-03 Album umbenennen | `RenameAlbumUseCase` |
+| UC-04 Album löschen | `DeleteAlbumUseCase` |
+| UC-05 Foto hinzufügen | `AddPhotoUseCase` |
+| UC-06 Foto entfernen | `RemovePhotoUseCase` |
+| UC-07 Foto beschreiben | `DescribePhotoUseCase` |
+
+**Abhängigkeitsrichtung:** Alle Abhängigkeiten zeigen nach innen zur Domäne. Oberfläche → Anwendung → Domäne; Infrastruktur → Anwendung (implementiert die Ports) und → Domäne (speichert `Album` und `Photo`). Die Domäne kennt keine andere Schicht, die Anwendung kennt nur die Ports und nie die Adapter. Alle Objekte werden an einer Stelle erzeugt und übergeben (Composition Root, ADR-001).
+
+**Entwurfsziele:** Die Architektur folgt aus den nichtfunktionalen Anforderungen.
+
+| Anforderung | Ziel | Folge im Entwurf |
+|---|---|---|
+| NFA-03 Wartbarkeit | jeder Grenzwert an genau einer Stelle; Regeln ohne Oberfläche und Dateien testbar | Regeln nur in der Domäne; Speicher und Dateien hinter Ports (ADR-001) |
+| NFA-02 Zuverlässigkeit | keine halben Zustände | erst prüfen, dann speichern; scheitert das Speichern, wird die Kopie wieder gelöscht (ADR-003) |
+| NFA-04 Datenschutz | nach dem Löschen keine Bilddaten mehr | eigene Kopie je Album, wird mitgelöscht; übrige Kopien werden beim nächsten Start entfernt (ADR-002, AK-09.4, AK-10.4) |
+| KS-01 Datenschutz | nichts verlässt ohne Bestätigung das Gerät | Ablage im lokalen, nicht synchronisierten Anwendungsordner (A-12); keine Schnittstelle nach außen |
+| NFA-01 Performance | 100 Fotos in höchstens 3 s, gemessen nach A-14 | die Domäne kennt keine Pixel, nur den Hash; ob Vorschaubilder nötig sind, zeigt die Messung (Abschnitt 10) |
+
+**Warum diese Architektur und keine andere?**
+
+| Alternative | Warum verworfen |
+|---|---|
+| Alles in der Oberfläche | Regeln nur über die Oberfläche testbar; jede weitere Oberfläche müsste die Regeln kopieren – widerspricht NFA-03 |
+| Klassische drei Schichten (Oberfläche → Logik → Datenzugriff) | die Logik hinge von der Speicherung ab und wäre nur mit Dateien testbar; bei uns legt die Anwendung über Ports fest, was sie braucht |
+| Ein Modul ohne Schichten | ohne Grenzen ist bei späteren Änderungen (Change Request) unklar, was betroffen ist |
+
+Preis: mehr Klassen und Interfaces, dazu Code zum Umwandeln zwischen Domänenobjekten und Dateien.
+
+## 2. Ports und Adapter
+
+| Port | bietet an | Adapter | im Test | benutzt von |
+|---|---|---|---|---|
+| `AlbumRepository` | speichern, finden, alle finden, löschen | `FileAlbumRepository` – Albumdaten als JSON-Datei | `InMemoryAlbumRepository` | allen Use Cases |
+| `ImageInspector` | lesbar?, Format, Größe, SHA-256 einer Datei der Nutzerin – nur Fakten, entschieden wird in Domäne und Use Case | `FileImageInspector` | Fake mit festen Werten | `AddPhotoUseCase` |
+| `PhotoStorage` | Kopie ablegen, lesen, löschen – eigene Kopie je Album über die `PhotoId` (A-07) | `FilePhotoStorage` | Fake | `AddPhotoUseCase`, `DeleteAlbumUseCase`, `ShowAlbumUseCase`, `RemovePhotoUseCase` |
+
+Die Adapter legen alles im lokalen, nicht synchronisierten Anwendungsordner ab (A-12). Originale der Nutzerin werden nur gelesen (A-02).
+
+## 3. Geschäftsregeln → Klasse
+
+| Regel | Quelle | Klasse | Methode |
+|---|---|---|---|
+| Albumname 1–50 Zeichen nach Trim | A-04 | `Album` | `Album(…)`, `rename(…)` |
+| Albumname eindeutig, sonst Zahl anhängen | A-06 | `Album` | `Album(…)`, `rename(…)` |
+| kein identisches Foto (gleicher SHA-256) im selben Album | A-05 | `Album` | `addPhoto` |
+| höchstens 100 Fotos je Album | AE-01 | `Album` | `addPhoto` |
+| Album löschen löscht seine Fotos mit | AE-03 | `Album` | Komposition |
+| nur JPEG und PNG | A-03 | `Photo` | `Photo(…)` |
+| höchstens 50 MB | A-01 | `Photo` | `Photo(…)` |
+| Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05 | `Photo` | `describe` |
+
+In welcher Reihenfolge die Regeln beim Hinzufügen geprüft werden, steht in 6.1 (A-13).
+
+**Keine Geschäftsregeln:** A-02 (Systemgrenze) · A-07 und A-12 (wie und wo gespeichert wird → ADR-002) · A-08 (wie angezeigt wird) · Rückfrage vor dem Löschen (Oberfläche).
+
+## 4. CRC-Karten
+
+![CRC-Karten Photo Album](design/crc-karten.svg)
+
+Grundlage sind UC-05 Foto hinzufügen, UC-07 Foto beschreiben und alle Geschäftsregeln; die Karte `DeleteAlbumUseCase` ist beim Abgleich mit dem Sequenzdiagramm „Album löschen“ dazugekommen. Jede Geschäftsregel steht auf genau einer Karte.
+
+`AddPhotoUseCase` hat 6 Verantwortlichkeiten und 5 Mitarbeiter und liegt damit über der Faustregel (mehr als 5 Verantwortlichkeiten oder mehr als 3 Mitarbeiter → Karte teilen). Er wird bewusst nicht geteilt: Er koordiniert nur, jede Prüfung und Speicherung liegt bei einer eigenen Klasse.
+
+## 5. Klassendiagramm
+
+![Klassendiagramm Photo Album](design/klassendiagramm-ohne-ki-komponente.svg)
+
+Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruktur. Gezeigt sind die drei Use Cases mit CRC-Karte und nur entscheidungsrelevante Methoden; die übrigen Use Cases stehen in Abschnitt 1.
+
+| Element | Bedeutung | Quelle |
+|---|---|---|
+| `Album(name, existingNames)`, `rename(newName, existingNames)` | prüft den Namen; die vorhandenen Namen holt der Use Case über `findAll()` | A-04, A-06 |
+| `Album.addPhoto` | prüft erst auf Duplikat, dann auf höchstens 100 Fotos | A-05, AE-01, A-13 |
+| `Album.describePhoto` → `Photo.describe` | Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05 |
+| `Photo(hash, format, sizeInBytes)` | prüft erst JPEG/PNG, dann höchstens 50 MB; gespeichert wird nur der Hash | A-03, A-01, A-13 |
+| `Album 1 ◆— 0..100 Photo` | Komposition: Fotos gehören zum Album und werden mit ihm gelöscht | AE-01, AE-03 |
+| `PhotoStorage` | eigene Kopie je Album, abgelegt über die `PhotoId` – dasselbe Foto in zwei Alben hat denselben Hash | A-05, A-07 |
+| `directory` | lokaler, nicht synchronisierter Anwendungsordner | A-12 |
+| benutzt / realisiert | der Use Case kennt nur das Interface; der Adapter setzt den Port um | ADR-001 |
+
+**Fehlerbehandlung (ADR-003):** Verstößt eine Aktion gegen eine Regel, wirft die Domäne eine Exception. Der Use Case fängt sie und gibt der Oberfläche ein `Result` zurück:
+
+| Result | bedeutet | Quelle |
+|---|---|---|
+| `Result.ok` | Aktion ausgeführt | – |
+| `Result.warning(Grund)` | Aktion ausgeführt, aber nicht vollständig | NFA-04, AK-09.3, AK-10.3 |
+| `Result.error(Grund)` | Aktion abgelehnt oder Speichern gescheitert; gespeicherter Stand unverändert | NFA-02 |
+
+## 6. Sequenzdiagramme
+
+### 6.1 Foto hinzufügen (UC-05)
+
+![Sequenzdiagramm Foto hinzufügen](design/sequenz-foto-hinzufuegen.svg)
+
+Grundlage: UC-05 · FA-01 bis FA-04 · A-05, A-07, A-13 · NFA-02 · AK-02.8, AK-NFA-02.1
+
+**Prüfreihenfolge (A-13):**
+
+| Nr. | Prüfung | wer | Quelle |
+|---|---|---|---|
+| 1 | Datei lesbar | `AddPhotoUseCase` (Fakten von `ImageInspector`) | FA-02 |
+| 2 | JPEG oder PNG | `Photo` | A-03 |
+| 3 | höchstens 50 MB | `Photo` | A-01 |
+| 4 | nicht schon im Album | `Album` | A-05 |
+| 5 | weniger als 100 Fotos | `Album` | AE-01 |
+
+Die erste fehlgeschlagene Prüfung beendet den Ablauf; gemeldet wird nur ihr Grund (AK-02.8). Gezeichnet ist der Fehlerpfad „Duplikat“, die übrigen Ablehnungen laufen genauso.
+
+| Punkt | Festlegung |
+|---|---|
+| erst prüfen, dann speichern | `storeCopy` und `save` stehen nur im Zweig „kein Fehler“; bei einer Ablehnung wird nichts abgelegt und nichts gespeichert (NFA-02) |
+| Speichern scheitert | der Use Case löscht die Kopie wieder (`deleteCopy`) und gibt `Result.error` zurück (NFA-02, AK-NFA-02.1) |
+| Konsistenz | jede Nachricht ist eine Methode im Klassendiagramm |
+
+### 6.2 Album löschen (UC-04)
+
+![Sequenzdiagramm Album löschen](design/sequenz-album-loeschen.svg)
+
+Grundlage: UC-04 · FA-09 · AE-03 · A-07 · NFA-04 · AK-09.1 bis AK-09.4
+
+| Punkt | Festlegung |
+|---|---|
+| Rückfrage | entscheidet die Oberfläche; bei Abbruch wird der Use Case nicht aufgerufen (AK-09.2). So bleiben Use Case und Domäne ohne Oberfläche testbar (NFA-03). |
+| Reihenfolge | Fotos holen → Album löschen → Kopien löschen. Andersherum könnte ein Fehler ein Album übrig lassen, dessen Fotos schon fehlen. So ist das Album auch dann gelöscht, wenn danach eine Kopie nicht gelöscht werden kann (AK-09.3). |
+| Kopie lässt sich nicht löschen | der Use Case macht mit den übrigen Kopien weiter und gibt `Result.warning` zurück; die Oberfläche zeigt die Albenübersicht ohne das Album und einen Hinweis (AK-09.3). Die übrige Kopie wird beim nächsten Start entfernt (ADR-002, NFA-04, AK-09.4). Beim Entfernen eines Fotos gilt dasselbe (AK-10.3, AK-10.4). |
+
+## 7. Entwurfsmuster
+
+Ein Muster wird nur für ein benanntes Problem eingesetzt; jedes eingesetzte Muster hat ein ADR.
+
+| Muster | eingesetzt | Problem bzw. Grund |
+|---|---|---|
+| Repository | ja | Speicher austauschbar, Regeln ohne Dateien testbar (NFA-03) → ADR-001 |
+| Adapter | ja | die `File…`-Klassen übersetzen die Ports auf das Dateisystem → ADR-001 |
+| Strategy | nein | keine austauschbaren Varianten (z. B. ist keine Sortierung gefordert) |
+| Factory Method | nein | die Auswahl der Implementierung muss nicht konfigurierbar sein; die Composition Root reicht (ADR-001) |
+| Observer | nein | eine Ansicht je Aktion; der Use Case gibt ein `Result` zurück |
+| Template Method | nein | kein fester Ablauf mit variablem Schritt (z. B. ist kein Vorschaubild je Format gefordert) |
+| Singleton | nein | versteckte globale Abhängigkeit, schlecht testbar; Composition Root statt Singleton |
+
+## 8. Architekturentscheidungen
+
+| ADR | Entscheidung | verworfen |
+|---|---|---|
+| [ADR-001](adr/ADR-001-repository.md) Speicher hinter Interfaces | Ports in der Anwendung, `File…`-Adapter in der Infrastruktur, InMemory und Fakes in Tests, Composition Root | direkter Dateizugriff im Use Case · Factory |
+| [ADR-002](adr/ADR-002-kopie-je-album.md) Kopie je Album | eigene Kopie je Album im lokalen Anwendungsordner (A-07, A-12); übrige Kopien beim Start entfernen | gemeinsame Kopie je Foto · nur Verweis auf das Original · Liste gescheiterter Kopien |
+| [ADR-003](adr/ADR-003-fehlerbehandlung.md) Fehlerbehandlung | Exception in der Domäne, `Result` an die Oberfläche (ok, warning, error); erst prüfen, dann speichern | Exceptions bis in die Oberfläche · `true`/`false` oder Fehlercodes · `Result.ok` mit Hinweis |
+
+Weitere Festlegungen: Oberfläche mit JavaFX · Albumdaten als JSON-Datei.
+
+## 9. Konsistenzprüfung
+
+| geprüft | Ergebnis |
+|---|---|
+| Sequenz „Album löschen“ ↔ CRC-Karten: Gehört jede Nachricht zu einer Verantwortlichkeit? | Karte `DeleteAlbumUseCase` fehlte → ergänzt; die übrigen Nachrichten passen |
+| Klassendiagramm ↔ CRC-Karten | `Album.describePhoto` und `PhotoStorage.readCopy` fehlten auf den Karten → ergänzt |
+| Sequenz „Foto hinzufügen“ ↔ Klassendiagramm: Ist jede Nachricht eine Methode? | ja, keine Inkonsistenz |
+
+## 10. Bekannte Schwächen
+
+| Schwäche | Warum in Kauf genommen / Gegenmaßnahme |
+|---|---|
+| Jedes Foto liegt mindestens doppelt auf der Festplatte, in mehreren Alben entsprechend öfter | dafür funktioniert ein Album unabhängig vom Original, und Löschen ist einfach (ADR-002) |
+| Scheitert das Löschen einer Kopie, bleibt sie bis zum nächsten Start liegen | NFA-04 lässt das zu; die Nutzerin bekommt einen Hinweis (`Result.warning`, AK-09.3, AK-10.3), der Abgleich beim Start entfernt die Kopie (ADR-002, AK-09.4, AK-10.4) |
+| Der Abgleich beim Start ist im Klassendiagramm noch nicht als Methode abgebildet | das Verhalten ist in ADR-002 festgelegt; die Methode kommt beim Einarbeiten des Reviews ins Klassendiagramm |
+| Die ganze Bilddatei (bis 50 MB) wird für den SHA-256 gelesen | nötig für „identisch“ (A-05); die Dauer wird beim Performance-Test für NFA-01 gemessen (A-14) |
+| Fotos werden ohne Vorschaubilder geladen | ob das für NFA-01 reicht, zeigt der Performance-Test |
+| Die Ports benutzen Dateipfade (`Path`) | für eine Desktop-App mit lokalen Dateien angemessen; ein eigener Typ brächte nur Umwandlungscode – die Domäne bleibt frei davon |

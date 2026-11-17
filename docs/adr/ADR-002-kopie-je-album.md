@@ -3,7 +3,7 @@
 **Status:** akzeptiert · 2026-10-22 · ergänzt 2026-11-17 (Ablageort, Aufräumen beim Start)
 
 **Kontext**
-Originaldateien der Nutzerin werden nie verändert oder gelöscht (A-02). Ein gelöschtes Album löscht seine Fotos mit (AE-03); danach dürfen keine Bilddaten mehr vorhanden sein, die nur zu diesem Album gehören. Scheitert das Löschen einer einzelnen Bildkopie, muss sie spätestens beim nächsten Start entfernt werden (NFA-04). Dasselbe Foto darf in mehreren Alben liegen (A-05). Fotos dürfen das Gerät nicht ohne Bestätigung verlassen (KS-01).
+Originaldateien der Nutzerin werden nie verändert oder gelöscht (A-02). Ein gelöschtes Album löscht seine Fotos mit (AE-03); danach dürfen keine Bilddaten mehr vorhanden sein, die nur zu diesem Album gehören. Scheitert das Löschen einer einzelnen Bildkopie, muss sie spätestens beim nächsten Start entfernt werden (NFA-04, AK-09.4, AK-10.4). Dasselbe Foto darf in mehreren Alben liegen (A-05). Fotos dürfen das Gerät nicht ohne Bestätigung verlassen (KS-01).
 
 **Entscheidung**
 Beim Hinzufügen legt die App eine eigene Kopie der Bilddatei je Album im lokalen, nicht synchronisierten Anwendungsordner ab (A-07, A-12). Die Kopie wird über die `PhotoId` abgelegt und wiedergefunden. Port `PhotoStorage`, Adapter `FilePhotoStorage`.
