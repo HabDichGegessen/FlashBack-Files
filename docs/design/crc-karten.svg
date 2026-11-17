@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1314" height="1076" viewBox="0 0 1314 1076" font-family="Arial, Helvetica, sans-serif">
+  <title>CRC-Karten Photo Album</title>
+  <rect width="1314" height="1076" fill="#FFFFFF"/>
+
+  <rect x="30" y="30" width="1254" height="434" rx="14" fill="#FDF4F6" stroke="#D0021B" stroke-width="1.5"/>
+  <text x="48" y="58" font-size="17" font-weight="bold" fill="#222">Domäne</text>
+  <g>
+    <rect x="48" y="74" width="390" height="372" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+    <path d="M48,114 L48,84 Q48,74 58,74 L428,74 Q438,74 438,84 L438,114 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+    <text x="243.0" y="100" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">Album</text>
+    <line x1="48" y1="114" x2="438" y2="114" stroke="#D0021B" stroke-width="1.2"/>
+    <text x="58" y="130" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="320" y="130" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="48" y1="138" x2="438" y2="138" stroke="#D0021B" stroke-width="0.8"/>
+    <line x1="310" y1="114" x2="310" y2="446" stroke="#D0021B" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="157">kennt Name und Fotos; die Fotos gehören</tspan>
+      <tspan x="58" y="173">zu ihm und werden mit ihm gelöscht</tspan>
+      <tspan x="58" y="189">(AE-03)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="157">Photo</tspan>
+    </text>
+    <line x1="54" y1="200" x2="432" y2="200" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="219">prüft den Namen: 1–50 Zeichen nach Trim</tspan>
+      <tspan x="58" y="235">(A-04) · eindeutig gegenüber den</tspan>
+      <tspan x="58" y="251">vorhandenen Namen, sonst Zahl nach A-06</tspan>
+      <tspan x="58" y="267">anhängen</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="219">–</tspan>
+    </text>
+    <line x1="54" y1="278" x2="432" y2="278" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="297">prüft beim Hinzufügen in dieser</tspan>
+      <tspan x="58" y="313">Reihenfolge (A-13): kein identisches Foto =</tspan>
+      <tspan x="58" y="329">gleicher SHA-256 (A-05) · höchstens 100</tspan>
+      <tspan x="58" y="345">Fotos (AE-01)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="297">Photo</tspan>
+    </text>
+    <line x1="54" y1="356" x2="432" y2="356" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="375">fügt Foto hinzu / entfernt Foto</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="375">Photo</tspan>
+    </text>
+    <line x1="54" y1="386" x2="432" y2="386" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="405">benennt sich um</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="405">–</tspan>
+    </text>
+    <line x1="54" y1="416" x2="432" y2="416" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="435">lässt ein Foto beschreiben</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="435">Photo</tspan>
+    </text>
+  </g>
+  <g>
+    <rect x="462" y="74" width="390" height="248" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+    <path d="M462,114 L462,84 Q462,74 472,74 L842,74 Q852,74 852,84 L852,114 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+    <text x="657.0" y="100" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">Photo</text>
+    <line x1="462" y1="114" x2="852" y2="114" stroke="#D0021B" stroke-width="1.2"/>
+    <text x="472" y="130" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="734" y="130" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="462" y1="138" x2="852" y2="138" stroke="#D0021B" stroke-width="0.8"/>
+    <line x1="724" y1="114" x2="724" y2="322" stroke="#D0021B" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="157">kennt Hash, Titel, Beschreibung</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="157">–</tspan>
+    </text>
+    <line x1="468" y1="168" x2="846" y2="168" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="187">prüft beim Erzeugen in dieser Reihenfolge</tspan>
+      <tspan x="472" y="203">(A-13): nur JPEG oder PNG (A-03) ·</tspan>
+      <tspan x="472" y="219">höchstens 50 MB (A-01)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="187">–</tspan>
+    </text>
+    <line x1="468" y1="230" x2="846" y2="230" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="249">prüft Titel ≤ 100 und Beschreibung ≤ 500</tspan>
+      <tspan x="472" y="265">Zeichen, beide optional (AE-02, AE-04,</tspan>
+      <tspan x="472" y="281">AE-05)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="249">–</tspan>
+    </text>
+    <line x1="468" y1="292" x2="846" y2="292" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="311">ändert Titel und Beschreibung</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="311">–</tspan>
+    </text>
+  </g>
+  <rect x="30" y="484" width="1254" height="354" rx="14" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="48" y="512" font-size="17" font-weight="bold" fill="#222">Anwendung</text>
+  <g>
+    <rect x="48" y="528" width="390" height="292" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+    <path d="M48,568 L48,538 Q48,528 58,528 L428,528 Q438,528 438,538 L438,568 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
+    <text x="243.0" y="554" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">AddPhotoUseCase</text>
+    <line x1="48" y1="568" x2="438" y2="568" stroke="#9AA0A6" stroke-width="1.2"/>
+    <text x="58" y="584" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="320" y="584" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="48" y1="592" x2="438" y2="592" stroke="#9AA0A6" stroke-width="0.8"/>
+    <line x1="310" y1="568" x2="310" y2="820" stroke="#9AA0A6" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="611">lädt Album</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="611">AlbumRepository</tspan>
+    </text>
+    <line x1="54" y1="622" x2="432" y2="622" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="641">lässt Datei untersuchen (lesbar?, Format,</tspan>
+      <tspan x="58" y="657">Größe, SHA-256); lehnt eine nicht lesbare</tspan>
+      <tspan x="58" y="673">Datei ab (A-13)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="641">ImageInspector</tspan>
+    </text>
+    <line x1="54" y1="684" x2="432" y2="684" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="703">erzeugt Foto und ruft album.addPhoto</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="703">Photo, Album</tspan>
+    </text>
+    <line x1="54" y1="714" x2="432" y2="714" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="733">lässt Kopie ablegen</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="733">PhotoStorage</tspan>
+    </text>
+    <line x1="54" y1="744" x2="432" y2="744" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="763">speichert Album; scheitert das, lässt er die</tspan>
+      <tspan x="58" y="779">Kopie wieder löschen (NFA-02)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="763">AlbumRepository,</tspan>
+      <tspan x="320" y="779">PhotoStorage</tspan>
+    </text>
+    <line x1="54" y1="790" x2="432" y2="790" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="809">übersetzt Fehler in Meldung</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="809">–</tspan>
+    </text>
+  </g>
+  <g>
+    <rect x="462" y="528" width="390" height="184" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+    <path d="M462,568 L462,538 Q462,528 472,528 L842,528 Q852,528 852,538 L852,568 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
+    <text x="657.0" y="554" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">DescribePhotoUseCase</text>
+    <line x1="462" y1="568" x2="852" y2="568" stroke="#9AA0A6" stroke-width="1.2"/>
+    <text x="472" y="584" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="734" y="584" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="462" y1="592" x2="852" y2="592" stroke="#9AA0A6" stroke-width="0.8"/>
+    <line x1="724" y1="568" x2="724" y2="712" stroke="#9AA0A6" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="611">lädt Album</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="611">AlbumRepository</tspan>
+    </text>
+    <line x1="468" y1="622" x2="846" y2="622" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="641">lässt Foto beschreiben</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="641">Album</tspan>
+    </text>
+    <line x1="468" y1="652" x2="846" y2="652" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="671">speichert Album</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="671">AlbumRepository</tspan>
+    </text>
+    <line x1="468" y1="682" x2="846" y2="682" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="701">übersetzt Fehler in Meldung</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="701">–</tspan>
+    </text>
+  </g>
+  <g>
+    <rect x="876" y="528" width="390" height="278" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+    <path d="M876,568 L876,538 Q876,528 886,528 L1256,528 Q1266,528 1266,538 L1266,568 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
+    <text x="1071.0" y="554" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">DeleteAlbumUseCase</text>
+    <line x1="876" y1="568" x2="1266" y2="568" stroke="#9AA0A6" stroke-width="1.2"/>
+    <text x="886" y="584" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="1148" y="584" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="876" y1="592" x2="1266" y2="592" stroke="#9AA0A6" stroke-width="0.8"/>
+    <line x1="1138" y1="568" x2="1138" y2="806" stroke="#9AA0A6" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="611">lädt Album</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="611">AlbumRepository</tspan>
+    </text>
+    <line x1="882" y1="622" x2="1260" y2="622" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="641">holt die Fotos des Albums</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="641">Album</tspan>
+    </text>
+    <line x1="882" y1="652" x2="1260" y2="652" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="671">lässt Album löschen</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="671">AlbumRepository</tspan>
+    </text>
+    <line x1="882" y1="682" x2="1260" y2="682" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="701">lässt die Kopien der Fotos löschen (A-07);</tspan>
+      <tspan x="886" y="717">scheitert eine, macht er mit den übrigen</tspan>
+      <tspan x="886" y="733">weiter (AK-09.3)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="701">PhotoStorage</tspan>
+    </text>
+    <line x1="882" y1="744" x2="1260" y2="744" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="763">meldet Ergebnis an die Oberfläche, bei</tspan>
+      <tspan x="886" y="779">einer nicht gelöschten Kopie mit Hinweis</tspan>
+      <tspan x="886" y="795">(AK-09.3)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="763">–</tspan>
+    </text>
+  </g>
+  <rect x="30" y="858" width="1254" height="188" rx="14" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="48" y="886" font-size="17" font-weight="bold" fill="#222">Ports (Interfaces)</text>
+  <g>
+    <rect x="48" y="902" width="390" height="126" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+    <path d="M48,942 L48,912 Q48,902 58,902 L428,902 Q438,902 438,912 L438,942 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
+    <text x="243.0" y="917" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
+    <text x="243.0" y="934" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">AlbumRepository</text>
+    <line x1="48" y1="942" x2="438" y2="942" stroke="#9AA0A6" stroke-width="1.2"/>
+    <text x="58" y="958" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="320" y="958" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="48" y1="966" x2="438" y2="966" stroke="#9AA0A6" stroke-width="0.8"/>
+    <line x1="310" y1="942" x2="310" y2="1028" stroke="#9AA0A6" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="58" y="985">bietet an: speichern, finden, alle finden</tspan>
+      <tspan x="58" y="1001">(liefert u. a. die vorhandenen</tspan>
+      <tspan x="58" y="1017">Albumnamen), löschen</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="320" y="985">– (wird von der</tspan>
+      <tspan x="320" y="1001">Infrastruktur</tspan>
+      <tspan x="320" y="1017">implementiert)</tspan>
+    </text>
+  </g>
+  <g>
+    <rect x="462" y="902" width="390" height="126" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+    <path d="M462,942 L462,912 Q462,902 472,902 L842,902 Q852,902 852,912 L852,942 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
+    <text x="657.0" y="917" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
+    <text x="657.0" y="934" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">ImageInspector</text>
+    <line x1="462" y1="942" x2="852" y2="942" stroke="#9AA0A6" stroke-width="1.2"/>
+    <text x="472" y="958" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="734" y="958" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="462" y1="966" x2="852" y2="966" stroke="#9AA0A6" stroke-width="0.8"/>
+    <line x1="724" y1="942" x2="724" y2="1028" stroke="#9AA0A6" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="985">liefert für eine Datei der Nutzerin: lesbar?,</tspan>
+      <tspan x="472" y="1001">Format, Größe, SHA-256 – nur Fakten,</tspan>
+      <tspan x="472" y="1017">entschieden wird in Domäne und Use Case</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="985">– (wird von der</tspan>
+      <tspan x="734" y="1001">Infrastruktur</tspan>
+      <tspan x="734" y="1017">implementiert)</tspan>
+    </text>
+  </g>
+  <g>
+    <rect x="876" y="902" width="390" height="126" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+    <path d="M876,942 L876,912 Q876,902 886,902 L1256,902 Q1266,902 1266,912 L1266,942 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
+    <text x="1071.0" y="917" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
+    <text x="1071.0" y="934" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">PhotoStorage</text>
+    <line x1="876" y1="942" x2="1266" y2="942" stroke="#9AA0A6" stroke-width="1.2"/>
+    <text x="886" y="958" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="1148" y="958" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="876" y1="966" x2="1266" y2="966" stroke="#9AA0A6" stroke-width="0.8"/>
+    <line x1="1138" y1="942" x2="1138" y2="1028" stroke="#9AA0A6" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="985">bietet an: Kopie ablegen, Kopie lesen,</tspan>
+      <tspan x="886" y="1001">Kopie löschen (eigene Kopie je Album,</tspan>
+      <tspan x="886" y="1017">A-07)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="985">– (wird von der</tspan>
+      <tspan x="1148" y="1001">Infrastruktur</tspan>
+      <tspan x="1148" y="1017">implementiert)</tspan>
+    </text>
+  </g>
+</svg>
