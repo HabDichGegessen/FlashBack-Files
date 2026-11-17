@@ -77,7 +77,7 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 | 1 | Nutzerin wählt im geöffneten Album „Foto hinzufügen“. |
 | 2 | System zeigt eine Dateiauswahl. |
 | 3 | Nutzerin wählt eine Bilddatei aus. |
-| 4 | System liest die Datei und prüft, ob es ein Bild ist. |
+| 4 | System liest die Datei und prüft, ob es ein Bild im Format JPEG oder PNG ist. |
 | 5 | System prüft, ob das Foto schon im Album ist und ob die maximale Anzahl erreicht ist. |
 | 6 | System speichert das Foto im Album und zeigt es in der Albumansicht an. |
 
@@ -85,7 +85,7 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 |---|---|
 | 3a | Nutzerin bricht die Dateiauswahl ab → Album unverändert, keine Meldung |
 | 4a | Datei nicht lesbar → Meldung, Album unverändert |
-| 4b | Datei ist kein Bild → Meldung, Album unverändert |
+| 4b | Datei ist kein Bild im Format JPEG oder PNG → Meldung, Album unverändert |
 | 4c | Datei größer als 50 MB → Meldung, Album unverändert |
 | 5a | Foto bereits im Album → Ablehnung mit Grund, Album unverändert |
 | 5b | Album enthält bereits 100 Fotos → Ablehnung mit Grund, Album unverändert |
@@ -134,7 +134,7 @@ Dass ein Foto nicht doppelt im selben Album liegen darf, steht bereits in der Pr
 
 ### 3.2 Annahmen
 
-Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwesend; vollständige und belegbare Aussagen liegen uns nicht vor. Was wir daraus nicht sicher belegen können, steht hier als Annahme mit Verweis auf die Quelle. Bestätigt der Auftraggeber einen Punkt, wird daraus eine Auftraggeber-Entscheidung.
+Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwesend; vollständige und belegbare Aussagen liegen uns nicht vor. Was wir daraus nicht sicher belegen können, steht hier als Annahme mit Verweis auf die Quelle.
 
 | ID | Annahme | Begründung | betrifft |
 |---|---|---|---|
@@ -143,9 +143,14 @@ Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwese
 | A-03 | Erlaubt sind Bilder im Format JPEG und PNG. | Interview mit dem Auftraggeber (nicht vollständig belegt); GIF bewusst nicht, da keine Fotos | FA-02 · AK-02.1–02.6 · NFA-03 |
 | A-04 | Ein Albumname hat 1–50 Zeichen, nachdem Leerzeichen am Anfang und Ende entfernt wurden; Emojis sind erlaubt, ein Emoji zählt als ein Zeichen. | Interview mit dem Auftraggeber (nicht vollständig belegt) | FA-06 · FA-08 · AK-06.2–06.4, 08.2, 08.3 · NFA-03 |
 | A-05 | Identisch heißt gleicher Dateiinhalt (gleicher SHA-256-Hash); der Dateiname spielt keine Rolle. Dasselbe Foto darf in verschiedenen Alben liegen, im selben nicht. | Interview mit dem Auftraggeber (nicht vollständig belegt) | FA-03 · AK-03.2–03.4 |
-| A-06 | Gibt es den Albumnamen schon, hängt das System „ 1“ an, sonst die nächste freie Zahl („Urlaub 2“) – beim Anlegen und Umbenennen; würde der Name dadurch länger als 50 Zeichen, wird er abgelehnt. | Interview mit dem Auftraggeber (nicht vollständig belegt), Details vom Team ergänzt | FA-06 · FA-08 · AK-06.5, 08.4 |
+| A-06 | Gibt es den Albumnamen schon, hängt das System „ 1“ an, sonst die nächste freie Zahl („Urlaub 2“) – beim Anlegen und Umbenennen. Verglichen wird nur mit den anderen Alben, nach Entfernen der Leerzeichen am Rand und ohne Unterscheidung von Groß- und Kleinschreibung; gespeichert wird der Name so, wie er eingegeben wurde (ohne Leerzeichen am Rand). Die Zahl wird an den eingegebenen Namen angehängt („Urlaub 1“ → „Urlaub 1 1“). Würde der Name dadurch länger als 50 Zeichen, wird er abgelehnt. | Interview mit dem Auftraggeber (nicht vollständig belegt), Details vom Team ergänzt | FA-06 · FA-08 · AK-06.5–06.7, 08.4, 08.5 |
 | A-07 | Die App speichert beim Hinzufügen eine eigene Kopie der Bilddatei je Album. | folgt aus A-02, AE-03 und NFA-04: Originale bleiben unberührt, und das Löschen eines Albums betrifft kein anderes | FA-09 · FA-10 · NFA-04 |
 | A-08 | Ist beim Öffnen eines Albums ein Foto nicht lesbar, zeigt das System an seiner Stelle einen Hinweis; die übrigen Fotos werden normal angezeigt. | keine Vorgabe; vom Team festgelegt, damit ein einzelnes defektes Foto nicht das ganze Album blockiert | FA-07 · AK-07.2 |
+| A-09 | Ein Album mit 100 Fotos muss in höchstens 3 Sekunden vollständig angezeigt sein. | Der Auftraggeber hat nur „schnell“ gesagt; Wert vom Team festgelegt | NFA-01 |
+| A-10 | Die Testfotos für NFA-01 sind JPEG-Fotos mit je etwa 4 MB. | übliche Größe eines Handyfotos im JPEG-Format (12 Megapixel: etwa 2–5 MB); wir nehmen den oberen Bereich, damit die Messung nicht zu günstig ausfällt; die Obergrenze von 50 MB (A-01) ist kein typischer Fall | NFA-01 |
+| A-11 | Der Benutzbarkeitstest gilt als bestanden, wenn mindestens 4 von 5 Testpersonen in weniger als 60 Sekunden ein Album anlegen. | 5 Testpersonen sind für das Team realistisch zu organisieren; 60 Sekunden, weil das Anlegen eines Albums ein einziger kurzer Ablauf ist; Werte vom Team | NFA-05 |
+| A-12 | Die App speichert ihre Daten in einem lokalen Anwendungsordner, der nicht mit einem Cloud-Speicher synchronisiert wird (unter Windows z. B. in AppData\Local). | Läge die Ablage in einem synchronisierten Ordner wie „Dokumente“, würden Fotos ohne Bestätigung das Gerät verlassen (KS-01) | KS-01 · AK-KS-01.1 · A-07 |
+| A-13 | Beim Hinzufügen prüft das System in dieser Reihenfolge: lesbar, JPEG oder PNG, höchstens 50 MB, nicht schon im Album, Album hat weniger als 100 Fotos. Angezeigt wird nur der Grund der ersten fehlgeschlagenen Prüfung. | Reihenfolge wie in UC-05 (Nr. 4, dann Nr. 5); eine einzige Meldung ist für die Nutzerin verständlicher | FA-02 · FA-03 · FA-04 · AK-02.8 |
 
 ### 3.3 Offene Fragen an den Auftraggeber
 
@@ -163,9 +168,9 @@ Nummern werden nie geändert; neue Anforderungen bekommen die nächste freie Num
 | FA-03 | Wenn das ausgewählte Foto bereits im Album enthalten ist, muss das System das Hinzufügen ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Alternativablauf | UC-05 Nr. 5a: Foto bereits im Album | S2 · S1 |
 | FA-04 | Wenn das geöffnete Album bereits 100 Fotos enthält, muss das System das Hinzufügen eines weiteren Fotos ablehnen, den Grund anzeigen und das Album unverändert lassen. | muss | Geschäftsregel | UC-05 Nr. 5b: Album enthält bereits 100 Fotos | S2 |
 | FA-05 | Das System muss der Nutzerin die Möglichkeit bieten, einem Foto einen Titel mit höchstens 100 Zeichen und eine Beschreibung mit höchstens 500 Zeichen zu geben. Titel und Beschreibung dürfen jeweils leer bleiben. | muss | Geschäftsregel | UC-07 Nr. 4 und Alternativabläufe 4a–4b | S2 · S1 |
-| FA-06 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album mit einem nicht leeren Namen von höchstens 50 Zeichen anzulegen; ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen. | muss | Use Case | UC-01 Album erstellen | S1 · S2 |
+| FA-06 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album mit einem nicht leeren Namen von höchstens 50 Zeichen anzulegen; ist der Name bereits vergeben, muss das System eine Zahl nach A-06 anhängen. | muss | Use Case | UC-01 Album erstellen | S1 · S2 |
 | FA-07 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album zu öffnen und die darin enthaltenen Fotos anzusehen; ist ein Foto nicht lesbar, muss das System an seiner Stelle einen Hinweis anzeigen. | muss | Use Case | UC-02 Album anzeigen | S1 · S2 |
-| FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern; ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen. | muss | Use Case | UC-03 Album umbenennen | S1 · S2 |
+| FA-08 | Das System muss der Nutzerin die Möglichkeit bieten, den Namen eines Albums in einen nicht leeren Namen von höchstens 50 Zeichen zu ändern; ist der Name bereits vergeben, muss das System eine Zahl nach A-06 anhängen. | muss | Use Case | UC-03 Album umbenennen | S1 · S2 |
 | FA-09 | Das System muss der Nutzerin die Möglichkeit bieten, ein Album nach einer Bestätigungsabfrage zusammen mit den enthaltenen Fotos zu löschen. | muss | Use Case | UC-04 Album löschen | S2 · S1 · S4 |
 | FA-10 | Das System muss der Nutzerin die Möglichkeit bieten, ein Foto nach einer Bestätigungsabfrage aus dem geöffneten Album zu entfernen. | muss | Use Case | UC-06 Foto entfernen | S1 · S2 |
 
@@ -175,15 +180,15 @@ Jede NFA hat eine Bedingung und eine Messgröße, damit sie prüfbar ist.
 
 | ID | Merkmal | Anforderung | Messgröße | Stakeholder |
 |---|---|---|---|---|
-| NFA-01 | Performance | Wenn eine Nutzerin ein Album mit 100 Fotos öffnet, darf es höchstens 3 Sekunden dauern, bis alle Fotos angezeigt sind. | ≤ 3 s vom Öffnen bis zum letzten sichtbaren Foto, gemessen auf einem Referenz-Laptop des Teams | S1 |
-| NFA-02 | Zuverlässigkeit | Wenn das System eine Aktion an einem Album oder Foto ablehnt oder das Speichern einer Änderung scheitert, muss der gespeicherte Stand derselbe sein wie vor der Aktion. | 0 Abweichungen zwischen gespeichertem Stand vorher und nachher, in jedem Fehlerfall-Test | S1 · S3 |
+| NFA-01 | Performance | Wenn eine Nutzerin ein Album mit 100 Fotos (Testfotos nach A-10) öffnet, darf es höchstens 3 Sekunden (A-09) dauern, bis alle Fotos angezeigt sind. | ≤ 3 s vom Öffnen bis zum letzten sichtbaren Foto, gemessen auf einem Referenz-Laptop des Teams | S1 |
+| NFA-02 | Zuverlässigkeit | Wenn das System eine Aktion an einem Album oder Foto ablehnt oder das Speichern einer Änderung scheitert, muss der gespeicherte Stand derselbe sein wie vor der Aktion. Ausgenommen ist ein Löschen, das die Nutzerin bestätigt hat: Es wird zu Ende geführt (NFA-04). | 0 Abweichungen zwischen gespeichertem Stand vorher und nachher, in jedem Fehlerfall-Test | S1 · S3 |
 | NFA-03 | Wartbarkeit | Wenn sich ein Grenzwert ändert (Anzahl Fotos je Album, Länge von Albumname, Titel oder Beschreibung, Dateigröße, Dateitypen), muss er an genau einer Stelle im Code änderbar sein, ohne dass die Oberfläche angepasst wird. | je Grenzwert 1 geänderte Stelle im Code und 0 geänderte Oberflächen-Klassen · die Unit-Tests der Regeln laufen ohne Oberfläche in < 30 s | S2 · S3 |
-| NFA-04 | Datenschutz | Wenn die Nutzerin das Löschen eines Albums oder das Entfernen eines Fotos bestätigt hat, dürfen in der lokalen Datenhaltung der App nach Abschluss der Aktion keine Bilddaten mehr vorhanden sein, die nur zu diesem Album oder Foto gehörten. | 0 verbleibende Bilddaten direkt nach Abschluss der Aktion | S4 |
-| NFA-05 | Benutzbarkeit | Wenn eine Testperson aus der Zielgruppe die App zum ersten Mal und ohne Anleitung benutzt, muss sie ein Album anlegen können. | mindestens 4 von 5 Testpersonen schaffen es in < 60 s | S1 |
+| NFA-04 | Datenschutz | Wenn die Nutzerin das Löschen eines Albums oder das Entfernen eines Fotos bestätigt hat, dürfen in der lokalen Datenhaltung der App nach Abschluss der Aktion keine Bilddaten mehr vorhanden sein, die nur zu diesem Album oder Foto gehörten. Scheitert das Löschen einer einzelnen Bildkopie, muss das System sie spätestens beim nächsten Start der App entfernen. | 0 verbleibende Bilddaten direkt nach Abschluss der Aktion; im Fehlerfall 0 nach dem nächsten Start | S4 |
+| NFA-05 | Benutzbarkeit | Wenn eine Testperson aus der Zielgruppe (getestet mit jungen Erwachsenen, die die App nicht kennen) die App zum ersten Mal bei leerer Albenübersicht und ohne Anleitung benutzt, muss sie ein Album anlegen können. | mindestens 4 von 5 Testpersonen schaffen es in < 60 s (A-11), gemessen ab Anzeige der Albenübersicht bis das neue Album darin erscheint | S1 |
 
 ## 6. Akzeptanzkriterien
 
-Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then. Die Art zeigt, ob ein Normal-, Grenz- oder Fehlerfall geprüft wird.
+Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then; AK-NFA-xx.n prüft eine NFA. Die Art zeigt, ob ein Normal-, Grenz- oder Fehlerfall geprüft wird.
 
 **FA-01 · Foto nur im geöffneten Album hinzufügen**
 
@@ -202,6 +207,8 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | AK-02.4 | Fehler (Sicherheit) | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine Datei mit der Endung `.jpg`, die kein Bild ist | abgelehnt; Hinweis wie AK-02.2; Album hat weiter 2 Fotos |
 | AK-02.5 | Grenze | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine PNG-Datei mit genau 50 MB | Foto wird hinzugefügt |
 | AK-02.6 | Grenze | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine PNG-Datei mit 50 MB + 1 Byte | abgelehnt; Hinweis, dass die Datei zu groß ist; Album hat weiter 2 Fotos |
+| AK-02.7 | Fehler | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt ein Bild im Format GIF | abgelehnt; Hinweis, dass nur JPEG und PNG erlaubt sind; Album hat weiter 2 Fotos |
+| AK-02.8 | Fehler | Album A mit 2 Fotos ist geöffnet | Nutzerin wählt eine PDF-Datei mit 60 MB | abgelehnt; nur der Hinweis, dass nur JPEG und PNG erlaubt sind (A-13); Album hat weiter 2 Fotos |
 
 **FA-03 · Kein Foto doppelt im Album**
 
@@ -240,6 +247,8 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | AK-06.3 | Grenze | Albenübersicht mit 2 Alben | Nutzerin legt ein Album mit einem Namen von genau 50 Zeichen an | Album wird angelegt |
 | AK-06.4 | Grenze | Albenübersicht mit 2 Alben | Nutzerin legt ein Album mit einem Namen von 51 Zeichen an | kein Album; Hinweis, dass der Name zu lang ist; weiter 2 Alben |
 | AK-06.5 | Normal | Album „Urlaub“ existiert | Nutzerin legt ein Album „Urlaub“ an | Album „Urlaub 1“ wird angelegt |
+| AK-06.6 | Normal | Album „Urlaub“ existiert | Nutzerin legt ein Album „urlaub“ an | Album „urlaub 1“ wird angelegt |
+| AK-06.7 | Normal | Alben „Urlaub“ und „Urlaub 1“ existieren | Nutzerin legt ein Album „Urlaub 1“ an | Album „Urlaub 1 1“ wird angelegt |
 
 **FA-07 · Album öffnen und Fotos ansehen**
 
@@ -256,6 +265,7 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 | AK-08.2 | Fehler | Album A | Nutzerin gibt als neuen Namen nur Leerzeichen ein und bestätigt | abgelehnt; Hinweis „Der Albumname darf nicht leer sein.“; Album heißt weiter „Album A“ |
 | AK-08.3 | Grenze | Album A | Nutzerin gibt einen neuen Namen mit 51 Zeichen ein und bestätigt | abgelehnt; Hinweis, dass der Name zu lang ist; Album heißt weiter „Album A“ |
 | AK-08.4 | Normal | Alben „Urlaub“ und „Ski“ existieren | Nutzerin benennt „Ski“ in „Urlaub“ um | Album heißt „Urlaub 1“ |
+| AK-08.5 | Normal | Album „Urlaub“ | Nutzerin benennt „Urlaub“ in „Urlaub“ um | Album heißt weiter „Urlaub“ |
 
 **FA-09 · Album löschen**
 
@@ -263,6 +273,7 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 |---|---|---|---|---|
 | AK-09.1 | Normal | Album A mit 3 Fotos und Album B | Nutzerin wählt bei Album A „Löschen“ und bestätigt die Rückfrage | Album A ist samt seinen 3 Fotos gelöscht; Album B ist unverändert |
 | AK-09.2 | Abbruch | Album A mit 3 Fotos | Nutzerin wählt „Löschen“ und bricht die Rückfrage ab | Album A mit 3 Fotos ist unverändert vorhanden |
+| AK-09.3 | Fehler | Album A mit 3 Fotos; die Bildkopie eines Fotos lässt sich nicht löschen | Nutzerin wählt bei Album A „Löschen“ und bestätigt die Rückfrage | Album A ist gelöscht; Hinweis, dass nicht alle Bilddaten entfernt werden konnten; nach dem nächsten Start ist die übrige Bildkopie entfernt |
 
 **FA-10 · Foto entfernen**
 
@@ -270,6 +281,12 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 |---|---|---|---|---|
 | AK-10.1 | Normal | Album A mit 3 Fotos ist geöffnet | Nutzerin entfernt Foto B und bestätigt die Rückfrage | Album hat 2 Fotos; Foto B ist nicht mehr enthalten |
 | AK-10.2 | Abbruch | Album A mit 3 Fotos ist geöffnet | Nutzerin wählt bei Foto B „Entfernen“ und bricht die Rückfrage ab | Album hat weiter 3 Fotos |
+
+**NFA-02 · Stand bleibt bei Fehlern gleich**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-NFA-02.1 | Fehler | Album A mit 2 Fotos ist geöffnet; das Speichern der Albumdaten scheitert | Nutzerin fügt ein gültiges Foto hinzu | Hinweis, dass nicht gespeichert werden konnte; Album hat weiter 2 Fotos; in der Ablage liegt keine neue Bildkopie |
 
 ## 7. SOPHIST-Check und Konsistenz
 
@@ -292,12 +309,14 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then.
 
 | Fundstelle | Prüfung | Ergebnis |
 |---|---|---|
-| alle FA | Widersprechen sich zwei Anforderungen? | nein |
+| alle FA | Widersprechen sich zwei Anforderungen? | zwei Fälle gefunden, beide repariert (siehe NFA-02 und UC-05 unten) |
 | alle FA | Ist jede FA mindestens einem Use Case zugeordnet? | ja, alle 10 (Spalte Herkunft) |
 | alle muss-FA | Hat jede muss-FA mindestens ein Akzeptanzkriterium? | ja, alle 10, jeweils mit Normal- und Fehler- bzw. Abbruchfall |
 | FA-06 | AK-06.5 prüft einen doppelten Albumnamen, FA-06 verlangt dazu nichts | FA-06 ergänzt: „ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen“ |
 | FA-07 | AK-07.2 prüft ein nicht lesbares Foto, FA-07 verlangt dazu nichts | FA-07 ergänzt: „ist ein Foto nicht lesbar, muss das System an seiner Stelle einen Hinweis anzeigen“ |
 | FA-08 | AK-08.4 prüft einen doppelten Albumnamen, FA-08 verlangt dazu nichts | FA-08 ergänzt: „ist der Name bereits vergeben, muss das System die nächste freie Zahl anhängen“ |
+| NFA-02 · NFA-04 | Scheitert ein bestätigtes Löschen mittendrin, verlangt NFA-02 den alten Stand, NFA-04 keine Bilddaten | NFA-02 nimmt bestätigtes Löschen aus; NFA-04 um den Fehlerfall ergänzt; AK-09.3 |
+| UC-05 · FA-02 | UC-05 Nr. 4 prüfte „ob es ein Bild ist“, FA-02 erlaubt nur JPEG und PNG | UC-05 Nr. 4 und 4b an FA-02 angeglichen; AK-02.7 |
 
 ## 8. Traceability
 
@@ -306,17 +325,17 @@ Kette vom Stakeholder-Bedarf über Use Case und Anforderung bis zum Akzeptanzkri
 | Anforderung | Stakeholder | Use Case | Akzeptanzkriterien |
 |---|---|---|---|
 | FA-01 | S2 · S1 | UC-05 Foto hinzufügen | AK-01.1 – AK-01.2 |
-| FA-02 | S2 · S1 | UC-05 Foto hinzufügen | AK-02.1 – AK-02.6 |
+| FA-02 | S2 · S1 | UC-05 Foto hinzufügen | AK-02.1 – AK-02.8 |
 | FA-03 | S2 · S1 | UC-05 Foto hinzufügen | AK-03.1 – AK-03.4 |
 | FA-04 | S2 | UC-05 Foto hinzufügen | AK-04.1 – AK-04.3 |
 | FA-05 | S2 · S1 | UC-07 Foto beschreiben | AK-05.1 – AK-05.6 |
-| FA-06 | S1 · S2 | UC-01 Album erstellen | AK-06.1 – AK-06.5 |
+| FA-06 | S1 · S2 | UC-01 Album erstellen | AK-06.1 – AK-06.7 |
 | FA-07 | S1 · S2 | UC-02 Album anzeigen | AK-07.1 – AK-07.2 |
-| FA-08 | S1 · S2 | UC-03 Album umbenennen | AK-08.1 – AK-08.4 |
-| FA-09 | S2 · S1 · S4 | UC-04 Album löschen | AK-09.1 – AK-09.2 |
+| FA-08 | S1 · S2 | UC-03 Album umbenennen | AK-08.1 – AK-08.5 |
+| FA-09 | S2 · S1 · S4 | UC-04 Album löschen | AK-09.1 – AK-09.3 |
 | FA-10 | S1 · S2 | UC-06 Foto entfernen | AK-10.1 – AK-10.2 |
 | NFA-01 | S1 | – | Messgröße in Abschnitt 5 |
-| NFA-02 | S1 · S3 | – | Messgröße in Abschnitt 5 |
+| NFA-02 | S1 · S3 | – | Messgröße in Abschnitt 5 · AK-NFA-02.1 |
 | NFA-03 | S2 · S3 | – | Messgröße in Abschnitt 5 |
 | NFA-04 | S4 | – | Messgröße in Abschnitt 5 |
 | NFA-05 | S1 | – | Messgröße in Abschnitt 5 |
@@ -340,7 +359,7 @@ Für den Entwurf nehmen wir an, die Beschreibungsfunktion wäre ein Agent mit de
 
 | ID | Anforderung | Verbindlichkeit | Schutzebene | Stakeholder |
 |---|---|---|---|---|
-| KS-01 | Das System darf Bilddaten, Metadaten, Titel oder Beschreibungen eines Fotos nur dann an einen Dienst außerhalb der App übertragen, wenn die Nutzerin die Übertragung dieses Fotos vorher bestätigt hat. | muss, auch ohne KI-Funktion | Human Approval | S5 · S4 · S1 |
+| KS-01 | Das System darf Bilddaten, Metadaten, Titel oder Beschreibungen eines Fotos nur dann von sich aus an einen Dienst außerhalb des Geräts übertragen, wenn die Nutzerin die Übertragung dieses Fotos vorher bestätigt hat. | muss, auch ohne KI-Funktion | Human Approval | S5 · S4 · S1 |
 | KS-02 | Wenn die KI-Funktion einen Vorschlag erzeugt, muss das System ihr nur das Bild ohne Metadaten übergeben und ihr als einzige Fähigkeit die Rückgabe eines Textes erlauben; Werkzeuge zum Teilen, Löschen oder Verschieben von Alben und Fotos stehen ihr nicht zur Verfügung. | muss, wenn die KI-Funktion gebaut wird | Isolation · Least Privilege | S5 · S1 |
 | KS-03 | Wenn die KI-Funktion einen Vorschlag zurückgibt, muss das System ihn auf höchstens 500 Zeichen prüfen, als Vorschlag kennzeichnen und erst speichern, nachdem die Nutzerin ihn bestätigt hat. | muss, wenn die KI-Funktion gebaut wird | Output-Validierung · Human Approval | S1 |
 
@@ -352,6 +371,6 @@ Für den Entwurf nehmen wir an, die Beschreibungsfunktion wäre ein Agent mit de
 
 | ID | Art | Given | When | Then |
 |---|---|---|---|---|
-| AK-KS-01.1 | Normal | App ist gestartet; der Netzwerkverkehr des Rechners wird aufgezeichnet | Nutzerin legt Album A an, fügt ein Foto hinzu, beschreibt es, entfernt es und löscht Album A | Die Aufzeichnung enthält keine Verbindung der App zu einem Dienst außerhalb des Geräts. |
+| AK-KS-01.1 | Normal | App ist gestartet; ihre Ablage liegt im lokalen, nicht synchronisierten Anwendungsordner (A-12); der Netzwerkverkehr der App wird aufgezeichnet | Nutzerin legt Album A an, fügt ein Foto hinzu, beschreibt es, entfernt es und löscht Album A | Die Aufzeichnung enthält keine Verbindung der App zu einem Dienst außerhalb des Geräts. |
 
-**Messweg:** Systemtest unter Windows. Vor dem Ablauf den Ressourcenmonitor öffnen (`resmon.exe`, Reiter „Netzwerk“), im Bereich „Prozesse mit Netzwerkaktivität“ den Java-Prozess der App auswählen und den Bereich „TCP-Verbindungen“ beobachten. Bestanden, wenn dort für die App während des gesamten Ablaufs kein Eintrag erscheint.
+**Messweg:** Systemtest unter Windows. Vor dem Ablauf den Ressourcenmonitor öffnen (`resmon.exe`, Reiter „Netzwerk“), im Bereich „Prozesse mit Netzwerkaktivität“ den Java-Prozess der App auswählen und den Bereich „Netzwerkaktivität“ beobachten – er zeigt alle Verbindungen der App, nicht nur TCP. Bestanden, wenn dort für die App während des gesamten Ablaufs kein Eintrag erscheint.
