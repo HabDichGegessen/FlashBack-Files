@@ -1,0 +1,97 @@
+package de.dhbw.photoalbum.domain;
+
+import java.util.EnumSet;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Ein Foto in einem Album. Kennt seinen Inhalts-Hash, nicht die Pixel und nicht den Dateipfad
+ * (Abstraktion, Block 3 Folie 11). Prüft GR-04 (Format, Größe) und GR-05 (Titel, Beschreibung).
+ *
+ * <p>Titel und Beschreibung werden nur über {@link Album#describePhoto} geändert, damit das Album
+ * die einzige Tür zu seinen Fotos bleibt.
+ */
+public final class Photo {
+
+    /** A-01: höchstens 50 MB (gerechnet als 50 × 1024 × 1024 Byte). */
+    public static final long MAX_SIZE_BYTES = 50L * 1024 * 1024;
+    public static final int MAX_TITLE_LENGTH = 100;
+    public static final int MAX_DESCRIPTION_LENGTH = 500;
+    public static final Set<ImageFormat> ALLOWED_FORMATS = EnumSet.of(ImageFormat.JPEG, ImageFormat.PNG);
+
+    private final PhotoId id;
+    private final ContentHash hash;
+    private final ImageFormat format;
+    private final long sizeBytes;
+    private String title;
+    private String description;
+
+    public Photo(PhotoId id, ContentHash hash, ImageFormat format, long sizeBytes) {
+        this.id = Objects.requireNonNull(id, "id");
+        this.hash = Objects.requireNonNull(hash, "hash");
+        this.format = Objects.requireNonNull(format, "format");
+        if (sizeBytes < 0) {
+            throw new IllegalArgumentException("sizeBytes must not be negative");
+        }
+        // A-13: erst Format, dann Größe. Eine PDF mit 60 MB meldet also nur das Format (AK-02.8).
+        if (!ALLOWED_FORMATS.contains(format)) {
+            throw new UnsupportedImageFormatException(format);
+        }
+        if (sizeBytes > MAX_SIZE_BYTES) {
+            throw new ImageTooLargeException(sizeBytes, MAX_SIZE_BYTES);
+        }
+        this.sizeBytes = sizeBytes;
+        this.title = "";
+        this.description = "";
+    }
+
+    /** Für Repositories: stellt ein gespeichertes Foto wieder her und prüft dabei dieselben Regeln. */
+    public static Photo restore(PhotoId id, ContentHash hash, ImageFormat format, long sizeBytes,
+                                String title, String description) {
+        Photo photo = new Photo(id, hash, format, sizeBytes);
+        photo.describe(title, description);
+        return photo;
+    }
+
+    /** GR-05. Erst beide Werte prüfen, dann zuweisen: kein halb geänderter Zustand (NFA-02). */
+    void describe(String newTitle, String newDescription) {
+        String t = newTitle == null ? "" : newTitle.strip();
+        String d = newDescription == null ? "" : newDescription.strip();
+        if (t.length() > MAX_TITLE_LENGTH) {
+            throw new TitleTooLongException(t.length(), MAX_TITLE_LENGTH);
+        }
+        if (d.length() > MAX_DESCRIPTION_LENGTH) {
+            throw new DescriptionTooLongException(d.length(), MAX_DESCRIPTION_LENGTH);
+        }
+        this.title = t;
+        this.description = d;
+    }
+
+    public PhotoId id() {
+        return id;
+    }
+
+    public ContentHash hash() {
+        return hash;
+    }
+
+    public ImageFormat format() {
+        return format;
+    }
+
+    public long sizeBytes() {
+        return sizeBytes;
+    }
+
+    public String title() {
+        return title;
+    }
+
+    public String description() {
+        return description;
+    }
+
+    public boolean hasSameContentAs(Photo other) {
+        return hash.equals(other.hash);
+    }
+}
