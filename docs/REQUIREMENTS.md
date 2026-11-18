@@ -126,7 +126,7 @@ Die Use Cases sind von oben nach unten nummeriert (UC-01 bis UC-07). Ausgearbeit
 |---|---|---|---|
 | AE-01 | Ein Album enthält maximal 100 Fotos. | Block 2, Folie 31 | FA-04 · AK-04.1–04.3 · NFA-01 · NFA-03 |
 | AE-02 | Ein Fototitel hat höchstens 100 Zeichen. | Block 2, Folie 31 | FA-05 · AK-05.2, 05.3 · NFA-03 |
-| AE-03 | Album löschen fragt nach und löscht die enthaltenen Fotos mit. | Block 3, Folie 25 („Auftraggeber-Entscheidung aus Block 2“) | FA-09 · AK-09.1, 09.2 · NFA-04 |
+| AE-03 | Album löschen fragt nach und löscht die enthaltenen Fotos mit. | Block 3, Folie 23 („Auftraggeber-Entscheidung aus Block 2“) | FA-09 · AK-09.1, 09.2 · NFA-04 |
 | AE-04 | Eine Fotobeschreibung hat höchstens 500 Zeichen. | Block 5, Folie 14 („Auftraggeber, Block 2“) | FA-05 · AK-05.5, 05.6 · NFA-03 |
 | AE-05 | Titel und Beschreibung sind optional. | Block 5, Folie 14 („Auftraggeber, Block 2“) | FA-05 · AK-05.4, 05.5 |
 
@@ -155,15 +155,7 @@ Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwese
 
 ### 3.3 Offene Fragen an den Auftraggeber
 
-Diese Punkte sind nicht vollständig belegt (siehe 3.2) oder in der Projektbeschreibung offen. Bis zur Antwort gilt die genannte Annahme.
-
-| ID | Frage | gilt bis zur Antwort | betrifft |
-|---|---|---|---|
-| F-01 | Sind JPEG und PNG die einzigen erlaubten Formate, oder sollen weitere (z. B. HEIC) dazukommen? | A-03 | FA-02 · AK-02.1–02.8 |
-| F-02 | Gilt für Albumnamen die Grenze 1–50 Zeichen (ohne Leerzeichen am Rand), und sind Emojis erlaubt? | A-04 | FA-06 · FA-08 · AK-06.2–06.4, 08.2, 08.3 |
-| F-03 | Sind zwei Fotos gleich, wenn ihr Dateiinhalt gleich ist, egal wie die Dateien heißen? | A-05 | FA-03 · AK-03.2–03.4 |
-| F-04 | Soll das System bei einem schon vergebenen Albumnamen eine Zahl anhängen („Urlaub 1“, „Urlaub 2“), oder soll es den Namen ablehnen? | A-06 | FA-06 · FA-08 · AK-06.5–06.10, 08.4–08.7 |
-| F-05 | Wie sollen die Fehlermeldungen formuliert sein, damit eine Nutzerin sie dem Support nennen kann (S6)? Gibt es feste Texte oder Fehlernummern? | Meldungen nennen den Grund (FA-02 bis FA-04); Wortlaut legt das Team fest | S6 · FA-02 – FA-04 · AK-06.2, 08.2 |
+Keine. Alle Werte, die der Auftraggeber nicht vorgegeben hat, sind in 3.2 als Annahmen festgelegt. Welche davon nur teilweise belegt sind, steht dort in der Spalte „Begründung“ (A-03 bis A-06).
 
 ## 4. Funktionale Anforderungen
 
@@ -316,7 +308,7 @@ Jedes Akzeptanzkriterium AK-xx.n prüft die FA-xx im Format Given / When / Then;
 | 1.1, S3 | „ohne Oberfläche testen“ – nicht messbar | präzisiert durch NFA-03 (Unit-Tests der Regeln ohne Oberfläche in < 30 s) |
 | 1.1, S4 | „wirklich“ – nicht messbar | präzisiert durch NFA-04 (0 verbleibende Bilddaten) |
 | 1.1, S5 | „ausdrücklich will“ – unklar, wie das geprüft wird | präzisiert durch KS-01 (9.2): Übertragung nur nach Bestätigung der Nutzerin |
-| 1.1, S6 | „verständliche Meldung“ – nicht messbar | teilweise präzisiert: FA-02 bis FA-04 verlangen, den Grund anzuzeigen; die Formulierung der Meldungen ist offen (F-05) |
+| 1.1, S6 | „verständliche Meldung“ – nicht messbar | teilweise präzisiert: FA-02 bis FA-04 verlangen, den Grund anzuzeigen; den Wortlaut der Meldungen legt das Team bei der Oberfläche fest |
 | NFA-01 | „alle Fotos“ – Generalisierung | bewusst: genau die 100 Fotos des geöffneten Albums |
 | FA-09, FA-10 | „Bestätigungsabfrage“ – Substantivierung | bewusst: genau eine Rückfrage vor dem Löschen bzw. Entfernen; geprüft in AK-09.2 und AK-10.2 |
 | FA-02 | drei Ablehnungsgründe in einer FA | bewusst gebündelt: eine Prüfung beim Hinzufügen mit derselben Reaktion |
