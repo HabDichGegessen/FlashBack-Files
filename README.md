@@ -35,6 +35,22 @@ Wir arbeiten nach Kanban, weil es zu unserer Projektsituation passt. Als Team vo
 getestet. Fehler in den Anforderungen würden wir dadurch sehr spät bemerken,
 wenn es schon viel Arbeit kostet, sie zu beheben.
 
+## Build und Run
+
+Voraussetzung: JDK 21 (z. B. Temurin). Maven muss **nicht** installiert sein. Der Maven-Wrapper lädt beim ersten Aufruf die passende Version (3.9.9), damit bei allen dieselbe Maven-Version läuft.
+
+```sh
+# Build und alle Tests (wie in der CI)
+./mvnw verify          # Windows: mvnw.cmd verify
+
+# Anwendung starten (JavaFX)
+./mvnw javafx:run
+```
+
+Die CI (`.github/workflows/ci.yml`) führt `./mvnw verify` bei jedem Pull Request auf `main` und bei jedem Push auf `main` aus.
+
+Stand `block-3`: Projektgerüst. Das Fenster ist noch leer; Oberfläche und Datenablage folgen in Block 4.
+
 ## Git Hooks einrichten
 
 Damit nicht versehentlich direkt auf `main` committet oder gepusht wird, nutzen wir eigene Git Hooks.
