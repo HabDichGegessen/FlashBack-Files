@@ -84,7 +84,7 @@ Grundlage sind UC-05 Foto hinzufügen, UC-07 Foto beschreiben und alle Geschäft
 
 ## 5. Klassendiagramm
 
-![Klassendiagramm Photo Album](design/klassendiagramm-ohne-ki-komponente.svg)
+![Klassendiagramm Photo Album](design/klassendiagramm.svg)
 
 Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruktur. Gezeigt sind die drei Use Cases mit CRC-Karte und nur entscheidungsrelevante Methoden; die übrigen Use Cases stehen in Abschnitt 1.
 
