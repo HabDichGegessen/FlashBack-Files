@@ -1,0 +1,218 @@
+package de.dhbw.photoalbum.application;
+
+import de.dhbw.photoalbum.application.usecase.AddPhotoUseCase;
+import de.dhbw.photoalbum.application.usecase.Reason;
+import de.dhbw.photoalbum.application.usecase.Result;
+import de.dhbw.photoalbum.domain.Album;
+import de.dhbw.photoalbum.domain.AlbumId;
+import de.dhbw.photoalbum.domain.AlbumName;
+import de.dhbw.photoalbum.domain.ImageFormat;
+import de.dhbw.photoalbum.domain.TestPhotos;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Prüft den Ablauf aus dem Sequenzdiagramm „Foto hinzufügen“, ohne Dateisystem (NFA-03, ADR-001). */
+class AddPhotoUseCaseTest {
+
+    private static final long FIFTY_MB = 50L * 1024 * 1024;
+
+    private static final Path STRAND = Path.of("strand.jpg");
+    private static final Path STRAND_KOPIE = Path.of("strand_kopie.jpg");
+    private static final Path KEIN_BILD = Path.of("notizen.txt");
+    private static final Path PDF_60_MB = Path.of("bericht.pdf");
+    private static final Path PNG_50_MB = Path.of("panorama.png");
+    private static final Path PNG_ZU_GROSS = Path.of("riesig.png");
+    private static final Path NEU = Path.of("neu.png");
+    private static final Path ERSTES_FOTO = Path.of("erstes.jpg");
+
+    private InMemoryAlbumRepository repository;
+    private FakePhotoStorage storage;
+    private AddPhotoUseCase useCase;
+    private AlbumId albumId;
+
+    @BeforeEach
+    void setUp() {
+        repository = new InMemoryAlbumRepository();
+        storage = new FakePhotoStorage();
+        FakeImageInspector inspector = new FakeImageInspector()
+                .with(STRAND, ImageFormat.JPEG, 3_000_000, TestPhotos.hash(1001))
+                .with(STRAND_KOPIE, ImageFormat.JPEG, 3_000_000, TestPhotos.hash(1001))
+                .with(KEIN_BILD, ImageFormat.UNKNOWN, 50_000, TestPhotos.hash(2002))
+                .with(PDF_60_MB, ImageFormat.UNKNOWN, 60L * 1024 * 1024, TestPhotos.hash(2003))
+                .with(PNG_50_MB, ImageFormat.PNG, FIFTY_MB, TestPhotos.hash(2004))
+                .with(PNG_ZU_GROSS, ImageFormat.PNG, FIFTY_MB + 1, TestPhotos.hash(2005))
+                .with(NEU, ImageFormat.PNG, 200_000, TestPhotos.hash(3003))
+                .with(ERSTES_FOTO, ImageFormat.JPEG, 3_000_000, TestPhotos.hash(1));
+        useCase = new AddPhotoUseCase(repository, inspector, storage);
+
+        Album album = TestPhotos.albumWith(2);
+        albumId = album.id();
+        repository.save(album);
+    }
+
+    private int savedPhotoCount(AlbumId id) {
+        return repository.findById(id).orElseThrow().photoCount();
+    }
+
+    private static Reason errorOf(Result<?> result) {
+        return assertInstanceOf(Result.Error.class, result).reason();
+    }
+
+    @Test
+    @DisplayName("AK-02.1: gültiges JPEG unter 50 MB wird gespeichert und als Kopie abgelegt")
+    void addsValidPhoto() {
+        Result<?> result = useCase.execute(albumId, STRAND);
+
+        assertTrue(result.isOk());
+        assertEquals(3, savedPhotoCount(albumId));
+        assertEquals(1, storage.storedCopies().size());
+    }
+
+    @Test
+    @DisplayName("AK-02.2: Datei, die kein Bild ist, wird abgelehnt; Album unverändert")
+    void rejectsUnsupportedFormat() {
+        Result<?> result = useCase.execute(albumId, KEIN_BILD);
+
+        assertEquals(Reason.FORMAT_NOT_SUPPORTED, errorOf(result));
+        assertEquals(2, savedPhotoCount(albumId));
+        assertTrue(storage.storedCopies().isEmpty());
+    }
+
+    @Test
+    @DisplayName("AK-02.3: nicht lesbare Datei wird abgelehnt; Album unverändert")
+    void rejectsUnreadableFile() {
+        Result<?> result = useCase.execute(albumId, Path.of("gibt-es-nicht.jpg"));
+
+        assertEquals(Reason.FILE_UNREADABLE, errorOf(result));
+        assertEquals(2, savedPhotoCount(albumId));
+        assertTrue(storage.storedCopies().isEmpty());
+    }
+
+    @Test
+    @DisplayName("AK-02.5: PNG mit genau 50 MB wird hinzugefügt")
+    void acceptsExactlyFiftyMegabytes() {
+        assertTrue(useCase.execute(albumId, PNG_50_MB).isOk());
+        assertEquals(3, savedPhotoCount(albumId));
+    }
+
+    @Test
+    @DisplayName("AK-02.6: PNG mit 50 MB + 1 Byte wird abgelehnt; Album unverändert")
+    void rejectsOneByteOverFiftyMegabytes() {
+        Result<?> result = useCase.execute(albumId, PNG_ZU_GROSS);
+
+        assertEquals(Reason.FILE_TOO_LARGE, errorOf(result));
+        assertEquals(2, savedPhotoCount(albumId));
+    }
+
+    @Test
+    @DisplayName("AK-02.8 (A-13): PDF mit 60 MB – nur der Hinweis auf das Format")
+    void reportsFormatBeforeSize() {
+        Result<?> result = useCase.execute(albumId, PDF_60_MB);
+
+        assertEquals(Reason.FORMAT_NOT_SUPPORTED, errorOf(result));
+        assertEquals(2, savedPhotoCount(albumId));
+    }
+
+    @Test
+    @DisplayName("AK-03.4: inhaltsgleiche Datei mit anderem Namen wird abgelehnt; Anzahl unverändert")
+    void rejectsDuplicateWithOtherFileName() {
+        useCase.execute(albumId, STRAND);
+
+        Result<?> result = useCase.execute(albumId, STRAND_KOPIE);
+
+        assertEquals(Reason.DUPLICATE_PHOTO, errorOf(result));
+        assertEquals(3, savedPhotoCount(albumId));
+        assertEquals(1, storage.storedCopies().size());
+    }
+
+    @Test
+    @DisplayName("AK-03.3: dasselbe Foto in einem anderen Album wird hinzugefügt")
+    void allowsSamePhotoInOtherAlbum() {
+        useCase.execute(albumId, STRAND);
+        Album other = new Album(AlbumId.newId(), new AlbumName("Best of"));
+        repository.save(other);
+
+        assertTrue(useCase.execute(other.id(), STRAND).isOk());
+        assertEquals(1, savedPhotoCount(other.id()));
+        assertEquals(2, storage.storedCopies().size());
+    }
+
+    @Test
+    @DisplayName("AK-04.2: das 100. Foto wird noch angenommen")
+    void acceptsHundredthPhoto() {
+        Album almostFull = TestPhotos.albumWith(99);
+        repository.save(almostFull);
+
+        assertTrue(useCase.execute(almostFull.id(), NEU).isOk());
+        assertEquals(100, savedPhotoCount(almostFull.id()));
+    }
+
+    @Test
+    @DisplayName("AK-04.3: volles Album lehnt ab; es bleibt bei 100, keine Kopie")
+    void rejectsWhenAlbumIsFull() {
+        Album full = TestPhotos.albumWith(100);
+        repository.save(full);
+
+        Result<?> result = useCase.execute(full.id(), NEU);
+
+        assertEquals(Reason.ALBUM_FULL, errorOf(result));
+        assertEquals(100, savedPhotoCount(full.id()));
+        assertTrue(storage.storedCopies().isEmpty());
+    }
+
+    @Test
+    @DisplayName("A-13: volles Album und Duplikat – nur das Duplikat wird gemeldet")
+    void reportsDuplicateBeforeFullAlbum() {
+        Album full = TestPhotos.albumWith(100);
+        repository.save(full);
+
+        Result<?> result = useCase.execute(full.id(), ERSTES_FOTO);
+
+        assertEquals(Reason.DUPLICATE_PHOTO, errorOf(result));
+    }
+
+    @Test
+    @DisplayName("AK-NFA-02.1: Speichern scheitert – Album unverändert, keine neue Bildkopie")
+    void saveFailureLeavesNoTrace() {
+        repository.failOnSave();
+
+        Result<?> result = useCase.execute(albumId, NEU);
+
+        assertEquals(Reason.SAVE_FAILED, errorOf(result));
+        assertEquals(2, savedPhotoCount(albumId));
+        assertTrue(storage.storedCopies().isEmpty());
+    }
+
+    @Test
+    @DisplayName("NFA-02: Ablegen der Kopie scheitert – Album unverändert")
+    void storeCopyFailureLeavesAlbumUnchanged() {
+        storage.failOnStore();
+
+        Result<?> result = useCase.execute(albumId, NEU);
+
+        assertEquals(Reason.SAVE_FAILED, errorOf(result));
+        assertEquals(2, savedPhotoCount(albumId));
+    }
+
+    @Test
+    @DisplayName("Album existiert nicht mehr")
+    void unknownAlbum() {
+        Result<?> result = useCase.execute(AlbumId.newId(), NEU);
+
+        assertEquals(Reason.ALBUM_NOT_FOUND, errorOf(result));
+    }
+
+    @Test
+    @DisplayName("NFA-03: Meldungen enthalten die Grenzwerte aus der Domäne")
+    void messagesUseDomainLimits() {
+        assertEquals("Die Datei ist größer als 50 MB.", Reason.FILE_TOO_LARGE.message());
+        assertEquals("Der Albumname darf nicht leer sein.", Reason.ALBUM_NAME_EMPTY.message());
+    }
+}

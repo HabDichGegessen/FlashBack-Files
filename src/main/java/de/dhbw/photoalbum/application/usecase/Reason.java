@@ -1,0 +1,38 @@
+package de.dhbw.photoalbum.application.usecase;
+
+import de.dhbw.photoalbum.domain.Album;
+import de.dhbw.photoalbum.domain.AlbumName;
+import de.dhbw.photoalbum.domain.Photo;
+
+/**
+ * Grund für {@link Result#warning} und {@link Result#error} mit der Meldung für die Nutzerin.
+ * Den Wortlaut legt das Team bei der Oberfläche fest (REQUIREMENTS Abschnitt 7, S6); vorgegeben ist nur
+ * „Der Albumname darf nicht leer sein.“ (AK-06.2, AK-08.2). Grenzwerte kommen aus der Domäne, damit sie an
+ * genau einer Stelle stehen (NFA-03). Tests prüfen den Grund, nicht den Text.
+ */
+public enum Reason {
+    ALBUM_NAME_EMPTY("Der Albumname darf nicht leer sein."),
+    ALBUM_NAME_TOO_LONG("Der Albumname darf höchstens %d Zeichen lang sein.", AlbumName.MAX_LENGTH),
+    FILE_UNREADABLE("Die Datei konnte nicht gelesen werden."),
+    FORMAT_NOT_SUPPORTED("Nur JPEG- und PNG-Bilder können hinzugefügt werden."),
+    FILE_TOO_LARGE("Die Datei ist größer als %d MB.", Photo.MAX_SIZE_BYTES / (1024 * 1024)),
+    DUPLICATE_PHOTO("Dieses Foto ist bereits im Album."),
+    ALBUM_FULL("Das Album enthält bereits %d Fotos. Entferne zuerst ein Foto.", Album.MAX_PHOTOS),
+    TITLE_TOO_LONG("Der Titel darf höchstens %d Zeichen lang sein.", Photo.MAX_TITLE_LENGTH),
+    DESCRIPTION_TOO_LONG("Die Beschreibung darf höchstens %d Zeichen lang sein.", Photo.MAX_DESCRIPTION_LENGTH),
+    SAVE_FAILED("Die Änderung konnte nicht gespeichert werden. Es wurde nichts verändert."),
+    ALBUM_NOT_FOUND("Das Album wurde nicht gefunden."),
+    PHOTO_NOT_FOUND("Das Foto wurde nicht gefunden."),
+    /** Warnung: Löschen ausgeführt, eine Bildkopie bleibt bis zum nächsten Start (AK-09.3, AK-10.3). */
+    IMAGE_DATA_NOT_FULLY_REMOVED("Nicht alle Bilddaten konnten entfernt werden.");
+
+    private final String message;
+
+    Reason(String template, Object... limits) {
+        this.message = template.formatted(limits);
+    }
+
+    public String message() {
+        return message;
+    }
+}
