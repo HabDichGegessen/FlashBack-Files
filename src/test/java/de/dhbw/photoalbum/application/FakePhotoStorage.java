@@ -1,0 +1,43 @@
+package de.dhbw.photoalbum.application;
+
+import de.dhbw.photoalbum.application.port.PhotoStorage;
+import de.dhbw.photoalbum.application.port.StorageException;
+import de.dhbw.photoalbum.domain.Photo;
+import de.dhbw.photoalbum.domain.PhotoId;
+
+import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
+
+/** Test-Adapter: merkt sich, welche Bildkopien „existieren“; kann ein Scheitern beim Ablegen simulieren. */
+public final class FakePhotoStorage implements PhotoStorage {
+
+    private final Set<PhotoId> storedCopies = new HashSet<>();
+    private boolean failOnStore;
+
+    public void failOnStore() {
+        this.failOnStore = true;
+    }
+
+    public Set<PhotoId> storedCopies() {
+        return Set.copyOf(storedCopies);
+    }
+
+    @Override
+    public void storeCopy(Photo photo, Path file) {
+        if (failOnStore) {
+            throw new StorageException("simulated: disk full", null);
+        }
+        storedCopies.add(photo.id());
+    }
+
+    @Override
+    public byte[] readCopy(Photo photo) {
+        return new byte[0];
+    }
+
+    @Override
+    public void deleteCopy(Photo photo) {
+        storedCopies.remove(photo.id());
+    }
+}
