@@ -1,6 +1,6 @@
 # Klassendiagramm-Review
 
-Prompt für AI_USAGE.md, Fall 2 (Block 3, Folie 48 und 50).
+Prompt für AI_USAGE.md, Fall 2 (Block 3, Folie 40 und 42).
 
 ```
 Du bist ein erfahrener Software-Architekt und reviewst unser Klassendiagramm kritisch.
