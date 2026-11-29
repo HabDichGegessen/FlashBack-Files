@@ -53,7 +53,7 @@ Preis: mehr Klassen und Interfaces, dazu Code zum Umwandeln zwischen Domänenobj
 |---|---|---|---|---|
 | `AlbumRepository` | speichern, finden, alle finden, löschen | `FileAlbumRepository` – Albumdaten als JSON-Datei | `InMemoryAlbumRepository` | allen Use Cases |
 | `ImageInspector` | lesbar?, Format, Größe, SHA-256 einer Datei der Nutzerin – nur Fakten, entschieden wird in Domäne und Use Case | `FileImageInspector` | Fake mit festen Werten | `AddPhotoUseCase` |
-| `PhotoStorage` | Kopie ablegen, lesen, löschen – eigene Kopie je Album über die `PhotoId` (A-07) | `FilePhotoStorage` | Fake | `AddPhotoUseCase`, `DeleteAlbumUseCase`, `ShowAlbumUseCase`, `RemovePhotoUseCase` |
+| `PhotoStorage` | Kopie ablegen, lesen, löschen, übrige Kopien abgleichen (`deleteCopiesExcept`) – eigene Kopie je Album über die `PhotoId` (A-07) | `FilePhotoStorage` | Fake | `AddPhotoUseCase`, `DeleteAlbumUseCase`, `ShowAlbumUseCase`, `RemovePhotoUseCase`, `CleanUpCopiesUseCase` |
 
 Die Adapter legen alles im lokalen, nicht synchronisierten Anwendungsordner ab (A-12). Originale der Nutzerin werden nur gelesen (A-02).
 
@@ -86,7 +86,7 @@ Grundlage sind UC-05 Foto hinzufügen, UC-07 Foto beschreiben und alle Geschäft
 
 ![Klassendiagramm Photo Album](design/klassendiagramm.svg)
 
-Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruktur. Gezeigt sind die drei Use Cases mit CRC-Karte und nur entscheidungsrelevante Methoden; die übrigen Use Cases stehen in Abschnitt 1.
+Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruktur. Gezeigt sind die drei Use Cases mit CRC-Karte, `CleanUpCopiesUseCase`, `Result` und, als „nur Entwurf“, `SuggestDescriptionUseCase`; dazu nur entscheidungsrelevante Methoden. Die übrigen Use Cases stehen in Abschnitt 1.
 
 | Element | Bedeutung | Quelle |
 |---|---|---|
@@ -94,10 +94,13 @@ Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruk
 | `Album.addPhoto` | prüft erst auf Duplikat, dann auf höchstens 100 Fotos | A-05, AE-01, A-13 |
 | `Album.describePhoto` → `Photo.describe` | Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05 |
 | `Photo(hash, format, sizeInBytes)` | prüft erst JPEG/PNG, dann höchstens 50 MB; gespeichert wird nur der Hash | A-03, A-01, A-13 |
+| Konstanten in `Album` (`MAX_NAME_LENGTH`, `MAX_PHOTOS`) und `Photo` (`MAX_SIZE_BYTES`, `ALLOWED_FORMATS`, `MAX_TITLE_LENGTH`, `MAX_DESCRIPTION_LENGTH`) | jeder Grenzwert steht an genau einer Stelle | NFA-03, A-01, A-03, A-04, AE-01, AE-02, AE-04 |
 | `Album 1 ◆— 0..100 Photo` | Komposition: Fotos gehören zum Album und werden mit ihm gelöscht | AE-01, AE-03 |
 | `PhotoStorage` | eigene Kopie je Album, abgelegt über die `PhotoId` – dasselbe Foto in zwei Alben hat denselben Hash | A-05, A-07 |
+| `PhotoStorage.deleteCopiesExcept`, `CleanUpCopiesUseCase` | löscht beim Start jede Kopie, die zu keinem Foto eines Albums gehört | ADR-002, NFA-04, AK-09.4, AK-10.4 |
 | `directory` | lokaler, nicht synchronisierter Anwendungsordner | A-12 |
 | benutzt / realisiert | der Use Case kennt nur das Interface; der Adapter setzt den Port um | ADR-001 |
+| `Result` | Rückgabe jedes Use Case mit `ok`, `warning(Grund)`, `error(Grund)`; die Oberfläche zeigt nur die Meldung daraus | ADR-003 |
 
 **Fehlerbehandlung (ADR-003):** Verstößt eine Aktion gegen eine Regel, wirft die Domäne eine Exception. Der Use Case fängt sie und gibt der Oberfläche ein `Result` zurück:
 
@@ -176,6 +179,7 @@ Weitere Festlegungen: Oberfläche mit JavaFX · Albumdaten als JSON-Datei.
 | Sequenz „Album löschen“ ↔ CRC-Karten: Gehört jede Nachricht zu einer Verantwortlichkeit? | Karte `DeleteAlbumUseCase` fehlte → ergänzt; die übrigen Nachrichten passen |
 | Klassendiagramm ↔ CRC-Karten | `Album.describePhoto` und `PhotoStorage.readCopy` fehlten auf den Karten → ergänzt |
 | Sequenz „Foto hinzufügen“ ↔ Klassendiagramm: Ist jede Nachricht eine Methode? | ja, keine Inkonsistenz |
+| Klassendiagramm ↔ ADR-002: Ist der Abgleich beim Start abgebildet? | fehlte → `deleteCopiesExcept` und `CleanUpCopiesUseCase` ergänzt |
 
 ## 10. Bekannte Schwächen
 
@@ -183,7 +187,6 @@ Weitere Festlegungen: Oberfläche mit JavaFX · Albumdaten als JSON-Datei.
 |---|---|
 | Jedes Foto liegt mindestens doppelt auf der Festplatte, in mehreren Alben entsprechend öfter | dafür funktioniert ein Album unabhängig vom Original, und Löschen ist einfach (ADR-002) |
 | Scheitert das Löschen einer Kopie, bleibt sie bis zum nächsten Start liegen | NFA-04 lässt das zu; die Nutzerin bekommt einen Hinweis (`Result.warning`, AK-09.3, AK-10.3), der Abgleich beim Start entfernt die Kopie (ADR-002, AK-09.4, AK-10.4) |
-| Der Abgleich beim Start ist im Klassendiagramm noch nicht als Methode abgebildet | das Verhalten ist in ADR-002 festgelegt; die Methode kommt beim Einarbeiten des Reviews ins Klassendiagramm |
 | Die ganze Bilddatei (bis 50 MB) wird für den SHA-256 gelesen | nötig für „identisch“ (A-05); die Dauer wird beim Performance-Test für NFA-01 gemessen (A-14) |
 | Fotos werden ohne Vorschaubilder geladen | ob das für NFA-01 reicht, zeigt der Performance-Test |
 | Die Ports benutzen Dateipfade (`Path`) | für eine Desktop-App mit lokalen Dateien angemessen; ein eigener Typ brächte nur Umwandlungscode – die Domäne bleibt frei davon |
