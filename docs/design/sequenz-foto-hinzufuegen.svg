@@ -20,7 +20,7 @@
     <line x1="90" y1="66" x2="79" y2="80"/>
     <line x1="90" y1="66" x2="101" y2="80"/>
   </g>
-  <text x="90" y="94" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">Nutzerin</text>
+  <text x="90" y="94" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">Nutzer:in</text>
   <rect x="330.0" y="30" width="120" height="40" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
   <text x="390" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">UI</text>
   <rect x="505.0" y="30" width="170" height="40" rx="10" fill="#3C4043" stroke="#3C4043" stroke-width="1.5"/>

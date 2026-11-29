@@ -52,10 +52,10 @@ Preis: mehr Klassen und Interfaces, dazu Code zum Umwandeln zwischen Domänenobj
 | Port | bietet an | Adapter | im Test | benutzt von |
 |---|---|---|---|---|
 | `AlbumRepository` | speichern, finden, alle finden, löschen | `FileAlbumRepository` – Albumdaten als JSON-Datei | `InMemoryAlbumRepository` | allen Use Cases |
-| `ImageInspector` | lesbar?, Format, Größe, SHA-256 einer Datei der Nutzerin – nur Fakten, entschieden wird in Domäne und Use Case | `FileImageInspector` | Fake mit festen Werten | `AddPhotoUseCase` |
+| `ImageInspector` | lesbar?, Format, Größe, SHA-256 einer Datei der Nutzer:in – nur Fakten, entschieden wird in Domäne und Use Case | `FileImageInspector` | Fake mit festen Werten | `AddPhotoUseCase` |
 | `PhotoStorage` | Kopie ablegen, lesen, löschen, übrige Kopien abgleichen (`deleteCopiesExcept`) – eigene Kopie je Album über die `PhotoId` (A-07) | `FilePhotoStorage` | Fake | `AddPhotoUseCase`, `DeleteAlbumUseCase`, `ShowAlbumUseCase`, `RemovePhotoUseCase`, `CleanUpCopiesUseCase` |
 
-Die Adapter legen alles im lokalen, nicht synchronisierten Anwendungsordner ab (A-12). Originale der Nutzerin werden nur gelesen (A-02).
+Die Adapter legen alles im lokalen, nicht synchronisierten Anwendungsordner ab (A-12). Originale der Nutzer:in werden nur gelesen (A-02).
 
 ## 3. Geschäftsregeln → Klasse
 
@@ -186,7 +186,7 @@ Weitere Festlegungen: Oberfläche mit JavaFX · Albumdaten als JSON-Datei.
 | Schwäche | Warum in Kauf genommen / Gegenmaßnahme |
 |---|---|
 | Jedes Foto liegt mindestens doppelt auf der Festplatte, in mehreren Alben entsprechend öfter | dafür funktioniert ein Album unabhängig vom Original, und Löschen ist einfach (ADR-002) |
-| Scheitert das Löschen einer Kopie, bleibt sie bis zum nächsten Start liegen | NFA-04 lässt das zu; die Nutzerin bekommt einen Hinweis (`Result.warning`, AK-09.3, AK-10.3), der Abgleich beim Start entfernt die Kopie (ADR-002, AK-09.4, AK-10.4) |
+| Scheitert das Löschen einer Kopie, bleibt sie bis zum nächsten Start liegen | NFA-04 lässt das zu; die Nutzer:in bekommt einen Hinweis (`Result.warning`, AK-09.3, AK-10.3), der Abgleich beim Start entfernt die Kopie (ADR-002, AK-09.4, AK-10.4) |
 | Die ganze Bilddatei (bis 50 MB) wird für den SHA-256 gelesen | nötig für „identisch“ (A-05); die Dauer wird beim Performance-Test für NFA-01 gemessen (A-14) |
 | Fotos werden ohne Vorschaubilder geladen | ob das für NFA-01 reicht, zeigt der Performance-Test |
 | Die Ports benutzen Dateipfade (`Path`) | für eine Desktop-App mit lokalen Dateien angemessen; ein eigener Typ brächte nur Umwandlungscode – die Domäne bleibt frei davon |

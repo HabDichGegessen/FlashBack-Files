@@ -12,7 +12,7 @@
     <line x1="110" y1="335" x2="90" y2="365"/>
     <line x1="110" y1="335" x2="130" y2="365"/>
   </g>
-  <text x="110" y="390" text-anchor="middle" font-size="15" font-weight="bold" fill="#222">Nutzerin</text>
+  <text x="110" y="390" text-anchor="middle" font-size="15" font-weight="bold" fill="#222">Nutzer:in</text>
 
   <g stroke="#4A4F55" stroke-width="1.2">
     <line x1="140" y1="310" x2="312" y2="110"/>
