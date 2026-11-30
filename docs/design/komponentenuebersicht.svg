@@ -34,7 +34,7 @@
   <text x="50" y="437" font-size="17" font-weight="bold" fill="#FFFFFF">Domäne</text>
   <text x="127.075625" y="437" font-size="13" fill="#FFFFFF">(domain)</text>
   <text font-size="14" font-weight="bold" fill="#222">
-    <tspan x="50" y="470">Album · Photo</tspan>
+    <tspan x="50" y="470">Album · AlbumName · Photo</tspan>
   </text>
   <text font-size="13" font-style="italic" fill="#5F6368">
     <tspan x="50" y="493">alle 8 Geschäftsregeln · kennt weder Oberfläche noch Dateien</tspan>

@@ -1,109 +1,136 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1314" height="1138" viewBox="0 0 1314 1138" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1314" height="1060" viewBox="0 0 1314 1060" font-family="Arial, Helvetica, sans-serif">
   <title>CRC-Karten Photo Album</title>
-  <rect width="1314" height="1138" fill="#FFFFFF"/>
+  <rect width="1314" height="1060" fill="#FFFFFF"/>
 
-  <rect x="30" y="30" width="1254" height="434" rx="14" fill="#FDF4F6" stroke="#D0021B" stroke-width="1.5"/>
+  <rect x="30" y="30" width="1254" height="356" rx="14" fill="#FDF4F6" stroke="#D0021B" stroke-width="1.5"/>
   <text x="48" y="58" font-size="17" font-weight="bold" fill="#222">Domäne</text>
   <g>
-    <rect x="48" y="74" width="390" height="372" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+    <rect x="48" y="74" width="390" height="294" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
     <path d="M48,114 L48,84 Q48,74 58,74 L428,74 Q438,74 438,84 L438,114 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
     <text x="243.0" y="100" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">Album</text>
     <line x1="48" y1="114" x2="438" y2="114" stroke="#D0021B" stroke-width="1.2"/>
     <text x="58" y="130" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
     <text x="320" y="130" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
     <line x1="48" y1="138" x2="438" y2="138" stroke="#D0021B" stroke-width="0.8"/>
-    <line x1="310" y1="114" x2="310" y2="446" stroke="#D0021B" stroke-width="0.8"/>
+    <line x1="310" y1="114" x2="310" y2="368" stroke="#D0021B" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
       <tspan x="58" y="157">kennt Name und Fotos; die Fotos gehören</tspan>
       <tspan x="58" y="173">zu ihm und werden mit ihm gelöscht</tspan>
       <tspan x="58" y="189">(AE-03)</tspan>
     </text>
     <text font-size="12.5" fill="#222">
-      <tspan x="320" y="157">Photo</tspan>
+      <tspan x="320" y="157">Photo,</tspan>
+      <tspan x="320" y="173">AlbumName</tspan>
     </text>
     <line x1="54" y1="200" x2="432" y2="200" stroke="#C9CDD2" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
-      <tspan x="58" y="219">prüft den Namen: 1–50 Zeichen nach Trim</tspan>
-      <tspan x="58" y="235">(A-04) · eindeutig gegenüber den</tspan>
-      <tspan x="58" y="251">vorhandenen Namen, sonst Zahl nach A-06</tspan>
-      <tspan x="58" y="267">anhängen</tspan>
+      <tspan x="58" y="219">prüft beim Hinzufügen in dieser</tspan>
+      <tspan x="58" y="235">Reihenfolge (A-13): kein identisches Foto =</tspan>
+      <tspan x="58" y="251">gleicher SHA-256 (A-05) · höchstens 100</tspan>
+      <tspan x="58" y="267">Fotos (AE-01)</tspan>
     </text>
     <text font-size="12.5" fill="#222">
-      <tspan x="320" y="219">–</tspan>
+      <tspan x="320" y="219">Photo</tspan>
     </text>
     <line x1="54" y1="278" x2="432" y2="278" stroke="#C9CDD2" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
-      <tspan x="58" y="297">prüft beim Hinzufügen in dieser</tspan>
-      <tspan x="58" y="313">Reihenfolge (A-13): kein identisches Foto =</tspan>
-      <tspan x="58" y="329">gleicher SHA-256 (A-05) · höchstens 100</tspan>
-      <tspan x="58" y="345">Fotos (AE-01)</tspan>
+      <tspan x="58" y="297">fügt Foto hinzu / entfernt Foto</tspan>
     </text>
     <text font-size="12.5" fill="#222">
       <tspan x="320" y="297">Photo</tspan>
     </text>
-    <line x1="54" y1="356" x2="432" y2="356" stroke="#C9CDD2" stroke-width="0.8"/>
+    <line x1="54" y1="308" x2="432" y2="308" stroke="#C9CDD2" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
-      <tspan x="58" y="375">fügt Foto hinzu / entfernt Foto</tspan>
+      <tspan x="58" y="327">benennt sich um</tspan>
     </text>
     <text font-size="12.5" fill="#222">
-      <tspan x="320" y="375">Photo</tspan>
+      <tspan x="320" y="327">–</tspan>
     </text>
-    <line x1="54" y1="386" x2="432" y2="386" stroke="#C9CDD2" stroke-width="0.8"/>
+    <line x1="54" y1="338" x2="432" y2="338" stroke="#C9CDD2" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
-      <tspan x="58" y="405">benennt sich um</tspan>
-    </text>
-    <text font-size="12.5" fill="#222">
-      <tspan x="320" y="405">–</tspan>
-    </text>
-    <line x1="54" y1="416" x2="432" y2="416" stroke="#C9CDD2" stroke-width="0.8"/>
-    <text font-size="12.5" fill="#222">
-      <tspan x="58" y="435">lässt ein Foto beschreiben</tspan>
+      <tspan x="58" y="357">lässt ein Foto beschreiben</tspan>
     </text>
     <text font-size="12.5" fill="#222">
-      <tspan x="320" y="435">Photo</tspan>
+      <tspan x="320" y="357">Photo</tspan>
     </text>
   </g>
   <g>
-    <rect x="462" y="74" width="390" height="248" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+    <rect x="462" y="74" width="390" height="264" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
     <path d="M462,114 L462,84 Q462,74 472,74 L842,74 Q852,74 852,84 L852,114 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
     <text x="657.0" y="100" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">Photo</text>
     <line x1="462" y1="114" x2="852" y2="114" stroke="#D0021B" stroke-width="1.2"/>
     <text x="472" y="130" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
     <text x="734" y="130" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
     <line x1="462" y1="138" x2="852" y2="138" stroke="#D0021B" stroke-width="0.8"/>
-    <line x1="724" y1="114" x2="724" y2="322" stroke="#D0021B" stroke-width="0.8"/>
+    <line x1="724" y1="114" x2="724" y2="338" stroke="#D0021B" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
-      <tspan x="472" y="157">kennt Hash, Titel, Beschreibung</tspan>
+      <tspan x="472" y="157">kennt Id, Hash, Format, Größe, Titel,</tspan>
+      <tspan x="472" y="173">Beschreibung</tspan>
     </text>
     <text font-size="12.5" fill="#222">
       <tspan x="734" y="157">–</tspan>
     </text>
-    <line x1="468" y1="168" x2="846" y2="168" stroke="#C9CDD2" stroke-width="0.8"/>
+    <line x1="468" y1="184" x2="846" y2="184" stroke="#C9CDD2" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
-      <tspan x="472" y="187">prüft beim Erzeugen in dieser Reihenfolge</tspan>
-      <tspan x="472" y="203">(A-13): nur JPEG oder PNG (A-03) ·</tspan>
-      <tspan x="472" y="219">höchstens 50 MB (A-01)</tspan>
+      <tspan x="472" y="203">prüft beim Erzeugen in dieser Reihenfolge</tspan>
+      <tspan x="472" y="219">(A-13): nur JPEG oder PNG (A-03) ·</tspan>
+      <tspan x="472" y="235">höchstens 50 MB (A-01)</tspan>
     </text>
     <text font-size="12.5" fill="#222">
-      <tspan x="734" y="187">–</tspan>
+      <tspan x="734" y="203">–</tspan>
     </text>
-    <line x1="468" y1="230" x2="846" y2="230" stroke="#C9CDD2" stroke-width="0.8"/>
+    <line x1="468" y1="246" x2="846" y2="246" stroke="#C9CDD2" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
-      <tspan x="472" y="249">prüft Titel ≤ 100 und Beschreibung ≤ 500</tspan>
-      <tspan x="472" y="265">Zeichen, beide optional (AE-02, AE-04,</tspan>
-      <tspan x="472" y="281">AE-05)</tspan>
-    </text>
-    <text font-size="12.5" fill="#222">
-      <tspan x="734" y="249">–</tspan>
-    </text>
-    <line x1="468" y1="292" x2="846" y2="292" stroke="#C9CDD2" stroke-width="0.8"/>
-    <text font-size="12.5" fill="#222">
-      <tspan x="472" y="311">ändert Titel und Beschreibung</tspan>
+      <tspan x="472" y="265">prüft Titel ≤ 100 und Beschreibung ≤ 500</tspan>
+      <tspan x="472" y="281">Zeichen, beide optional (AE-02, AE-04,</tspan>
+      <tspan x="472" y="297">AE-05)</tspan>
     </text>
     <text font-size="12.5" fill="#222">
-      <tspan x="734" y="311">–</tspan>
+      <tspan x="734" y="265">–</tspan>
+    </text>
+    <line x1="468" y1="308" x2="846" y2="308" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="472" y="327">ändert Titel und Beschreibung</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="734" y="327">–</tspan>
     </text>
   </g>
+  <g>
+    <rect x="876" y="74" width="390" height="218" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+    <path d="M876,114 L876,84 Q876,74 886,74 L1256,74 Q1266,74 1266,84 L1266,114 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+    <text x="1071.0" y="100" text-anchor="middle" font-size="15" font-weight="bold" fill="#FFFFFF">AlbumName</text>
+    <line x1="876" y1="114" x2="1266" y2="114" stroke="#D0021B" stroke-width="1.2"/>
+    <text x="886" y="130" font-size="11" font-weight="bold" fill="#5F6368">Verantwortlichkeiten</text>
+    <text x="1148" y="130" font-size="11" font-weight="bold" fill="#5F6368">Zusammenarbeit</text>
+    <line x1="876" y1="138" x2="1266" y2="138" stroke="#D0021B" stroke-width="0.8"/>
+    <line x1="1138" y1="114" x2="1138" y2="292" stroke="#D0021B" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="157">kennt den Namen; wer einen AlbumName</tspan>
+      <tspan x="886" y="173">hat, hat einen gültigen Namen</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="157">–</tspan>
+    </text>
+    <line x1="882" y1="184" x2="1260" y2="184" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="203">prüft beim Erzeugen: 1–50 Zeichen nach</tspan>
+      <tspan x="886" y="219">Trim, gezählt als sichtbare Zeichen (A-04)</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="203">–</tspan>
+    </text>
+    <line x1="882" y1="230" x2="1260" y2="230" stroke="#C9CDD2" stroke-width="0.8"/>
+    <text font-size="12.5" fill="#222">
+      <tspan x="886" y="249">macht den Namen eindeutig gegenüber den</tspan>
+      <tspan x="886" y="265">Namen der anderen Alben: sonst Zahl nach</tspan>
+      <tspan x="886" y="281">A-06 anhängen; zu lang → abgelehnt</tspan>
+    </text>
+    <text font-size="12.5" fill="#222">
+      <tspan x="1148" y="249">–</tspan>
+    </text>
+  </g>
+  <g transform="translate(0,-78)">
   <rect x="30" y="484" width="1254" height="354" rx="14" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
   <text x="48" y="512" font-size="17" font-weight="bold" fill="#222">Anwendung</text>
   <g>
@@ -321,5 +348,6 @@
       <tspan x="1148" y="1063">Infrastruktur</tspan>
       <tspan x="1148" y="1079">implementiert)</tspan>
     </text>
+  </g>
   </g>
 </svg>

@@ -73,7 +73,7 @@
   <line x1="965.0" y1="372" x2="595.0" y2="372" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
   <text x="780.0" y="365" text-anchor="middle" font-size="12.5" fill="#222">Format, Größe, Hash</text>
   <line x1="595.0" y1="408" x2="1130.0" y2="408" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="862.5" y="401" text-anchor="middle" font-size="12.5" fill="#222">new Photo(hash, format, sizeInBytes)</text>
+  <text x="862.5" y="401" text-anchor="middle" font-size="12.5" fill="#222">new Photo(id, hash, format, sizeBytes)</text>
   <line x1="1130.0" y1="462" x2="595.0" y2="462" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
   <text x="862.5" y="455" text-anchor="middle" font-size="12.5" fill="#222">photo</text>
   <line x1="595.0" y1="504" x2="1265.0" y2="504" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
