@@ -7,7 +7,7 @@ Dokumentation unseres KI-Einsatzes nach Projektbeschreibung, Abschnitt 13.
 | Feld | Inhalt |
 |---|---|
 | Aufgabe/Ziel | REQUIREMENTS.md v1 von einer KI als kritischem Auftraggeber prüfen lassen: Lücken, Widersprüche, fehlende Grenzfälle und unklare Begriffe finden (Block 2, Folie 36). |
-| Werkzeug/Modell | Claude Opus 5.5 (claude.ai) · Prompt: [`prompts/grill-me.md`](prompts/grill-me.md). Als Kontext durfte die KI nur `docs/REQUIREMENTS.md` und die Projektbeschreibung verwenden. |
+| Werkzeug/Modell | Claude Opus 5.5 (claude.ai) · Prompt: [`prompts/grill-me.md`](prompts/grill-me.md). Als Kontext durfte die KI nur `REQUIREMENTS.md` und die Projektbeschreibung verwenden. |
 | Ergebnis | 8 Fragen, die wir selbst beantwortet haben, danach die 5 wichtigsten offenen Punkte als Tabelle (Zusammenfassung unten). |
 | Kritische Bewertung | Die meisten Punkte waren berechtigt: Vieles hatten wir entschieden, aber nicht aufgeschrieben (Ablageort, Prüfreihenfolge, selbst festgelegte Zahlen), und zwei Anforderungen widersprachen sich im Fehlerfall (NFA-02, NFA-04). Nicht übernommen haben wir Vorschläge, die einen Stakeholder umformulieren, Messdetails in eine Anforderung ziehen oder eine bereits getroffene Annahme wieder zur Frage machen würden – erkannt durch Abgleich mit der Projektbeschreibung, Folie 25 und unseren Annahmen. |
 | Entscheidung | Die meisten Vorschläge übernommen oder angepasst, 4 begründet verworfen (Tabelle unten). |
@@ -35,7 +35,7 @@ Dokumentation unseres KI-Einsatzes nach Projektbeschreibung, Abschnitt 13.
 | Feld | Inhalt |
 |---|---|
 | Aufgabe/Ziel | Das Klassendiagramm von einer KI prüfen lassen, mit den drei Prüfungen aus Block 3, Folie 40: Regel-Check, Konsistenz-Check, Kopplungs-Check (Block 3, Folie 42). |
-| Werkzeug/Modell | Claude Opus 5.5 (claude.ai) · Prompt: [`prompts/class-diagram-review.md`](prompts/class-diagram-review.md). Als Kontext durfte die KI nur `docs/ARCHITECTURE.md`, `klassendiagramm.svg` und die beiden Sequenzdiagramme verwenden (Stand `main` nach #123). |
+| Werkzeug/Modell | Claude Opus 5.5 (claude.ai) · Prompt: [`prompts/class-diagram-review.md`](prompts/class-diagram-review.md). Als Kontext durfte die KI nur `ARCHITECTURE.md`, `klassendiagramm.svg` und die beiden Sequenzdiagramme verwenden (Stand `main` nach #123). |
 | Ergebnis | Alle Geschäftsregeln liegen in `Album` oder `Photo`, keine in der Oberfläche; jede Nachricht der Sequenzdiagramme hat eine Operation im Klassendiagramm. Dazu 5 Vorschläge (Tabelle unten). |
 | Kritische Bewertung | Die Befunde waren nachprüfbar und bezogen sich nur auf unsere Dateien; erfundene Klassen oder Zahlen gab es nicht. Die genannte Zahl der Abhängigkeiten stimmt mit den Pfeilen im Diagramm überein. Vorschlag 4 übersieht, dass wir die Kopplung von `AddPhotoUseCase` in Abschnitt 4 schon begründet und eine Factory in Abschnitt 7 verworfen haben – erkannt durch Abgleich mit ARCHITECTURE.md. Einschränkung: Das Review lief nicht in einer frischen Sitzung, sondern in der, in der Claude beim Abschnitt 11 (KI-Komponente) mitgeholfen hat; Vorschlag 5 betrifft genau diesen Teil. Beim Kopplungs-Check nannte die KI im Befund zwar `AddPhotoUseCase` und `SuggestDescriptionUseCase` mit je 5 Abhängigkeiten, ihr Vorschlag 4 bezieht sich aber nur auf `AddPhotoUseCase` und erklärt nicht, warum der gleich stark gekoppelte `SuggestDescriptionUseCase` nicht betroffen sein soll – erkannt durch Nachzählen der Pfeile im Diagramm. |
 | Entscheidung | Vorschläge 1, 2 und 3 übernommen, Vorschläge 4 und 5 begründet verworfen. |

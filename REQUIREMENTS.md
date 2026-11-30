@@ -22,7 +22,7 @@ Anforderungen an das Photo Album (Software Engineering II.1, Block 2).
 
 ### 1.2 Systemgrenze
 
-![Kontextdiagramm Photo Album](design/kontextdiagramm.svg)
+![Kontextdiagramm Photo Album](docs/design/kontextdiagramm.svg)
 
 **Im System:** Albumverwaltung, Fotoverwaltung, Geschäftsregeln, Oberfläche als Desktop-App mit lokaler Datenhaltung.
 
@@ -47,7 +47,7 @@ Anforderungen an das Photo Album (Software Engineering II.1, Block 2).
 
 ### 2.1 Use-Case-Diagramm
 
-![Use-Case-Diagramm Photo Album](design/use-case-diagramm.svg)
+![Use-Case-Diagramm Photo Album](docs/design/use-case-diagramm.svg)
 
 **Korrekturen gegenüber dem Diagramm auf Folie 12**
 
