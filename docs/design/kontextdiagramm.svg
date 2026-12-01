@@ -22,13 +22,13 @@
     <line x1="110" y1="215" x2="90" y2="245"/>
     <line x1="110" y1="215" x2="130" y2="245"/>
   </g>
-  <text x="110" y="268" text-anchor="middle" font-size="15" font-weight="bold" fill="#222">Nutzerin</text>
+  <text x="110" y="268" text-anchor="middle" font-size="15" font-weight="bold" fill="#222">Nutzer:in</text>
   <line x1="152" y1="205" x2="328" y2="205" stroke="#4A4F55" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
   <text x="240" y="180" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">Alben und Fotos verwalten</text>
   <text x="240" y="195" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">(7 Use Cases)</text>
 
   <rect rx="10" x="700" y="40" width="230" height="60" fill="#F7F8FA" stroke="#9AA0A6"/>
-  <text x="815" y="66" text-anchor="middle" font-size="15" fill="#222">Originale der Nutzerin</text>
+  <text x="815" y="66" text-anchor="middle" font-size="15" fill="#222">Originale der Nutzer:in</text>
   <text x="815" y="86" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">werden nie verändert oder gelöscht</text>
   <line x1="700" y1="80" x2="624" y2="138" stroke="#4A4F55" stroke-width="1.5" marker-end="url(#a)"/>
   <text x="640" y="95" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">nur lesen</text>
