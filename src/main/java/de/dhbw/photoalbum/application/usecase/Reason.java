@@ -21,6 +21,7 @@ public enum Reason {
     TITLE_TOO_LONG("Der Titel darf höchstens %d Zeichen lang sein.", Photo.MAX_TITLE_LENGTH),
     DESCRIPTION_TOO_LONG("Die Beschreibung darf höchstens %d Zeichen lang sein.", Photo.MAX_DESCRIPTION_LENGTH),
     SAVE_FAILED("Die Änderung konnte nicht gespeichert werden. Es wurde nichts verändert."),
+    LOAD_FAILED("Die Alben konnten nicht geladen werden."),
     ALBUM_NOT_FOUND("Das Album wurde nicht gefunden."),
     PHOTO_NOT_FOUND("Das Foto wurde nicht gefunden."),
     /** Warnung: Löschen ausgeführt, eine Bildkopie bleibt bis zum nächsten Start (AK-09.3, AK-10.3). */

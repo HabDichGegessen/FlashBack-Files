@@ -20,9 +20,14 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
 
     private final Map<AlbumId, Album> store = new LinkedHashMap<>();
     private boolean failOnSave;
+    private boolean failOnFindAll;
 
     public void failOnSave() {
         this.failOnSave = true;
+    }
+
+    public void failOnFindAll() {
+        this.failOnFindAll = true;
     }
 
     @Override
@@ -40,7 +45,15 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
 
     @Override
     public List<Album> findAll() {
+        if (failOnFindAll) {
+            throw new StorageException("simulated: read failed", null);
+        }
         return store.values().stream().map(InMemoryAlbumRepository::copy).toList();
+    }
+
+    /** Anzahl gespeicherter Alben, auch wenn {@link #findAll()} gerade einen Fehler simuliert. */
+    public int size() {
+        return store.size();
     }
 
     @Override
