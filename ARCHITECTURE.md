@@ -9,11 +9,11 @@ Architektur und Entwurf des Photo Album (Software Engineering II.1, Block 3). Gr
 | Schicht | Paket | Klassen | Verantwortlichkeit |
 |---|---|---|---|
 | Oberfläche | `ui` | Albenübersicht, Albumansicht, Dialoge zum Erstellen, Umbenennen und Löschen (JavaFX) | zeigt an, nimmt Eingaben entgegen, fragt vor dem Löschen nach, zeigt die Meldung aus dem `Result`; enthält keine Regel und kennt keine Speicherung |
-| Anwendung | `application` | 7 Use Cases, 3 Ports | koordiniert den Ablauf eines Use Case, legt über Ports fest, was von außen gebraucht wird, übersetzt Fehler in ein `Result` |
-| Domäne | `domain` | `Album`, `Photo` | alle Geschäftsregeln; kennt weder Oberfläche noch Dateien |
+| Anwendung | `application` | 8 Use Cases, 3 Ports | koordiniert den Ablauf eines Use Case, legt über Ports fest, was von außen gebraucht wird, übersetzt Fehler in ein `Result` |
+| Domäne | `domain` | `Album`, `AlbumName`, `Photo`; Werttypen `AlbumId`, `PhotoId`, `ContentHash`, `ImageFormat` | alle Geschäftsregeln; kennt weder Oberfläche noch Dateien |
 | Infrastruktur | `infrastructure` | `FileAlbumRepository`, `FileImageInspector`, `FilePhotoStorage` | setzt die Ports um; austauschbar, in Tests ersetzt |
 
-**Use Cases:** je Pflichtfunktion einer.
+**Use Cases:** je Pflichtfunktion einer, dazu der Abgleich der Kopien beim Start.
 
 | Use Case | Klasse |
 |---|---|
@@ -24,6 +24,7 @@ Architektur und Entwurf des Photo Album (Software Engineering II.1, Block 3). Gr
 | UC-05 Foto hinzufügen | `AddPhotoUseCase` |
 | UC-06 Foto entfernen | `RemovePhotoUseCase` |
 | UC-07 Foto beschreiben | `DescribePhotoUseCase` |
+| – Abgleich der Kopien beim Start (ADR-002, NFA-04, AK-09.4, AK-10.4) | `CleanUpCopiesUseCase` |
 
 **Abhängigkeitsrichtung:** Alle Abhängigkeiten zeigen nach innen zur Domäne. Oberfläche → Anwendung → Domäne; Infrastruktur → Anwendung (implementiert die Ports) und → Domäne (speichert `Album` und `Photo`). Die Domäne kennt keine andere Schicht, die Anwendung kennt nur die Ports und nie die Adapter. Alle Objekte werden an einer Stelle erzeugt und übergeben (Composition Root, ADR-001).
 
@@ -99,8 +100,8 @@ Hier stehen nur Ports, die gebaut werden; der entworfene Port DescriptionSuggest
 
 | Regel | Quelle | Klasse | Methode |
 |---|---|---|---|
-| Albumname 1–50 Zeichen nach Trim | A-04 | `Album` | `Album(…)`, `rename(…)` |
-| Albumname eindeutig, sonst Zahl anhängen | A-06 | `Album` | `Album(…)`, `rename(…)` |
+| Albumname 1–50 Zeichen nach Trim | A-04 | `AlbumName` | `AlbumName(…)` |
+| Albumname eindeutig, sonst Zahl anhängen | A-06 | `AlbumName` | `madeUniqueAmong(…)` |
 | kein identisches Foto (gleicher SHA-256) im selben Album | A-05 | `Album` | `addPhoto` |
 | höchstens 100 Fotos je Album | AE-01 | `Album` | `addPhoto` |
 | Album löschen löscht seine Fotos mit | AE-03 | `Album` | Komposition |
@@ -116,7 +117,7 @@ In welcher Reihenfolge die Regeln beim Hinzufügen geprüft werden, steht in 6.1
 
 ![CRC-Karten Photo Album](docs/design/crc-karten.svg)
 
-Grundlage sind UC-05 Foto hinzufügen, UC-07 Foto beschreiben und alle Geschäftsregeln; die Karte `DeleteAlbumUseCase` ist beim Abgleich mit dem Sequenzdiagramm „Album löschen“ dazugekommen. Jede Geschäftsregel steht auf genau einer Karte.
+Grundlage sind UC-05 Foto hinzufügen, UC-07 Foto beschreiben und alle Geschäftsregeln; die Karte `DeleteAlbumUseCase` ist beim Abgleich mit dem Sequenzdiagramm „Album löschen“ dazugekommen. Jede Geschäftsregel steht auf genau einer Karte; die Namensregeln (A-04, A-06) stehen auf der Karte `AlbumName`.
 
 `AddPhotoUseCase` hat 6 Verantwortlichkeiten und 5 Mitarbeiter und liegt damit über der Faustregel (mehr als 5 Verantwortlichkeiten oder mehr als 3 Mitarbeiter → Karte teilen). Er wird bewusst nicht geteilt: Er koordiniert nur, jede Prüfung und Speicherung liegt bei einer eigenen Klasse.
 
@@ -128,11 +129,12 @@ Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruk
 
 | Element | Bedeutung | Quelle |
 |---|---|---|
-| `Album(name, existingNames)`, `rename(newName, existingNames)` | prüft den Namen; die vorhandenen Namen holt der Use Case über `findAll()` | A-04, A-06 |
+| `AlbumName(value)`, `AlbumName.madeUniqueAmong(otherNames)` | prüft den Namen (1–50 Zeichen nach Trim, ein Emoji zählt als ein Zeichen) und hängt bei einem vorhandenen Namen eine Zahl an; die Namen der anderen Alben holt der Use Case über `findAll()` | A-04, A-06 |
+| `Album(id, name)`, `Album.rename(newName)` | nehmen einen `AlbumName`, der schon geprüft ist | A-04 |
 | `Album.addPhoto` | prüft erst auf Duplikat, dann auf höchstens 100 Fotos | A-05, AE-01, A-13 |
 | `Album.describePhoto` → `Photo.describe` | Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05 |
-| `Photo(hash, format, sizeInBytes)` | prüft erst JPEG/PNG, dann höchstens 50 MB; gespeichert wird nur der Hash | A-03, A-01, A-13 |
-| Konstanten in `Album` (`MAX_NAME_LENGTH`, `MAX_PHOTOS`) und `Photo` (`MAX_SIZE_BYTES`, `ALLOWED_FORMATS`, `MAX_TITLE_LENGTH`, `MAX_DESCRIPTION_LENGTH`) | jeder Grenzwert steht an genau einer Stelle | NFA-03, A-01, A-03, A-04, AE-01, AE-02, AE-04 |
+| `Photo(id, hash, format, sizeBytes)` | prüft erst JPEG/PNG, dann höchstens 50 MB; gespeichert wird nur der Hash (`ContentHash`) | A-03, A-01, A-13 |
+| Konstanten in `AlbumName` (`MAX_LENGTH`), `Album` (`MAX_PHOTOS`) und `Photo` (`MAX_SIZE_BYTES`, `ALLOWED_FORMATS`, `MAX_TITLE_LENGTH`, `MAX_DESCRIPTION_LENGTH`) | jeder Grenzwert steht an genau einer Stelle | NFA-03, A-01, A-03, A-04, AE-01, AE-02, AE-04 |
 | `Album 1 ◆— 0..100 Photo` | Komposition: Fotos gehören zum Album und werden mit ihm gelöscht | AE-01, AE-03 |
 | `PhotoStorage` | eigene Kopie je Album, abgelegt über die `PhotoId` – dasselbe Foto in zwei Alben hat denselben Hash | A-05, A-07 |
 | `PhotoStorage.deleteCopiesExcept`, `CleanUpCopiesUseCase` | löscht beim Start jede Kopie, die zu keinem Foto eines Albums gehört | ADR-002, NFA-04, AK-09.4, AK-10.4 |
@@ -147,6 +149,8 @@ Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruk
 | `Result.ok` | Aktion ausgeführt | – |
 | `Result.warning(Grund)` | Aktion ausgeführt, aber nicht vollständig | NFA-04, AK-09.3, AK-10.3 |
 | `Result.error(Grund)` | Aktion abgelehnt oder Speichern gescheitert; gespeicherter Stand unverändert | NFA-02 |
+
+Im Code ist `Result` generisch (`Result<T>`) und der Grund ein `Reason`-Enum; im Diagramm ist es vereinfacht.
 
 ## 6. Sequenzdiagramme
 
