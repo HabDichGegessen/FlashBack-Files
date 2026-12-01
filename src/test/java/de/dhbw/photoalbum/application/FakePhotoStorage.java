@@ -5,6 +5,7 @@ import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
@@ -13,6 +14,7 @@ import java.util.Set;
 public final class FakePhotoStorage implements PhotoStorage {
 
     private final Set<PhotoId> storedCopies = new HashSet<>();
+    private final Set<PhotoId> unreadableCopies = new HashSet<>();
     private boolean failOnStore;
 
     public void failOnStore() {
@@ -31,9 +33,22 @@ public final class FakePhotoStorage implements PhotoStorage {
         storedCopies.add(photo.id());
     }
 
+    /** Die Kopie dieses Fotos lässt sich ab jetzt nicht mehr lesen (A-08, AK-07.2). */
+    public void makeUnreadable(PhotoId photoId) {
+        unreadableCopies.add(photoId);
+    }
+
+    /** Inhalt, den {@link #readCopy} für eine lesbare Kopie liefert. */
+    public byte[] contentOf(PhotoId photoId) {
+        return photoId.toString().getBytes(StandardCharsets.UTF_8);
+    }
+
     @Override
     public byte[] readCopy(Photo photo) {
-        return new byte[0];
+        if (unreadableCopies.contains(photo.id())) {
+            throw new StorageException("simulated: copy not readable", null);
+        }
+        return contentOf(photo.id());
     }
 
     @Override

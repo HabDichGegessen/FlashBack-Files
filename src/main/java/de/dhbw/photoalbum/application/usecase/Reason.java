@@ -24,6 +24,8 @@ public enum Reason {
     LOAD_FAILED("Die Alben konnten nicht geladen werden."),
     ALBUM_NOT_FOUND("Das Album wurde nicht gefunden."),
     PHOTO_NOT_FOUND("Das Foto wurde nicht gefunden."),
+    /** Hinweis an der Stelle eines nicht lesbaren Fotos beim Öffnen eines Albums (A-08, AK-07.2). */
+    PHOTO_UNREADABLE("Dieses Foto kann nicht angezeigt werden."),
     /** Warnung: Löschen ausgeführt, eine Bildkopie bleibt bis zum nächsten Start (AK-09.3, AK-10.3). */
     IMAGE_DATA_NOT_FULLY_REMOVED("Nicht alle Bilddaten konnten entfernt werden.");
 
