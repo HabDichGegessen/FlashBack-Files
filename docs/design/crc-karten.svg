@@ -115,7 +115,7 @@
     <line x1="882" y1="184" x2="1260" y2="184" stroke="#C9CDD2" stroke-width="0.8"/>
     <text font-size="12.5" fill="#222">
       <tspan x="886" y="203">prüft beim Erzeugen: 1–50 Zeichen nach</tspan>
-      <tspan x="886" y="219">Trim, gezählt als sichtbare Zeichen (A-04)</tspan>
+      <tspan x="886" y="219">Trim, ein Emoji zählt als ein Zeichen (A-04)</tspan>
     </text>
     <text font-size="12.5" fill="#222">
       <tspan x="1148" y="203">–</tspan>

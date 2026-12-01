@@ -155,16 +155,7 @@ Beim Interview mit dem Auftraggeber in Block 2 war das Team nur teilweise anwese
 
 ### 3.3 Offene Fragen an den Auftraggeber
 
-A-03 bis A-06 beruhen auf dem Interview, das wir nicht vollständig belegen können. Der Auftraggeber soll sie bestätigen.
-
-| ID | Frage an den Auftraggeber | Annahme bis zur Antwort |
-|---|---|---|
-| A-03 | Sind JPEG und PNG die einzigen Bildformate, die das Album annehmen soll? | Erlaubt sind JPEG und PNG; GIF nicht. |
-| A-04 | Ist ein Albumname mit 1 bis 50 Zeichen (ohne Leerzeichen am Anfang und Ende) richtig, und sind Emojis im Namen erlaubt? | 1–50 Zeichen nach Entfernen der Leerzeichen am Rand; Emojis sind erlaubt, ein Emoji zählt als ein Zeichen. |
-| A-05 | Wann gelten zwei Fotos als gleich, und darf dasselbe Foto in mehreren Alben liegen? | Gleich heißt gleicher Dateiinhalt (SHA-256), der Dateiname spielt keine Rolle; in verschiedenen Alben ja, im selben nein. |
-| A-06 | Was soll passieren, wenn ein Albumname schon vergeben ist, beim Anlegen und beim Umbenennen? | Das System hängt „ 1“ an, sonst die nächste freie Zahl („Urlaub 2“); verglichen wird nur mit den anderen Alben, ohne Unterscheidung von Groß- und Kleinschreibung; die Zahl kommt an den eingegebenen Namen („Urlaub 1“ → „Urlaub 1 1“); wäre der Name danach länger als 50 Zeichen, wird er abgelehnt. |
-
-Bestätigt der Auftraggeber einen Punkt, wird daraus eine Auftraggeber-Entscheidung (3.1).
+Keine.
 
 ## 4. Funktionale Anforderungen
 

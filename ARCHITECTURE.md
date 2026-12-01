@@ -56,7 +56,7 @@ Preis: mehr Klassen und Interfaces, dazu Code zum Umwandeln zwischen Domänenobj
 | `ImageInspector` | lesbar?, Format, Größe, SHA-256 einer Datei der Nutzer:in – nur Fakten, entschieden wird in Domäne und Use Case | `FileImageInspector` | Fake mit festen Werten | `AddPhotoUseCase` |
 | `PhotoStorage` | Kopie ablegen, lesen, löschen, übrige Kopien abgleichen (`deleteCopiesExcept`) – eigene Kopie je Album über die `PhotoId` (A-07) | `FilePhotoStorage` | Fake | `AddPhotoUseCase`, `DeleteAlbumUseCase`, `ShowAlbumUseCase`, `RemovePhotoUseCase`, `CleanUpCopiesUseCase` |
 
-Die Adapter legen alles im lokalen, nicht synchronisierten Anwendungsordner ab (A-12). Originale der Nutzer:in werden nur gelesen (A-02).
+Hier stehen nur Ports, die gebaut werden; der entworfene Port DescriptionSuggester steht in Abschnitt 11. Die Adapter legen alles im lokalen, nicht synchronisierten Anwendungsordner ab (A-12). Originale der Nutzer:in werden nur gelesen (A-02).
 
 **Datenablage:** Je Album eine JSON-Datei, die Bildkopien flach daneben.
 
@@ -129,7 +129,7 @@ Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruk
 
 | Element | Bedeutung | Quelle |
 |---|---|---|
-| `AlbumName(value)`, `AlbumName.madeUniqueAmong(otherNames)` | prüft den Namen (nach Trim 1 bis 50 sichtbare Zeichen) und hängt bei einem vorhandenen Namen eine Zahl an; die Namen der anderen Alben holt der Use Case über `findAll()` | A-04, A-06 |
+| `AlbumName(value)`, `AlbumName.madeUniqueAmong(otherNames)` | prüft den Namen (1–50 Zeichen nach Trim, ein Emoji zählt als ein Zeichen) und hängt bei einem vorhandenen Namen eine Zahl an; die Namen der anderen Alben holt der Use Case über `findAll()` | A-04, A-06 |
 | `Album(id, name)`, `Album.rename(newName)` | nehmen einen `AlbumName`, der schon geprüft ist | A-04 |
 | `Album.addPhoto` | prüft erst auf Duplikat, dann auf höchstens 100 Fotos | A-05, AE-01, A-13 |
 | `Album.describePhoto` → `Photo.describe` | Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05 |
@@ -149,6 +149,8 @@ Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruk
 | `Result.ok` | Aktion ausgeführt | – |
 | `Result.warning(Grund)` | Aktion ausgeführt, aber nicht vollständig | NFA-04, AK-09.3, AK-10.3 |
 | `Result.error(Grund)` | Aktion abgelehnt oder Speichern gescheitert; gespeicherter Stand unverändert | NFA-02 |
+
+Im Code ist `Result` generisch (`Result<T>`) und der Grund ein `Reason`-Enum; im Diagramm ist es vereinfacht.
 
 ## 6. Sequenzdiagramme
 
