@@ -20,7 +20,7 @@
     </properties>
 
     <dependencies>
-        <!-- UI (ADR-003). Plattform-Artefakt wird von Maven automatisch passend zum Betriebssystem gewählt. -->
+        <!-- UI (ADR-004, Teamentscheidung #12). Plattform-Artefakt wird von Maven automatisch passend zum Betriebssystem gewählt. -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>

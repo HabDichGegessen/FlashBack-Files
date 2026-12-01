@@ -211,6 +211,7 @@ Ein Muster wird nur für ein benanntes Problem eingesetzt; jedes eingesetzte Mus
 | [ADR-001](docs/adr/ADR-001-repository.md) Speicher hinter Interfaces | Ports in der Anwendung, `File…`-Adapter in der Infrastruktur, InMemory und Fakes in Tests, Composition Root | direkter Dateizugriff im Use Case · Factory |
 | [ADR-002](docs/adr/ADR-002-kopie-je-album.md) Kopie je Album | eigene Kopie je Album im lokalen Anwendungsordner (A-07, A-12); übrige Kopien beim Start entfernen | gemeinsame Kopie je Foto · nur Verweis auf das Original · Liste gescheiterter Kopien |
 | [ADR-003](docs/adr/ADR-003-fehlerbehandlung.md) Fehlerbehandlung | Exception in der Domäne, `Result` an die Oberfläche (ok, warning, error); erst prüfen, dann speichern | Exceptions bis in die Oberfläche · `true`/`false` oder Fehlercodes · `Result.ok` mit Hinweis |
+| [ADR-004](docs/adr/ADR-004-build-werkzeug.md) Build mit Maven Wrapper | Maven mit Wrapper, feste Versionen, JaCoCo-Report in der CI | Gradle · Maven ohne Wrapper |
 
 Weitere Festlegungen: Oberfläche mit JavaFX · Albumdaten als JSON-Datei je Album (Abschnitt 2, Datenablage).
 
