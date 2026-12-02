@@ -1,0 +1,143 @@
+package de.dhbw.photoalbum.application;
+
+import de.dhbw.photoalbum.application.port.AlbumRepository;
+import de.dhbw.photoalbum.application.port.StorageException;
+import de.dhbw.photoalbum.application.usecase.CleanUpCopiesUseCase;
+import de.dhbw.photoalbum.application.usecase.Reason;
+import de.dhbw.photoalbum.application.usecase.Result;
+import de.dhbw.photoalbum.domain.Album;
+import de.dhbw.photoalbum.domain.AlbumId;
+import de.dhbw.photoalbum.domain.AlbumName;
+import de.dhbw.photoalbum.domain.Photo;
+import de.dhbw.photoalbum.domain.TestPhotos;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * Abgleich der Bildkopien beim Start (ADR-002, NFA-04): Kopien, die zu keinem Foto eines Albums gehören, werden
+ * entfernt. Ohne Dateisystem (NFA-03, ADR-001).
+ */
+class CleanUpCopiesUseCaseTest {
+
+    private static final Path ANY_FILE = Path.of("original.jpg");
+
+    private InMemoryAlbumRepository repository;
+    private FakePhotoStorage storage;
+    private CleanUpCopiesUseCase useCase;
+
+    @BeforeEach
+    void setUp() {
+        repository = new InMemoryAlbumRepository();
+        storage = new FakePhotoStorage();
+        useCase = new CleanUpCopiesUseCase(repository, storage);
+    }
+
+    private Album saveAlbumWith(Photo... photos) {
+        Album album = Album.restore(AlbumId.newId(), new AlbumName("Album"), List.of(photos));
+        repository.save(album);
+        for (Photo photo : photos) {
+            storage.storeCopy(photo, ANY_FILE);
+        }
+        return album;
+    }
+
+    private static Reason warningOf(Result<?> result) {
+        return assertInstanceOf(Result.Warning.class, result).reason();
+    }
+
+    @Test
+    @DisplayName("AK-09.4: Kopie eines gelöschten Albums ist nach dem Neustart weg, andere Alben bleiben")
+    void removesCopyOfDeletedAlbum() {
+        Photo fromDeletedAlbum = TestPhotos.jpeg(1);
+        storage.storeCopy(fromDeletedAlbum, ANY_FILE);
+        Photo kept = TestPhotos.jpeg(2);
+        saveAlbumWith(kept);
+
+        Result<?> result = useCase.execute();
+
+        assertTrue(result.isOk());
+        assertEquals(Set.of(kept.id()), storage.storedCopies());
+    }
+
+    @Test
+    @DisplayName("AK-10.4: Kopie eines entfernten Fotos ist nach dem Neustart weg, die übrigen Fotos bleiben")
+    void removesCopyOfRemovedPhoto() {
+        Photo stays = TestPhotos.jpeg(3);
+        Photo removed = TestPhotos.jpeg(4);
+        Album album = saveAlbumWith(stays, removed);
+        album.removePhoto(removed.id());
+        repository.save(album);
+
+        Result<?> result = useCase.execute();
+
+        assertTrue(result.isOk());
+        assertEquals(Set.of(stays.id()), storage.storedCopies());
+    }
+
+    @Test
+    @DisplayName("ohne übrige Kopien bleibt alles, wie es ist")
+    void keepsEverythingWhenNothingIsLeftOver() {
+        Photo a = TestPhotos.jpeg(5);
+        Photo b = TestPhotos.jpeg(6);
+        saveAlbumWith(a, b);
+
+        assertTrue(useCase.execute().isOk());
+        assertEquals(Set.of(a.id(), b.id()), storage.storedCopies());
+    }
+
+    @Test
+    @DisplayName("Alben lassen sich nicht lesen: keine Kopie wird gelöscht, LOAD_FAILED")
+    void deletesNothingWhenAlbumsCannotBeRead() {
+        Photo copy = TestPhotos.jpeg(7);
+        storage.storeCopy(copy, ANY_FILE);
+        CleanUpCopiesUseCase withBrokenRepository = new CleanUpCopiesUseCase(new UnreadableRepository(), storage);
+
+        Result<?> result = withBrokenRepository.execute();
+
+        assertEquals(Reason.LOAD_FAILED, assertInstanceOf(Result.Error.class, result).reason());
+        assertEquals(Set.of(copy.id()), storage.storedCopies());
+    }
+
+    @Test
+    @DisplayName("Löschen einer Kopie scheitert: Result.warning (AK-09.3, AK-10.3)")
+    void reportsWarningWhenCleanUpFails() {
+        storage.storeCopy(TestPhotos.jpeg(8), ANY_FILE);
+        storage.failOnCleanUp();
+
+        assertEquals(Reason.IMAGE_DATA_NOT_FULLY_REMOVED, warningOf(useCase.execute()));
+    }
+
+    /** Repository, dessen Alben sich nicht lesen lassen. */
+    private static final class UnreadableRepository implements AlbumRepository {
+
+        @Override
+        public void save(Album album) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<Album> findById(AlbumId id) {
+            throw new StorageException("simulated: cannot read", null);
+        }
+
+        @Override
+        public List<Album> findAll() {
+            throw new StorageException("simulated: cannot read", null);
+        }
+
+        @Override
+        public void delete(AlbumId id) {
+            throw new UnsupportedOperationException();
+        }
+    }
+}

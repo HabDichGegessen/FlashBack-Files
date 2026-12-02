@@ -9,14 +9,19 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Test-Adapter: merkt sich, welche Bildkopien „existieren“; kann ein Scheitern beim Ablegen simulieren. */
+/** Test-Adapter: merkt sich, welche Bildkopien „existieren“; kann ein Scheitern beim Ablegen und beim Abgleich simulieren. */
 public final class FakePhotoStorage implements PhotoStorage {
 
     private final Set<PhotoId> storedCopies = new HashSet<>();
     private boolean failOnStore;
+    private boolean failOnCleanUp;
 
     public void failOnStore() {
         this.failOnStore = true;
+    }
+
+    public void failOnCleanUp() {
+        this.failOnCleanUp = true;
     }
 
     public Set<PhotoId> storedCopies() {
@@ -39,5 +44,13 @@ public final class FakePhotoStorage implements PhotoStorage {
     @Override
     public void deleteCopy(Photo photo) {
         storedCopies.remove(photo.id());
+    }
+
+    @Override
+    public void deleteCopiesExcept(Set<PhotoId> keep) {
+        if (failOnCleanUp) {
+            throw new StorageException("simulated: copy cannot be deleted", null);
+        }
+        storedCopies.retainAll(keep);
     }
 }
