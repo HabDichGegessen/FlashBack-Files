@@ -35,6 +35,19 @@ Wir arbeiten nach Kanban, weil es zu unserer Projektsituation passt. Als Team vo
 getestet. Fehler in den Anforderungen würden wir dadurch sehr spät bemerken,
 wenn es schon viel Arbeit kostet, sie zu beheben.
 
+## Arbeitsweise
+
+- Jede Änderung läuft so: Issue → Branch `<typ>/<kurz>(#<issue>)` → kleine Commits → Pull Request → Review durch eine andere Person → CI grün → Merge mit Merge-Commit → Branch löschen.
+  Beispiel für einen Branch: `feat/create-and-list-albums(#46)`. In der Shell steht der Branch-Name wegen der Klammern und der Raute in Anführungszeichen, z. B. `git switch -c 'feat/create-and-list-albums(#46)'`.
+- `main` ist geschützt: Pull Request, ein Approval und der grüne CI-Check `build` sind Pflicht.
+- Commit-Betreff: `<typ>(<bereich>): <was im Imperativ> (FA-xx, #n)`, höchstens 72 Zeichen, Englisch.
+  Typen: `feat` · `fix` · `test` · `refactor` · `docs` · `build` · `ci` · `chore`.
+  Betreffs ohne Inhalt wie „fix“, „WIP“ oder „final“ sind nicht erlaubt; jeder Commit baut grün.
+- Pull-Request-Titel: Deutsch, mit Anforderungs-ID und Issue, z. B. „Album erstellen und Alben anzeigen (FA-06, #46)“.
+- Pull Requests bleiben unter 400 geänderten Zeilen und nutzen das PR-Template.
+- Konflikte werden fachlich gelöst (welche Regel gilt?), danach immer `./mvnw verify`.
+- KI-Unterstützung: Regeln in `AGENTS.md`. Pull Requests mit KI-Anteil bekommen das Label `ai-assisted`. Substanzielle Einsatzfälle werden mit Prompt (versioniert unter `prompts/`) in `AI_USAGE.md` dokumentiert.
+
 ## Build und Run
 
 Voraussetzung: JDK 21 (z. B. Temurin). Maven muss **nicht** installiert sein. Der Maven-Wrapper lädt beim ersten Aufruf die passende Version (3.9.9), damit bei allen dieselbe Maven-Version läuft.
@@ -61,4 +74,4 @@ git config core.hooksPath .githooks
 ```
 
 Danach werden Commits und Pushes auf `main` automatisch blockiert.
-Bitte immer einen Feature-Branch erstellen: `git switch -c feature/dein-feature`
+Bitte immer einen eigenen Branch nach der Regel unter „Arbeitsweise“ erstellen, z. B. `git switch -c 'feat/create-and-list-albums(#46)'`.
