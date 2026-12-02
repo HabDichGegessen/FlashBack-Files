@@ -21,6 +21,8 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
     private final Map<AlbumId, Album> store = new LinkedHashMap<>();
     private boolean failOnSave;
     private boolean failOnFindAll;
+    private boolean failOnFindById;
+    private boolean failOnDelete;
 
     public void failOnSave() {
         this.failOnSave = true;
@@ -28,6 +30,14 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
 
     public void failOnFindAll() {
         this.failOnFindAll = true;
+    }
+
+    public void failOnFindById() {
+        this.failOnFindById = true;
+    }
+
+    public void failOnDelete() {
+        this.failOnDelete = true;
     }
 
     @Override
@@ -40,6 +50,9 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
 
     @Override
     public Optional<Album> findById(AlbumId id) {
+        if (failOnFindById) {
+            throw new StorageException("simulated: read failed", null);
+        }
         return Optional.ofNullable(store.get(id)).map(InMemoryAlbumRepository::copy);
     }
 
@@ -58,6 +71,9 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
 
     @Override
     public void delete(AlbumId id) {
+        if (failOnDelete) {
+            throw new StorageException("simulated: album file cannot be deleted", null);
+        }
         store.remove(id);
     }
 
