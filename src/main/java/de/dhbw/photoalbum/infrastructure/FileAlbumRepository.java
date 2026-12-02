@@ -62,7 +62,11 @@ public final class FileAlbumRepository implements AlbumRepository {
         }
     }
 
-    /** Eine defekte Albumdatei wird übersprungen; die übrigen Alben bleiben lesbar. */
+    /**
+     * Eine defekte Albumdatei (Inhalt kein gültiges Album) wird übersprungen; die übrigen Alben bleiben lesbar.
+     * Lässt sich eine Datei dagegen nicht lesen, kommt eine {@link StorageException}: Sonst hielte der Abgleich beim
+     * Start die Kopien dieses Albums für übrig und würde sie löschen.
+     */
     @Override
     public List<Album> findAll() {
         if (!Files.isDirectory(albumsDirectory)) {
@@ -74,7 +78,7 @@ public final class FileAlbumRepository implements AlbumRepository {
                 readOrSkip(file).ifPresent(albums::add);
             }
         } catch (IOException e) {
-            throw new StorageException("could not list albums", e);
+            throw new StorageException("could not read albums", e);
         }
         return albums;
     }
@@ -98,10 +102,11 @@ public final class FileAlbumRepository implements AlbumRepository {
         return Files.isRegularFile(file) && file.getFileName().toString().endsWith(SUFFIX);
     }
 
-    private static Optional<Album> readOrSkip(Path file) {
+    private static Optional<Album> readOrSkip(Path file) throws IOException {
+        String json = Files.readString(file, StandardCharsets.UTF_8);
         try {
-            return Optional.of(AlbumJson.read(Files.readString(file, StandardCharsets.UTF_8)));
-        } catch (IOException | IllegalArgumentException e) {
+            return Optional.of(AlbumJson.read(json));
+        } catch (IllegalArgumentException e) {
             return Optional.empty();
         }
     }
