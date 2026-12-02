@@ -96,7 +96,7 @@ class CleanUpCopiesUseCaseTest {
     }
 
     @Test
-    @DisplayName("Alben lassen sich nicht lesen: keine Kopie wird gelöscht, Result.warning")
+    @DisplayName("Alben lassen sich nicht lesen: keine Kopie wird gelöscht, LOAD_FAILED")
     void deletesNothingWhenAlbumsCannotBeRead() {
         Photo copy = TestPhotos.jpeg(7);
         storage.storeCopy(copy, ANY_FILE);
@@ -104,7 +104,7 @@ class CleanUpCopiesUseCaseTest {
 
         Result<?> result = withBrokenRepository.execute();
 
-        assertEquals(Reason.IMAGE_DATA_NOT_FULLY_REMOVED, warningOf(result));
+        assertEquals(Reason.LOAD_FAILED, assertInstanceOf(Result.Error.class, result).reason());
         assertEquals(Set.of(copy.id()), storage.storedCopies());
     }
 

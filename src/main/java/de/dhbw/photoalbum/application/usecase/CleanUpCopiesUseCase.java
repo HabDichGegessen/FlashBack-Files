@@ -15,7 +15,8 @@ import java.util.stream.Collectors;
  * eines Albums gehört, z. B. weil ihr Löschen beim Entfernen gescheitert ist (AK-09.3, AK-10.3). Wird von
  * {@code Main} beim Start aufgerufen.
  *
- * <p>Lassen sich die Alben nicht lesen, wird nichts gelöscht: Sonst würden Kopien noch vorhandener Fotos entfernt.
+ * <p>Lassen sich die Alben nicht lesen, wird nichts gelöscht ({@link Reason#LOAD_FAILED}): Sonst würden Kopien noch
+ * vorhandener Fotos entfernt. Scheitert das Löschen einer Kopie, kommt {@link Result#warning}.
  */
 public final class CleanUpCopiesUseCase {
 
@@ -35,7 +36,7 @@ public final class CleanUpCopiesUseCase {
                     .map(Photo::id)
                     .collect(Collectors.toUnmodifiableSet());
         } catch (StorageException e) {
-            return Result.warning(Reason.IMAGE_DATA_NOT_FULLY_REMOVED);
+            return Result.error(Reason.LOAD_FAILED);
         }
         try {
             storage.deleteCopiesExcept(keep);

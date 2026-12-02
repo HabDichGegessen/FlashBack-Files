@@ -14,16 +14,22 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * Datenablage nach ARCHITECTURE.md, Abschnitt 2: eine JSON-Datei je Album unter {@code albums/<albumId>.json},
@@ -211,5 +217,36 @@ class FileAlbumRepositoryTest {
         Files.writeString(dir.resolve("albums").resolve(id + ".json"), "{ kein json", StandardCharsets.UTF_8);
 
         assertTrue(repository.findById(id).isEmpty());
+    }
+
+    @Test
+    @DisplayName("Albumdatei lässt sich nicht lesen: findAll wirft StorageException, statt sie zu überspringen")
+    void findAllFailsWhenFileCannotBeRead() throws Exception {
+        Album album = album("Alpen");
+        repository.save(album);
+        repository.save(album("Strand"));
+
+        try (AutoCloseable blocked = blockReading(albumFile(album))) {
+            assertThrows(StorageException.class, () -> repository.findAll());
+        }
+    }
+
+    /**
+     * Sperrt eine Datei gegen Lesen, wie es z. B. ein Virenscanner kurz tut. Unter Linux und macOS über die
+     * Dateirechte, unter Windows über eine exklusive Sperre (dort wirken Dateirechte so nicht).
+     */
+    private static AutoCloseable blockReading(Path file) throws IOException {
+        if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+            Set<PosixFilePermission> before = Files.getPosixFilePermissions(file);
+            Files.setPosixFilePermissions(file, Set.of());
+            assumeFalse(Files.isReadable(file), "Datei bleibt lesbar (z. B. als root), Test nicht aussagekräftig");
+            return () -> Files.setPosixFilePermissions(file, before);
+        }
+        FileChannel channel = FileChannel.open(file, StandardOpenOption.READ, StandardOpenOption.WRITE);
+        FileLock lock = channel.lock();
+        return () -> {
+            lock.release();
+            channel.close();
+        };
     }
 }
