@@ -1,40 +1,71 @@
 package de.dhbw.photoalbum.application;
 
+import de.dhbw.photoalbum.application.port.AlbumRepository;
+import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.application.usecase.Reason;
 import de.dhbw.photoalbum.application.usecase.Result;
 import de.dhbw.photoalbum.application.usecase.ShowAlbumUseCase;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.AlbumName;
+import de.dhbw.photoalbum.domain.Photo;
+import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.TestPhotos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Optional;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Albenübersicht über {@code ShowAlbumUseCase.listAlbums} (FA-06, AK-06.1), ohne Dateisystem (NFA-03, ADR-001). */
+/**
+ * UC-02 Album anzeigen: Albenübersicht über {@code listAlbums} (FA-06, AK-06.1), Album öffnen über {@code openAlbum}
+ * und Bilder einzeln über {@code readPhoto} (FA-07, A-08). Ohne Dateisystem (NFA-03, ADR-001).
+ */
 class ShowAlbumUseCaseTest {
 
     private InMemoryAlbumRepository repository;
+    private FakePhotoStorage storage;
     private ShowAlbumUseCase useCase;
 
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
-        useCase = new ShowAlbumUseCase(repository);
+        storage = new FakePhotoStorage();
+        useCase = new ShowAlbumUseCase(repository, storage);
     }
 
     private void saveAlbum(String name) {
         repository.save(new Album(AlbumId.newId(), new AlbumName(name)));
     }
 
+    private Album saveAlbumWithPhotos(Photo... photos) {
+        Album album = Album.restore(AlbumId.newId(), new AlbumName("Album A"), List.of(photos));
+        repository.save(album);
+        for (Photo photo : photos) {
+            storage.storeCopy(photo, Path.of("original.jpg"));
+        }
+        return album;
+    }
+
     private static List<String> namesOf(Result<List<Album>> result) {
         assertTrue(result.isOk());
         return ((Result.Ok<List<Album>>) result).value().stream().map(album -> album.name().value()).toList();
+    }
+
+    private static Reason errorOf(Result<?> result) {
+        return assertInstanceOf(Result.Error.class, result).reason();
+    }
+
+    private static <T> T valueOf(Result<T> result) {
+        assertTrue(result.isOk());
+        return ((Result.Ok<T>) result).value();
     }
 
     @Test
@@ -62,5 +93,90 @@ class ShowAlbumUseCaseTest {
         Result<List<Album>> result = useCase.listAlbums();
 
         assertEquals(Reason.LOAD_FAILED, assertInstanceOf(Result.Error.class, result).reason());
+    }
+
+    @Test
+    @DisplayName("AK-07.1: Album A mit 3 Fotos öffnen; alle 3 Fotos werden angezeigt")
+    void opensAlbumWithAllPhotos() {
+        Photo a = TestPhotos.jpeg(1);
+        Photo b = TestPhotos.jpeg(2);
+        Photo c = TestPhotos.jpeg(3);
+        Album album = saveAlbumWithPhotos(a, b, c);
+
+        Album opened = valueOf(useCase.openAlbum(album.id()));
+
+        assertEquals(3, opened.photoCount());
+        for (Photo photo : opened.photos()) {
+            assertArrayEquals(storage.contentOf(photo.id()), valueOf(useCase.readPhoto(album.id(), photo.id())));
+        }
+    }
+
+    @Test
+    @DisplayName("AK-07.2: ein Foto ist nicht lesbar; Album ist geöffnet, 2 Fotos werden angezeigt, beim dritten ein Hinweis")
+    void unreadablePhotoGetsHint() {
+        Photo a = TestPhotos.jpeg(1);
+        Photo b = TestPhotos.jpeg(2);
+        Photo broken = TestPhotos.jpeg(3);
+        Album album = saveAlbumWithPhotos(a, b, broken);
+        storage.makeUnreadable(broken.id());
+
+        Album opened = valueOf(useCase.openAlbum(album.id()));
+
+        assertEquals(3, opened.photoCount());
+        assertTrue(useCase.readPhoto(album.id(), a.id()).isOk());
+        assertTrue(useCase.readPhoto(album.id(), b.id()).isOk());
+        assertEquals(Reason.PHOTO_UNREADABLE, errorOf(useCase.readPhoto(album.id(), broken.id())));
+    }
+
+    @Test
+    @DisplayName("openAlbum: unbekanntes Album ergibt ALBUM_NOT_FOUND")
+    void openUnknownAlbum() {
+        assertEquals(Reason.ALBUM_NOT_FOUND, errorOf(useCase.openAlbum(AlbumId.newId())));
+    }
+
+    @Test
+    @DisplayName("openAlbum: Album lässt sich nicht lesen, LOAD_FAILED")
+    void openAlbumReportsLoadFailure() {
+        ShowAlbumUseCase withBrokenRepository = new ShowAlbumUseCase(new UnreadableRepository(), storage);
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(withBrokenRepository.openAlbum(AlbumId.newId())));
+    }
+
+    @Test
+    @DisplayName("readPhoto: unbekanntes Album ergibt ALBUM_NOT_FOUND")
+    void readPhotoOfUnknownAlbum() {
+        assertEquals(Reason.ALBUM_NOT_FOUND, errorOf(useCase.readPhoto(AlbumId.newId(), PhotoId.newId())));
+    }
+
+    @Test
+    @DisplayName("readPhoto: Foto gehört nicht zum Album, PHOTO_NOT_FOUND")
+    void readPhotoNotInAlbum() {
+        Album album = saveAlbumWithPhotos(TestPhotos.jpeg(1));
+
+        assertEquals(Reason.PHOTO_NOT_FOUND, errorOf(useCase.readPhoto(album.id(), PhotoId.newId())));
+    }
+
+    /** Repository, dessen Alben sich nicht lesen lassen. */
+    private static final class UnreadableRepository implements AlbumRepository {
+
+        @Override
+        public void save(Album album) {
+            throw new UnsupportedOperationException();
+        }
+
+        @Override
+        public Optional<Album> findById(AlbumId id) {
+            throw new StorageException("simulated: cannot read", null);
+        }
+
+        @Override
+        public List<Album> findAll() {
+            throw new StorageException("simulated: cannot read", null);
+        }
+
+        @Override
+        public void delete(AlbumId id) {
+            throw new UnsupportedOperationException();
+        }
     }
 }
