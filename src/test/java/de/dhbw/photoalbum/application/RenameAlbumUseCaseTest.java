@@ -115,6 +115,18 @@ class RenameAlbumUseCaseTest {
     }
 
     @Test
+    @DisplayName("A-06: „Urlaub“ in „urlaub“ umbenennen ergibt „urlaub“ ohne Zahl (nur andere Alben zählen)")
+    void renameToOwnNameInOtherCaseKeepsNewSpelling() {
+        AlbumId urlaub = saveAlbum("Urlaub");
+        saveAlbum("Ski");
+
+        Result<?> result = useCase.execute(urlaub, "urlaub");
+
+        assertTrue(result.isOk());
+        assertEquals("urlaub", savedName(urlaub));
+    }
+
+    @Test
     @DisplayName("AK-08.6: „Ski“ in „Urlaub“ umbenennen, wenn „Urlaub“ und „Urlaub 1“ existieren, ergibt „Urlaub 2“")
     void usesNextFreeNumber() {
         saveAlbum("Urlaub");
