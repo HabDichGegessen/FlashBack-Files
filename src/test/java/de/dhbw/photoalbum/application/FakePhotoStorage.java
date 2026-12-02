@@ -9,15 +9,29 @@ import java.nio.file.Path;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Test-Adapter: merkt sich, welche Bildkopien „existieren“; kann ein Scheitern beim Ablegen und beim Abgleich simulieren. */
+/**
+ * Test-Adapter: merkt sich, welche Bildkopien „existieren“; kann ein Scheitern beim Ablegen, beim Löschen einer
+ * einzelnen Kopie und beim Abgleich simulieren.
+ */
 public final class FakePhotoStorage implements PhotoStorage {
 
     private final Set<PhotoId> storedCopies = new HashSet<>();
+    private final Set<PhotoId> undeletableCopies = new HashSet<>();
     private boolean failOnStore;
     private boolean failOnCleanUp;
 
     public void failOnStore() {
         this.failOnStore = true;
+    }
+
+    /** Die Kopie dieses Fotos lässt sich mit {@link #deleteCopy} nicht löschen (AK-09.3, AK-10.3). */
+    public void failOnDeleteOf(PhotoId photoId) {
+        undeletableCopies.add(photoId);
+    }
+
+    /** Die Kopie lässt sich wieder löschen, z. B. nach einem Neustart (AK-09.4, AK-10.4). */
+    public void allowDeleteOf(PhotoId photoId) {
+        undeletableCopies.remove(photoId);
     }
 
     public void failOnCleanUp() {
@@ -43,6 +57,9 @@ public final class FakePhotoStorage implements PhotoStorage {
 
     @Override
     public void deleteCopy(Photo photo) {
+        if (undeletableCopies.contains(photo.id())) {
+            throw new StorageException("simulated: copy cannot be deleted", null);
+        }
         storedCopies.remove(photo.id());
     }
 
