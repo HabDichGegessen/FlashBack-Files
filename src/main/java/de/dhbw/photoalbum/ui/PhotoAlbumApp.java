@@ -14,6 +14,7 @@ import de.dhbw.photoalbum.infrastructure.FileImageInspector;
 import de.dhbw.photoalbum.infrastructure.FilePhotoStorage;
 import javafx.application.Application;
 import javafx.scene.Scene;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 
 import java.nio.file.Path;
@@ -42,7 +43,10 @@ public class PhotoAlbumApp extends Application {
                         showAlbum, addPhoto, removePhoto, describePhoto));
 
         stage.setTitle("Photo Album");
-        stage.setScene(new Scene(overview, 900, 600));
+        stage.getIcons().add(new Image(FlashbackStyle.LOGO));
+        Scene scene = new Scene(overview, 900, 600);
+        scene.getStylesheets().add(FlashbackStyle.STYLESHEET);
+        stage.setScene(scene);
         stage.show();
     }
 }

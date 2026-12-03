@@ -17,10 +17,14 @@ import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
 
@@ -39,12 +43,6 @@ final class AlbumOverview extends BorderPane {
     interface AlbumViewFactory {
         AlbumView create(Album album, long clickedNanos, Runnable back);
     }
-
-    /** Farben der Hinweiszeile wie im Prototyp. */
-    private static final String WARNING_STYLE =
-            "-fx-background-color: #fff4d6; -fx-text-fill: #6a4a00; -fx-background-radius: 7;";
-    private static final String ERROR_STYLE =
-            "-fx-background-color: #fdecea; -fx-text-fill: #b3261e; -fx-background-radius: 7;";
 
     private final ShowAlbumUseCase showAlbum;
     private final CreateAlbumUseCase createAlbum;
@@ -66,6 +64,11 @@ final class AlbumOverview extends BorderPane {
         this.deleteAlbum = Objects.requireNonNull(deleteAlbum, "deleteAlbum");
         this.albumView = Objects.requireNonNull(albumView, "albumView");
 
+        getStyleClass().add("app-view");
+        message.getStyleClass().add("message");
+        Region messageIcon = new Region();
+        messageIcon.getStyleClass().add("message-icon");
+        message.setGraphic(messageIcon);
         message.setWrapText(true);
         message.setMaxWidth(Double.MAX_VALUE);
         message.setPadding(new Insets(10, 12, 10, 12));
@@ -75,22 +78,33 @@ final class AlbumOverview extends BorderPane {
         setTop(new VBox(toolbar(), message));
 
         cards.setPadding(new Insets(18));
+        FlashbackStyle.tiltAlternately(cards);
         albumList.setFitToWidth(true);
         empty.setTextAlignment(TextAlignment.CENTER);
-        empty.setStyle("-fx-text-fill: #6b6468;");
+        empty.getStyleClass().add("empty-text");
+        Region emptyLogo = new Region();
+        emptyLogo.getStyleClass().add("empty-logo");
+        empty.setGraphic(emptyLogo);
         refresh();
     }
 
+    /** Kopfzeile mit Logo und App-Name „Flashback Files“ (#144), darunter wie bisher „Meine Alben“. */
     private HBox toolbar() {
+        ImageView logo = new ImageView(new Image(FlashbackStyle.LOGO, 48, 48, true, true));
+        logo.getStyleClass().add("app-logo");
+        Label appName = new Label("Flashback Files");
+        appName.getStyleClass().add("app-name");
         Label title = new Label("Meine Alben");
-        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
-        title.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(title, Priority.ALWAYS);
-        count.setStyle("-fx-text-fill: #6b6468;");
+        title.getStyleClass().add("header-title");
+        VBox titles = new VBox(appName, title);
+        titles.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(titles, Priority.ALWAYS);
+        count.getStyleClass().add("muted");
         Button create = new Button("+ Neues Album");
-        create.setStyle("-fx-base: #161616; -fx-font-weight: bold;");
+        create.getStyleClass().add("primary-button");
         create.setOnAction(event -> onCreate());
-        HBox toolbar = new HBox(10, title, count, create);
+        HBox toolbar = new HBox(12, logo, titles, count, create);
+        toolbar.getStyleClass().add("header");
         toolbar.setAlignment(Pos.CENTER_LEFT);
         toolbar.setPadding(new Insets(14, 18, 14, 18));
         return toolbar;
@@ -110,21 +124,24 @@ final class AlbumOverview extends BorderPane {
 
     private VBox card(Album album) {
         Label name = new Label(album.name().value());
-        name.setStyle("-fx-font-weight: bold;");
+        name.getStyleClass().add("card-name");
         Label photos = new Label(photoCountText(album.photoCount()));
-        photos.setStyle("-fx-text-fill: #6b6468;");
+        photos.getStyleClass().add("muted");
         Button open = new Button("Öffnen");
+        open.getStyleClass().add("open-button");
         open.setOnAction(event -> onOpen(album));
         Button rename = new Button("Umbenennen");
         rename.setOnAction(event -> onRename(album));
         Button delete = new Button("Löschen");
-        delete.setStyle("-fx-text-fill: #b3261e;");
+        delete.getStyleClass().add("danger-link");
         delete.setOnAction(event -> onDelete(album));
-        VBox card = new VBox(6, name, photos, new HBox(6, open, rename, delete));
+        Region watermark = new Region();
+        watermark.getStyleClass().add("card-watermark");
+        StackPane cover = new StackPane(watermark);
+        cover.getStyleClass().add("card-cover");
+        VBox card = new VBox(6, cover, name, photos, new HBox(6, open, rename, delete));
         card.setPrefWidth(250);
-        card.setPadding(new Insets(10));
-        card.setStyle("-fx-background-color: white; -fx-background-radius: 10; "
-                + "-fx-border-color: #e3dbe0; -fx-border-radius: 10;");
+        card.getStyleClass().add("polaroid");
         return card;
     }
 
@@ -171,13 +188,14 @@ final class AlbumOverview extends BorderPane {
                         + "Das Löschen kann nicht rückgängig gemacht werden.",
                 cancel, confirm);
         alert.initOwner(getScene().getWindow());
+        FlashbackStyle.style(alert);
         alert.setTitle("Album löschen?");
         alert.setHeaderText("Album löschen?");
         Button cancelButton = (Button) alert.getDialogPane().lookupButton(cancel);
         Button confirmButton = (Button) alert.getDialogPane().lookupButton(confirm);
         cancelButton.setDefaultButton(true);
         confirmButton.setDefaultButton(false);
-        confirmButton.setStyle("-fx-base: #b3261e; -fx-font-weight: bold;");
+        confirmButton.getStyleClass().add("confirm-danger");
         Platform.runLater(cancelButton::requestFocus);
         if (alert.showAndWait().orElse(cancel) == confirm) {
             showResult(deleteAlbum.execute(album.id()));
@@ -194,14 +212,15 @@ final class AlbumOverview extends BorderPane {
     private void showMessage(Result<?> result) {
         switch (result) {
             case Result.Ok<?> ok -> message.setVisible(false);
-            case Result.Warning<?> warning -> showMessage(warning.reason(), WARNING_STYLE);
-            case Result.Error<?> error -> showMessage(error.reason(), ERROR_STYLE);
+            case Result.Warning<?> warning -> showMessage(warning.reason(), "warning");
+            case Result.Error<?> error -> showMessage(error.reason(), "error");
         }
     }
 
-    private void showMessage(Reason reason, String style) {
+    private void showMessage(Reason reason, String styleClass) {
         message.setText(reason.message());
-        message.setStyle(style);
+        message.getStyleClass().removeAll("warning", "error");
+        message.getStyleClass().add(styleClass);
         message.setVisible(true);
     }
 

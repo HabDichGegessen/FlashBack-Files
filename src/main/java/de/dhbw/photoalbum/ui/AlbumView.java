@@ -26,6 +26,7 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
@@ -88,6 +89,11 @@ final class AlbumView extends BorderPane {
         this.albumName = album.name().value();
         this.clickedNanos = clickedNanos;
 
+        getStyleClass().add("app-view");
+        message.getStyleClass().add("message");
+        Region messageIcon = new Region();
+        messageIcon.getStyleClass().add("message-icon");
+        message.setGraphic(messageIcon);
         message.setWrapText(true);
         message.setMaxWidth(Double.MAX_VALUE);
         message.setPadding(new Insets(10, 12, 10, 12));
@@ -96,9 +102,10 @@ final class AlbumView extends BorderPane {
         VBox.setMargin(message, new Insets(0, 18, 0, 18));
         setTop(new VBox(toolbar(back), message));
         tiles.setPadding(new Insets(18));
+        FlashbackStyle.tiltAlternately(tiles);
         photoList.setFitToWidth(true);
         empty.setTextAlignment(TextAlignment.CENTER);
-        empty.setStyle("-fx-text-fill: #6b6468;");
+        empty.getStyleClass().add("empty-text");
         pending = album.photoCount();
         album.photos().forEach(photo -> tiles.getChildren().add(tile(photo, true)));
         updateCount();
@@ -111,14 +118,17 @@ final class AlbumView extends BorderPane {
             back.run();
         });
         Label title = new Label(albumName);
-        title.setStyle("-fx-font-size: 20px; -fx-font-weight: bold;");
+        title.getStyleClass().add("header-title");
         title.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(title, Priority.ALWAYS);
-        count.setStyle("-fx-text-fill: #6b6468;");
+        count.getStyleClass().add("muted");
         Button add = new Button("+ Foto hinzufügen");
-        add.setStyle("-fx-base: #161616; -fx-font-weight: bold;");
+        add.getStyleClass().add("primary-button");
         add.setOnAction(event -> onAdd());
-        HBox toolbar = new HBox(10, backButton, title, count, add);
+        ImageView logo = new ImageView(new Image(FlashbackStyle.LOGO, 32, 32, true, true));
+        logo.getStyleClass().add("app-logo");
+        HBox toolbar = new HBox(10, logo, backButton, title, count, add);
+        toolbar.getStyleClass().add("header");
         toolbar.setAlignment(Pos.CENTER_LEFT);
         toolbar.setPadding(new Insets(14, 18, 14, 18));
         return toolbar;
@@ -132,7 +142,7 @@ final class AlbumView extends BorderPane {
     private VBox tile(Photo photo, boolean measured) {
         StackPane slot = new StackPane();
         slot.setPrefSize(TILE_WIDTH, TILE_HEIGHT);
-        slot.setStyle("-fx-background-color: #efe9ec;");
+        slot.getStyleClass().add("photo-slot");
         Image cached = images.get(photo.id());
         if (cached != null) {
             slot.getChildren().add(imageView(cached));
@@ -140,20 +150,17 @@ final class AlbumView extends BorderPane {
             load(photo.id(), slot, measured);
         }
         Label title = new Label(photo.title().isEmpty() ? "ohne Titel" : photo.title());
-        title.setStyle(photo.title().isEmpty()
-                ?"-fx-text-fill: #6b6468; -fx-font-style: italic;" : "-fx-font-weight: bold;");
+        title.getStyleClass().add(photo.title().isEmpty() ? "untitled" : "photo-title");
         Label description = new Label(photo.description());
-        description.setStyle("-fx-text-fill: #6b6468; -fx-font-size: 11px;");
+        description.getStyleClass().add("photo-description");
         Button describe = new Button("Beschreiben");
         Button remove = new Button("Entfernen");
-        remove.setStyle("-fx-text-fill: #b3261e;");
+        remove.getStyleClass().add("danger-link");
         VBox tile = new VBox(4, slot, title, description, new HBox(6, describe, remove));
         describe.setOnAction(event -> onDescribe(photo, tile));
         remove.setOnAction(event -> onRemove(photo, tile));
         tile.setPrefWidth(TILE_WIDTH + 16);
-        tile.setPadding(new Insets(8));
-        tile.setStyle("-fx-background-color: white; -fx-background-radius: 10; "
-                + "-fx-border-color: #e3dbe0; -fx-border-radius: 10;");
+        tile.getStyleClass().addAll("polaroid", "photo-tile");
         return tile;
     }
 
@@ -199,7 +206,7 @@ final class AlbumView extends BorderPane {
         hint.setWrapText(true);
         hint.setTextAlignment(TextAlignment.CENTER);
         hint.setMaxWidth(TILE_WIDTH - 16);
-        hint.setStyle("-fx-text-fill: #b3261e; -fx-font-size: 11px;");
+        hint.getStyleClass().add("photo-hint");
         return hint;
     }
 
@@ -233,14 +240,15 @@ final class AlbumView extends BorderPane {
     private void showMessage(Result<?> result) {
         switch (result) {
             case Result.Ok<?> ok -> message.setVisible(false);
-            case Result.Warning<?> warning -> showMessage(warning.reason(), "#fff4d6; -fx-text-fill: #6a4a00");
-            case Result.Error<?> error -> showMessage(error.reason(), "#fdecea; -fx-text-fill: #b3261e");
+            case Result.Warning<?> warning -> showMessage(warning.reason(), "warning");
+            case Result.Error<?> error -> showMessage(error.reason(), "error");
         }
     }
 
-    private void showMessage(Reason reason, String colors) {
+    private void showMessage(Reason reason, String styleClass) {
         message.setText(reason.message());
-        message.setStyle("-fx-background-radius: 7; -fx-background-color: " + colors + ";");
+        message.getStyleClass().removeAll("warning", "error");
+        message.getStyleClass().add(styleClass);
         message.setVisible(true);
     }
 
@@ -297,13 +305,14 @@ final class AlbumView extends BorderPane {
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, which + " aus dem Album „" + albumName
                 + "“ entfernen?\n\nDie Originaldatei auf deinem Rechner bleibt erhalten.", cancel, confirm);
         alert.initOwner(getScene().getWindow());
+        FlashbackStyle.style(alert);
         alert.setTitle("Foto entfernen?");
         alert.setHeaderText("Foto entfernen?");
         Button cancelButton = (Button) alert.getDialogPane().lookupButton(cancel);
         Button confirmButton = (Button) alert.getDialogPane().lookupButton(confirm);
         cancelButton.setDefaultButton(true);
         confirmButton.setDefaultButton(false);
-        confirmButton.setStyle("-fx-base: #b3261e; -fx-font-weight: bold;");
+        confirmButton.getStyleClass().add("confirm-danger");
         Platform.runLater(cancelButton::requestFocus);
         if (alert.showAndWait().orElse(cancel) != confirm) {
             return;
