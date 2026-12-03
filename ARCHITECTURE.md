@@ -107,7 +107,7 @@ Hier stehen nur Ports, die gebaut werden; der entworfene Port DescriptionSuggest
 | Album löschen löscht seine Fotos mit | AE-03 | `Album` | Komposition |
 | nur JPEG und PNG | A-03 | `Photo` | `Photo(…)` |
 | höchstens 50 MB | A-01 | `Photo` | `Photo(…)` |
-| Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05 | `Photo` | `describe` |
+| Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05, A-15 | `Photo` | `describe` |
 
 In welcher Reihenfolge die Regeln beim Hinzufügen geprüft werden, steht in 6.1 (A-13).
 
@@ -132,7 +132,7 @@ Domäne, Anwendung und Ports aus den CRC-Karten, dazu die Adapter der Infrastruk
 | `AlbumName(value)`, `AlbumName.madeUniqueAmong(otherNames)` | prüft den Namen (1–50 Zeichen nach Trim, ein Emoji zählt als ein Zeichen) und hängt bei einem vorhandenen Namen eine Zahl an; die Namen der anderen Alben holt der Use Case über `findAll()` | A-04, A-06 |
 | `Album(id, name)`, `Album.rename(newName)` | nehmen einen `AlbumName`, der schon geprüft ist | A-04 |
 | `Album.addPhoto` | prüft erst auf Duplikat, dann auf höchstens 100 Fotos | A-05, AE-01, A-13 |
-| `Album.describePhoto` → `Photo.describe` | Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05 |
+| `Album.describePhoto` → `Photo.describe` | Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05, A-15 |
 | `Photo(id, hash, format, sizeBytes)` | prüft erst JPEG/PNG, dann höchstens 50 MB; gespeichert wird nur der Hash (`ContentHash`) | A-03, A-01, A-13 |
 | Konstanten in `AlbumName` (`MAX_LENGTH`), `Album` (`MAX_PHOTOS`) und `Photo` (`MAX_SIZE_BYTES`, `ALLOWED_FORMATS`, `MAX_TITLE_LENGTH`, `MAX_DESCRIPTION_LENGTH`) | jeder Grenzwert steht an genau einer Stelle | NFA-03, A-01, A-03, A-04, AE-01, AE-02, AE-04 |
 | `Album 1 ◆— 0..100 Photo` | Komposition: Fotos gehören zum Album und werden mit ihm gelöscht | AE-01, AE-03 |
