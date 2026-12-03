@@ -2,11 +2,15 @@ package de.dhbw.photoalbum.ui;
 
 import de.dhbw.photoalbum.application.port.AlbumRepository;
 import de.dhbw.photoalbum.application.port.PhotoStorage;
+import de.dhbw.photoalbum.application.usecase.AddPhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.CreateAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DeleteAlbumUseCase;
+import de.dhbw.photoalbum.application.usecase.DescribePhotoUseCase;
+import de.dhbw.photoalbum.application.usecase.RemovePhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.RenameAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.ShowAlbumUseCase;
 import de.dhbw.photoalbum.infrastructure.FileAlbumRepository;
+import de.dhbw.photoalbum.infrastructure.FileImageInspector;
 import de.dhbw.photoalbum.infrastructure.FilePhotoStorage;
 import javafx.application.Application;
 import javafx.scene.Scene;
@@ -14,7 +18,7 @@ import javafx.stage.Stage;
 
 import java.nio.file.Path;
 
-/** JavaFX-Einstieg (ADR-004, Teamentscheidung #12). Zeigt beim Start die Albenübersicht. */
+/** JavaFX-Einstieg (ADR-004, Teamentscheidung #12). Zeigt beim Start die Albenübersicht, von dort die Albumansicht. */
 public class PhotoAlbumApp extends Application {
 
     @Override
@@ -25,11 +29,17 @@ public class PhotoAlbumApp extends Application {
         Path dataDirectory = Path.of("photo-album-data");
         AlbumRepository albums = new FileAlbumRepository(dataDirectory);
         PhotoStorage storage = new FilePhotoStorage(dataDirectory);
+        ShowAlbumUseCase showAlbum = new ShowAlbumUseCase(albums, storage);
+        AddPhotoUseCase addPhoto = new AddPhotoUseCase(albums, new FileImageInspector(), storage);
+        RemovePhotoUseCase removePhoto = new RemovePhotoUseCase(albums, storage);
+        DescribePhotoUseCase describePhoto = new DescribePhotoUseCase(albums);
         AlbumOverview overview = new AlbumOverview(
-                new ShowAlbumUseCase(albums, storage),
+                showAlbum,
                 new CreateAlbumUseCase(albums),
                 new RenameAlbumUseCase(albums),
-                new DeleteAlbumUseCase(albums, storage));
+                new DeleteAlbumUseCase(albums, storage),
+                (album, clickedNanos, back) -> new AlbumView(album, clickedNanos, back,
+                        showAlbum, addPhoto, removePhoto, describePhoto));
 
         stage.setTitle("Photo Album");
         stage.setScene(new Scene(overview, 900, 600));
