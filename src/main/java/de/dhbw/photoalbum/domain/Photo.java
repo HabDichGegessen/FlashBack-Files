@@ -6,7 +6,8 @@ import java.util.Set;
 
 /**
  * Ein Foto in einem Album. Kennt seinen Inhalts-Hash, nicht die Pixel und nicht den Dateipfad
- * (Abstraktion, Block 3 Folie 11). Prüft GR-04 (Format, Größe) und GR-05 (Titel, Beschreibung).
+ * (Abstraktion, Block 3 Folie 11). Prüft Format und Größe (A-03, A-01) sowie Titel und Beschreibung
+ * (AE-02, AE-04, AE-05, A-15).
  *
  * <p>Titel und Beschreibung werden nur über {@link Album#describePhoto} geändert, damit das Album
  * die einzige Tür zu seinen Fotos bleibt.
@@ -53,15 +54,20 @@ public final class Photo {
         return photo;
     }
 
-    /** GR-05. Erst beide Werte prüfen, dann zuweisen: kein halb geänderter Zustand (NFA-02). */
+    /**
+     * AE-02, AE-04, AE-05, A-15: Titel höchstens 100, Beschreibung höchstens 500 Zeichen, beide optional; ein Emoji
+     * zählt als ein Zeichen. Erst beide Werte prüfen, dann zuweisen: kein halb geänderter Zustand (NFA-02).
+     */
     void describe(String newTitle, String newDescription) {
         String t = newTitle == null ? "" : newTitle.strip();
         String d = newDescription == null ? "" : newDescription.strip();
-        if (t.length() > MAX_TITLE_LENGTH) {
-            throw new TitleTooLongException(t.length(), MAX_TITLE_LENGTH);
+        int titleLength = Characters.count(t);
+        if (titleLength > MAX_TITLE_LENGTH) {
+            throw new TitleTooLongException(titleLength, MAX_TITLE_LENGTH);
         }
-        if (d.length() > MAX_DESCRIPTION_LENGTH) {
-            throw new DescriptionTooLongException(d.length(), MAX_DESCRIPTION_LENGTH);
+        int descriptionLength = Characters.count(d);
+        if (descriptionLength > MAX_DESCRIPTION_LENGTH) {
+            throw new DescriptionTooLongException(descriptionLength, MAX_DESCRIPTION_LENGTH);
         }
         this.title = t;
         this.description = d;

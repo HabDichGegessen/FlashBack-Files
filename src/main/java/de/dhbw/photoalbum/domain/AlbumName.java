@@ -1,6 +1,5 @@
 package de.dhbw.photoalbum.domain;
 
-import java.text.BreakIterator;
 import java.util.Collection;
 import java.util.Locale;
 import java.util.Objects;
@@ -9,7 +8,7 @@ import java.util.stream.Collectors;
 
 /**
  * Albumname nach GR-01 und A-04: nach Entfernen führender und abschließender Leerzeichen 1 bis 50 Zeichen.
- * Gezählt werden Zeichen, wie die Nutzerin sie sieht: ein Emoji zählt als ein Zeichen.
+ * Gezählt werden Zeichen, wie die Nutzerin sie sieht: ein Emoji zählt als ein Zeichen ({@link Characters}).
  * Wer ein AlbumName-Objekt hat, hat einen gültigen Namen. Die Regel steht deshalb nur hier.
  */
 public record AlbumName(String value) {
@@ -21,7 +20,7 @@ public record AlbumName(String value) {
         if (trimmed.isEmpty()) {
             throw new InvalidAlbumNameException(InvalidAlbumNameException.Reason.EMPTY, value);
         }
-        if (characterCount(trimmed) > MAX_LENGTH) {
+        if (Characters.count(trimmed) > MAX_LENGTH) {
             throw new InvalidAlbumNameException(InvalidAlbumNameException.Reason.TOO_LONG, value);
         }
         value = trimmed;
@@ -54,17 +53,6 @@ public record AlbumName(String value) {
 
     private static String comparisonKey(String name) {
         return name.toLowerCase(Locale.ROOT);
-    }
-
-    /** Zählt sichtbare Zeichen (Grapheme), nicht UTF-16-Einheiten: „👨‍👩‍👧“ ist ein Zeichen. */
-    private static int characterCount(String text) {
-        BreakIterator characters = BreakIterator.getCharacterInstance(Locale.ROOT);
-        characters.setText(text);
-        int count = 0;
-        while (characters.next() != BreakIterator.DONE) {
-            count++;
-        }
-        return count;
     }
 
     @Override

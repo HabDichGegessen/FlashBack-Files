@@ -10,6 +10,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class PhotoTest {
 
     private static final long FIFTY_MB = 50L * 1024 * 1024;
+    /** Familien-Emoji: ein sichtbares Zeichen, aber 8 UTF-16-Einheiten (A-15). */
+    private static final String EMOJI = "👨‍👩‍👧";
 
     @Test
     @DisplayName("AK-02.2 / AK-02.7: Format, das weder JPEG noch PNG ist, wird abgelehnt")
@@ -64,6 +66,46 @@ class PhotoTest {
         assertThrows(DescriptionTooLongException.class, () -> photo.describe("Neu", "d".repeat(501)));
         assertEquals("", photo.title());
         assertEquals("", photo.description());
+    }
+
+    @Test
+    @DisplayName("AK-05.2 (A-15): Titel aus genau 100 Emojis wird gespeichert, ein Emoji zählt als ein Zeichen")
+    void acceptsTitleWithMaxEmojis() {
+        Photo photo = new Photo(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000);
+        String title = EMOJI.repeat(Photo.MAX_TITLE_LENGTH);
+        photo.describe(title, "");
+        assertEquals(title, photo.title());
+    }
+
+    @Test
+    @DisplayName("AK-05.3 (A-15): Titel aus 101 Emojis wird abgelehnt, nichts wird geändert")
+    void rejectsTitleWithTooManyEmojis() {
+        Photo photo = Photo.restore(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000, "Alt", "Alt");
+
+        assertThrows(TitleTooLongException.class,
+                () -> photo.describe(EMOJI.repeat(Photo.MAX_TITLE_LENGTH + 1), ""));
+        assertEquals("Alt", photo.title());
+        assertEquals("Alt", photo.description());
+    }
+
+    @Test
+    @DisplayName("AK-05.5 (A-15): Beschreibung aus genau 500 Emojis wird gespeichert")
+    void acceptsDescriptionWithMaxEmojis() {
+        Photo photo = new Photo(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000);
+        String description = EMOJI.repeat(Photo.MAX_DESCRIPTION_LENGTH);
+        photo.describe("", description);
+        assertEquals(description, photo.description());
+    }
+
+    @Test
+    @DisplayName("AK-05.6 (A-15): Beschreibung aus 501 Emojis wird abgelehnt, nichts wird geändert")
+    void rejectsDescriptionWithTooManyEmojis() {
+        Photo photo = Photo.restore(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000, "Alt", "Alt");
+
+        assertThrows(DescriptionTooLongException.class,
+                () -> photo.describe("", EMOJI.repeat(Photo.MAX_DESCRIPTION_LENGTH + 1)));
+        assertEquals("Alt", photo.title());
+        assertEquals("Alt", photo.description());
     }
 
     @Test
