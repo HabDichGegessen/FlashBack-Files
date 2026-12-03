@@ -44,7 +44,7 @@ public final class DeleteAlbumUseCase {
             albums.delete(albumId);
         } catch (StorageException e) {
             // Noch keine Kopie angefasst: Album und Fotos sind unverändert (NFA-02).
-            return Result.error(Reason.SAVE_FAILED);
+            return Result.error(Reason.DELETE_FAILED);
         }
 
         boolean allCopiesDeleted = true;
