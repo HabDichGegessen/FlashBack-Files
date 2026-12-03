@@ -33,7 +33,13 @@ public final class AddPhotoUseCase {
     }
 
     public Result<PhotoId> execute(AlbumId albumId, Path file) {
-        Optional<Album> found = albums.findById(albumId);
+        Optional<Album> found;
+        try {
+            found = albums.findById(albumId);
+        } catch (StorageException e) {
+            // ADR-003: auch ein Lesefehler kommt als Result zur Oberfläche, nicht als Exception.
+            return Result.error(Reason.LOAD_FAILED);
+        }
         if (found.isEmpty()) {
             return Result.error(Reason.ALBUM_NOT_FOUND);
         }

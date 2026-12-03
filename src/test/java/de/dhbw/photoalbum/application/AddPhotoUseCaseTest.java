@@ -210,6 +210,17 @@ class AddPhotoUseCaseTest {
     }
 
     @Test
+    @DisplayName("Album lässt sich nicht lesen: LOAD_FAILED statt Exception, keine Kopie abgelegt (ADR-003)")
+    void albumCannotBeRead() {
+        repository.failOnFindById();
+
+        Result<?> result = useCase.execute(albumId, NEU);
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(result));
+        assertTrue(storage.storedCopies().isEmpty());
+    }
+
+    @Test
     @DisplayName("NFA-03: Meldungen enthalten die Grenzwerte aus der Domäne")
     void messagesUseDomainLimits() {
         assertEquals("Die Datei ist größer als 50 MB.", Reason.FILE_TOO_LARGE.message());
