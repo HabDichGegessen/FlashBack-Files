@@ -10,6 +10,7 @@ import de.dhbw.photoalbum.domain.Album;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
@@ -23,15 +24,21 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
 /**
  * Albenübersicht, die Startansicht der App; Aufbau und Beschriftungen wie im Prototyp. Zeigt alle Alben und bietet
- * Anlegen (FA-06), Umbenennen (FA-08) und Löschen nach Rückfrage (FA-09). Ruft nur Use Cases auf und zeigt nur die
- * Meldung aus dem {@link Result} (ADR-003): ok ohne Meldung, warning als Hinweis, error als Fehler.
+ * Öffnen (FA-07), Anlegen (FA-06), Umbenennen (FA-08) und Löschen nach Rückfrage (FA-09). Ruft nur Use Cases auf
+ * und zeigt nur die Meldung aus dem {@link Result} (ADR-003): ok ohne Meldung, warning als Hinweis, error als Fehler.
  */
 final class AlbumOverview extends BorderPane {
+
+    /** Erzeugt die Albumansicht; {@code back} führt zurück zur Übersicht. */
+    interface AlbumViewFactory {
+        AlbumView create(Album album, long clickedNanos, Runnable back);
+    }
 
     /** Farben der Hinweiszeile wie im Prototyp. */
     private static final String WARNING_STYLE =
@@ -43,6 +50,7 @@ final class AlbumOverview extends BorderPane {
     private final CreateAlbumUseCase createAlbum;
     private final RenameAlbumUseCase renameAlbum;
     private final DeleteAlbumUseCase deleteAlbum;
+    private final AlbumViewFactory albumView;
 
     private final Label count = new Label();
     private final Label message = new Label();
@@ -51,11 +59,12 @@ final class AlbumOverview extends BorderPane {
     private final Label empty = new Label("Noch keine Alben.\nLege mit „+ Neues Album“ dein erstes Album an.");
 
     AlbumOverview(ShowAlbumUseCase showAlbum, CreateAlbumUseCase createAlbum,
-                  RenameAlbumUseCase renameAlbum, DeleteAlbumUseCase deleteAlbum) {
+                  RenameAlbumUseCase renameAlbum, DeleteAlbumUseCase deleteAlbum, AlbumViewFactory albumView) {
         this.showAlbum = Objects.requireNonNull(showAlbum, "showAlbum");
         this.createAlbum = Objects.requireNonNull(createAlbum, "createAlbum");
         this.renameAlbum = Objects.requireNonNull(renameAlbum, "renameAlbum");
         this.deleteAlbum = Objects.requireNonNull(deleteAlbum, "deleteAlbum");
+        this.albumView = Objects.requireNonNull(albumView, "albumView");
 
         message.setWrapText(true);
         message.setMaxWidth(Double.MAX_VALUE);
@@ -104,17 +113,34 @@ final class AlbumOverview extends BorderPane {
         name.setStyle("-fx-font-weight: bold;");
         Label photos = new Label(photoCountText(album.photoCount()));
         photos.setStyle("-fx-text-fill: #6b6468;");
+        Button open = new Button("Öffnen");
+        open.setOnAction(event -> onOpen(album));
         Button rename = new Button("Umbenennen");
         rename.setOnAction(event -> onRename(album));
         Button delete = new Button("Löschen");
         delete.setStyle("-fx-text-fill: #b3261e;");
         delete.setOnAction(event -> onDelete(album));
-        VBox card = new VBox(6, name, photos, new HBox(6, rename, delete));
-        card.setPrefWidth(210);
+        VBox card = new VBox(6, name, photos, new HBox(6, open, rename, delete));
+        card.setPrefWidth(250);
         card.setPadding(new Insets(10));
         card.setStyle("-fx-background-color: white; -fx-background-radius: 10; "
                 + "-fx-border-color: #e3dbe0; -fx-border-radius: 10;");
         return card;
+    }
+
+    /** Erster Zeitstempel nach A-14 beim Klick; danach öffnet der Use Case das Album (FA-07). */
+    private void onOpen(Album album) {
+        long clickedNanos = System.nanoTime();
+        AlbumView.TIMING.log(System.Logger.Level.INFO, "A-14 start album=" + album.id() + " at=" + Instant.now());
+        Result<Album> result = showAlbum.openAlbum(album.id());
+        showMessage(result);
+        if (result instanceof Result.Ok<Album> ok) {
+            Scene scene = getScene();
+            scene.setRoot(albumView.create(ok.value(), clickedNanos, () -> {
+                scene.setRoot(this);
+                refresh();
+            }));
+        }
     }
 
     private void onCreate() {
