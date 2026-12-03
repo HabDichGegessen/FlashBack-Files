@@ -131,14 +131,14 @@ class DeleteAlbumUseCaseTest {
     }
 
     @Test
-    @DisplayName("NFA-02: Albumdatei lässt sich nicht löschen; SAVE_FAILED, Album und alle Kopien bleiben")
+    @DisplayName("NFA-02: Albumdatei lässt sich nicht löschen; DELETE_FAILED, Album und alle Kopien bleiben")
     void keepsEverythingWhenAlbumCannotBeDeleted() {
         Album a = saveAlbum("Album A", 3, 1);
         repository.failOnDelete();
 
         Result<?> result = useCase.execute(a.id());
 
-        assertEquals(Reason.SAVE_FAILED, errorOf(result));
+        assertEquals(Reason.DELETE_FAILED, errorOf(result));
         assertEquals(3, repository.findById(a.id()).orElseThrow().photoCount());
         assertEquals(idsOf(a), storage.storedCopies());
     }
