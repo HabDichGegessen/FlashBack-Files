@@ -49,3 +49,13 @@ Dokumentation unseres KI-Einsatzes nach Projektbeschreibung, Abschnitt 13.
 | 3 | Regel | Alle Grenzwerte als Konstanten in `Album` und `Photo` zeigen, nicht nur `MAX_DESCRIPTION_LENGTH`. | übernommen | Zeigt NFA-03 (jeder Grenzwert an genau einer Stelle) direkt im Klassendiagramm. |
 | 4 | Kopplung | Erzeugen und Prüfen des `Photo` aus `AddPhotoUseCase` in eine eigene Klasse (z. B. `PhotoFactory`) auslagern, weil der Use Case 5 Abhängigkeiten hat. | verworfen | `AddPhotoUseCase` koordiniert nur; jede Prüfung liegt schon in `Photo` und `Album`, jede Speicherung hinter einem Port (ARCHITECTURE.md, Abschnitt 4). Eine eigene Klasse brächte eine Klasse mehr, ohne eine Regel zu verlagern; eine Factory haben wir in Abschnitt 7 und ADR-001 bewusst verworfen. |
 | 5 | Konsistenz | In Abschnitt 2 den Port `DescriptionSuggester` (nur Entwurf) ergänzen und `SuggestDescriptionUseCase` bei `PhotoStorage` nennen. | verworfen | Abschnitt 2 beschreibt die Ports, die gebaut werden. Die KI-Komponente ist nur entworfen (Won't) und steht vollständig in Abschnitt 11 und im Klassendiagramm; eine Zeile in Abschnitt 2 würde einen Port neben die gebauten stellen, den es im Code nicht geben wird. |
+
+## Fall 3 · Block 4 · Claude Code bei der Albenübersicht (#53)
+
+| Feld | Inhalt |
+|---|---|
+| Aufgabe/Ziel | Die JavaFX-Albenübersicht (#53, FA-06, FA-08, FA-09, NFA-05) mit einem Coding Agent umsetzen: erst einen Plan erstellen lassen (Klassen in `ui`, Aufruf der Use Cases, Anzeige von `ok`/`warning`/`error`, abgedeckte AK), dann programmieren. |
+| Werkzeug/Modell | Claude Code in VS Code, Modell Claude Opus 5.5, Aufwand mittel · Prompt: [`prompts/ui-albenuebersicht-plan.md`](prompts/ui-albenuebersicht-plan.md). Plan und Ergebnis wurden zusätzlich in einem zweiten Claude-Chat gegengeprüft. Umgesetzt von Emily Hägele, dokumentiert von Iven Müller. |
+| Ergebnis | Ein Plan für die Albenübersicht mit Klassen, Use-Case-Aufrufen und Fehlerbehandlung, danach die Umsetzung von #53. |
+| Kritische Bewertung | Die KI hat den Fehlerfall beim Löschen eines Albums mit NFA-02 begründet. Das ist falsch: NFA-02 nimmt ein bestätigtes Löschen ausdrücklich aus; es wird zu Ende geführt, und für eine nicht gelöschte Bildkopie gilt NFA-04 mit `Result.warning` (AK-09.3) – erkannt durch Abgleich mit der Konsistenzprüfung in REQUIREMENTS.md (Abschnitt 7, Zeile NFA-02 · NFA-04). Außerdem wollte die KI nebenbei die README ändern, obwohl das nicht zu #53 gehört. |
+| Entscheidung | Begründung mit NFA-02 verworfen (richtig: NFA-04, AK-09.3) · README-Änderung verworfen, weil sie nicht zum Issue gehört (ein Issue, ein PR) · der übrige Plan war Grundlage für die Umsetzung von #53. |
