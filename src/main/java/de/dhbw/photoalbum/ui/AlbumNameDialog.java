@@ -26,18 +26,20 @@ final class AlbumNameDialog extends Dialog<Result<?>> {
         setHeaderText(title);
 
         Label label = new Label("Albumname");
-        label.setStyle("-fx-font-weight: bold;");
+        label.getStyleClass().add("form-label");
         TextField name = new TextField(currentName);
         name.setPromptText("z. B. Abifahrt 2026");
         Label error = new Label();
         error.setWrapText(true);
-        error.setStyle("-fx-text-fill: #b3261e; -fx-font-weight: bold;");
+        error.getStyleClass().add("dialog-error");
         name.textProperty().addListener((observable, oldText, newText) -> error.setText(""));
         getDialogPane().setContent(new VBox(6, label, name, error));
         getDialogPane().setPrefWidth(460);
+        FlashbackStyle.style(this);
 
         ButtonType confirm = new ButtonType(confirmText, ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().setAll(new ButtonType("Abbrechen", ButtonData.CANCEL_CLOSE), confirm);
+        getDialogPane().lookupButton(confirm).getStyleClass().add("primary-button");
         getDialogPane().lookupButton(confirm).addEventFilter(ActionEvent.ACTION, event -> {
             Result<?> result = useCase.apply(name.getText());
             if (result instanceof Result.Error<?> failure) {

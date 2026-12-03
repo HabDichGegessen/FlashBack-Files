@@ -35,15 +35,17 @@ final class PhotoDescriptionDialog extends Dialog<Result<?>> {
         description.setPrefRowCount(4);
         Label error = new Label();
         error.setWrapText(true);
-        error.setStyle("-fx-text-fill: #b3261e; -fx-font-weight: bold;");
+        error.getStyleClass().add("dialog-error");
         title.textProperty().addListener((observable, oldText, newText) -> error.setText(""));
         description.textProperty().addListener((observable, oldText, newText) -> error.setText(""));
         getDialogPane().setContent(new VBox(6, new Label("Titel (optional)"), title,
                 new Label("Beschreibung (optional)"), description, error));
         getDialogPane().setPrefWidth(460);
+        FlashbackStyle.style(this);
 
         ButtonType save = new ButtonType("Speichern", ButtonData.OK_DONE);
         getDialogPane().getButtonTypes().setAll(new ButtonType("Abbrechen", ButtonData.CANCEL_CLOSE), save);
+        getDialogPane().lookupButton(save).getStyleClass().add("primary-button");
         getDialogPane().lookupButton(save).addEventFilter(ActionEvent.ACTION, event -> {
             Result<?> result = useCase.apply(title.getText(), description.getText());
             if (result instanceof Result.Error<?> failure) {

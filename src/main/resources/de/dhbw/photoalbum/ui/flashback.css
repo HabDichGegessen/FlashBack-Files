@@ -1,0 +1,433 @@
+/*
+ * Stil "Flashback Files" (#144, Teamentscheidung): Farben aus dem Logo, Polaroid- und Glas-Look, nur Systemschriften.
+ * Kontrast nach WCAG AA (mind. 4,5:1):
+ * - Weiß auf Pink #D4508A hat nur 3,95:1, gefüllte Knöpfe sind deshalb Dunkelpink #92245A (8,0:1).
+ * - Weiß auf Petrol #2B8F96 hat nur 3,84:1, deshalb #348080 (4,62:1).
+ * - Glasflächen sind 80 % Weiß; darauf schafft Grau #6B6468 über dem dunkelsten Farbfleck noch 5,1:1.
+ * - Direkt auf den Farbflecken steht nur #161616 (mind. 9,3:1), kein Grau und kein Dunkelpink.
+ * Pink #D4508A nur für Flächen und Linien ohne Text.
+ */
+
+.root,
+.dialog-pane {
+    -ff-pink: #D4508A;
+    -ff-dark-pink: #92245A;
+    -ff-light-pink: #F4A3C0;
+    -ff-pale-pink: #FBE3EE;
+    -ff-petrol: #348080;
+    -ff-silver: #D9DCE1;
+    -ff-dark-silver: #B6BABE;
+    -ff-text: #161616;
+    -ff-muted: #6B6468;
+    -ff-red: #B3261E;
+    -ff-glass: rgba(255, 255, 255, 0.8);
+    -ff-glass-border: rgba(255, 255, 255, 0.95);
+
+    -fx-dark-text-color: -ff-text;
+    -fx-mid-text-color: -ff-text;
+    -fx-focus-color: -ff-petrol;
+    -fx-faint-focus-color: transparent;
+    -fx-accent: -ff-petrol;
+    -fx-default-button: -ff-pale-pink;
+}
+
+/* Hintergrund der beiden Ansichten: Verlauf Hellpink -> Weiß -> Silber, darüber 3 weiche Farbflecken
+   (backdrop.png, einmal mit GaussianBlur vorgerechnet, damit zur Laufzeit nichts weichgezeichnet wird) */
+.app-view {
+    -fx-background-color: linear-gradient(to bottom right, -ff-pale-pink 0%, #FFFFFF 55%, -ff-silver 100%);
+    -fx-background-image: url("backdrop.png");
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+}
+
+.scroll-pane,
+.scroll-pane > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Kopfzeile ---------- */
+
+.header {
+    -fx-background-color: -ff-glass;
+    -fx-border-color: transparent transparent -ff-glass-border transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-effect: dropshadow(gaussian, rgba(146, 36, 90, 0.12), 18, 0, 0, 4);
+}
+
+.app-logo {
+    -fx-effect: dropshadow(gaussian, rgba(22, 22, 22, 0.20), 6, 0, 0, 2);
+}
+
+/* "Segoe UI Black", wo vorhanden (Windows); sonst Systemschrift fett */
+.app-name {
+    -fx-font-family: "Segoe UI Black";
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ff-dark-pink;
+}
+
+.header-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ff-text;
+}
+
+.muted {
+    -fx-text-fill: -ff-muted;
+}
+
+/* ---------- Leere Ansicht ---------- */
+
+.empty-text {
+    -fx-font-size: 18px;
+    -fx-text-fill: -ff-text;
+    -fx-content-display: top;
+    -fx-graphic-text-gap: 22;
+    -fx-padding: 0 0 90 0;
+}
+
+.empty-logo {
+    -fx-min-width: 160;
+    -fx-min-height: 160;
+    -fx-max-width: 160;
+    -fx-max-height: 160;
+    -fx-background-image: url("logo.png");
+    -fx-background-size: 160 160;
+    -fx-background-repeat: no-repeat;
+    -fx-effect: dropshadow(gaussian, rgba(146, 36, 90, 0.30), 24, 0, 0, 8);
+}
+
+/* ---------- Knöpfe: Pillenform ---------- */
+
+.button {
+    -fx-background-color: rgba(255, 255, 255, 0.9);
+    -fx-background-radius: 999;
+    -fx-border-color: -ff-silver;
+    -fx-border-radius: 999;
+    -fx-text-fill: -ff-text;
+    -fx-padding: 4 9 4 9;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: -ff-pale-pink;
+    -fx-border-color: -ff-pink;
+}
+
+.button:focused {
+    -fx-border-color: -ff-petrol;
+    -fx-border-width: 2;
+    -fx-padding: 3 8 3 8;
+}
+
+/* Hauptaktionen "+ Neues Album" und "+ Foto hinzufügen" (NFA-05: einziger gefüllter Knopf der leeren Übersicht) */
+.primary-button {
+    -fx-background-color: -ff-dark-pink;
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-padding: 9 20 9 20;
+    -fx-effect: dropshadow(gaussian, rgba(146, 36, 90, 0.40), 12, 0, 0, 3);
+}
+
+.primary-button:hover {
+    -fx-background-color: derive(-ff-dark-pink, -15%);
+    -fx-border-color: transparent;
+}
+
+.primary-button:focused {
+    -fx-border-color: -ff-petrol;
+    -fx-border-width: 2;
+    -fx-padding: 7 18 7 18;
+}
+
+.open-button {
+    -fx-background-color: -ff-petrol;
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.open-button:hover {
+    -fx-background-color: derive(-ff-petrol, -15%);
+    -fx-border-color: transparent;
+}
+
+.open-button:focused {
+    -fx-border-color: -ff-dark-pink;
+}
+
+/* "Löschen" und "Entfernen" auf Karte und Kachel: dezent, rot erst beim Hover */
+.danger-link {
+    -fx-padding: 4 6 4 6;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -ff-muted;
+}
+
+.danger-link:hover {
+    -fx-background-color: #FDECEA;
+    -fx-border-color: transparent;
+    -fx-text-fill: -ff-red;
+}
+
+/* Bestätigung in den Rückfragen "Album löschen?" und "Foto entfernen?" */
+.confirm-danger {
+    -fx-background-color: -ff-red;
+    -fx-border-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-weight: bold;
+}
+
+.confirm-danger:hover {
+    -fx-background-color: derive(-ff-red, -15%);
+    -fx-border-color: transparent;
+}
+
+/* ---------- Polaroids: Albenkarten und Fotokacheln, Glas mit weißem Rand ---------- */
+
+.polaroid {
+    -fx-background-color: -ff-glass;
+    -fx-background-radius: 18;
+    -fx-border-color: -ff-glass-border;
+    -fx-border-radius: 18;
+    -fx-padding: 10 10 24 10;
+    -fx-effect: dropshadow(gaussian, rgba(146, 36, 90, 0.16), 18, 0, 0, 5);
+}
+
+/* abwechselnd leicht gedreht (Klassen verteilt FlashbackStyle.tiltAlternately), beim Hover gerade und angehoben */
+.tilt-1 {
+    -fx-rotate: -1.5;
+}
+
+.tilt-2 {
+    -fx-rotate: 1;
+}
+
+.tilt-3 {
+    -fx-rotate: -0.5;
+}
+
+.polaroid:hover {
+    -fx-rotate: 0;
+    -fx-translate-y: -4;
+    -fx-effect: dropshadow(gaussian, rgba(146, 36, 90, 0.28), 24, 0, 0, 9);
+}
+
+.photo-tile {
+    -fx-padding: 8 8 20 8;
+}
+
+.card-cover {
+    -fx-min-height: 120;
+    -fx-pref-height: 120;
+    -fx-background-color: -ff-pale-pink;
+    -fx-background-radius: 12;
+}
+
+.card-watermark {
+    -fx-min-width: 84;
+    -fx-min-height: 84;
+    -fx-max-width: 84;
+    -fx-max-height: 84;
+    -fx-background-image: url("logo.png");
+    -fx-background-size: 84 84;
+    -fx-background-repeat: no-repeat;
+    -fx-opacity: 0.3;
+}
+
+.card-name,
+.photo-title {
+    -fx-font-weight: bold;
+}
+
+.card-name {
+    -fx-font-size: 15px;
+}
+
+.untitled {
+    -fx-text-fill: -ff-muted;
+    -fx-font-style: italic;
+}
+
+/* Beschreibung bricht auf bis zu 2 Zeilen um, erst danach "…" */
+.photo-description {
+    -fx-text-fill: -ff-muted;
+    -fx-font-size: 11px;
+    -fx-wrap-text: true;
+    -fx-max-height: 2.9em;
+}
+
+.photo-slot {
+    -fx-background-color: -ff-pale-pink;
+    -fx-background-radius: 12;
+}
+
+.photo-hint {
+    -fx-text-fill: -ff-red;
+    -fx-font-size: 11px;
+}
+
+/* ---------- Meldungen: abgerundete Leiste mit Symbol ---------- */
+
+.message {
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-graphic-text-gap: 10;
+}
+
+.message.warning {
+    -fx-background-color: #FFF4D6;
+    -fx-border-color: #E8C96A;
+    -fx-text-fill: #6A4A00;
+}
+
+.message.error {
+    -fx-background-color: #FDECEA;
+    -fx-border-color: #F0B4AE;
+    -fx-text-fill: -ff-red;
+}
+
+.message-icon {
+    -fx-min-width: 18;
+    -fx-min-height: 18;
+    -fx-max-width: 18;
+    -fx-max-height: 18;
+}
+
+.message.warning .message-icon {
+    -fx-shape: "M12 1 L23 21 L1 21 Z M11 8 L11 14 L13 14 L13 8 Z M11 16 L11 18 L13 18 L13 16 Z";
+    -fx-background-color: #6A4A00;
+}
+
+.message.error .message-icon {
+    -fx-shape: "M12 1 A11 11 0 1 1 11.99 1 Z M11 5 L11 14 L13 14 L13 5 Z M11 16 L11 18 L13 18 L13 16 Z";
+    -fx-background-color: -ff-red;
+}
+
+/* ---------- Eingabefelder ---------- */
+
+.text-field,
+.text-area {
+    -fx-background-color: #FFFFFF;
+    -fx-background-radius: 12;
+    -fx-border-color: -ff-silver;
+    -fx-border-radius: 12;
+    -fx-border-width: 1.5;
+    -fx-highlight-fill: -ff-petrol;
+    -fx-highlight-text-fill: #FFFFFF;
+}
+
+.text-field {
+    -fx-padding: 6 10 6 10;
+}
+
+.text-area {
+    -fx-padding: 4;
+}
+
+.text-field:focused,
+.text-area:focused {
+    -fx-border-color: -ff-petrol;
+    -fx-border-width: 2;
+}
+
+.text-area .content {
+    -fx-background-color: transparent;
+}
+
+/* ---------- Dialoge und Rückfragen: abgerundete Karte ohne Windows-Titelleiste ---------- */
+
+.dialog-root {
+    -fx-background-color: transparent;
+}
+
+/* Der Rand außen (16 px) bleibt durchsichtig, damit der Schatten der Karte Platz hat */
+.dialog-pane {
+    -fx-background-color: #FFFFFF;
+    -fx-background-insets: 16;
+    -fx-background-radius: 20;
+    -fx-padding: 16;
+    -fx-effect: dropshadow(gaussian, rgba(22, 22, 22, 0.28), 16, 0, 0, 4);
+}
+
+.dialog-pane > .header-panel {
+    -fx-background-color: transparent;
+    -fx-padding: 18 22 4 22;
+}
+
+.dialog-pane > .header-panel .label {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -ff-dark-pink;
+}
+
+/* Standard-Fragezeichen der Rückfragen ausblenden */
+.dialog-pane > .header-panel > .graphic-container {
+    visibility: hidden;
+    -fx-min-width: 0;
+    -fx-pref-width: 0;
+    -fx-max-width: 0;
+    -fx-padding: 0;
+}
+
+.dialog-pane > .content {
+    -fx-padding: 10 22 10 22;
+}
+
+.dialog-pane > .button-bar > .container {
+    -fx-padding: 6 22 18 22;
+}
+
+.form-label {
+    -fx-font-weight: bold;
+}
+
+.dialog-error {
+    -fx-text-fill: -ff-red;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Scrollbalken: schmal und abgerundet ---------- */
+
+.scroll-bar {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+.scroll-bar:vertical {
+    -fx-pref-width: 10;
+}
+
+.scroll-bar:horizontal {
+    -fx-pref-height: 10;
+}
+
+.scroll-bar > .track,
+.scroll-bar > .track-background {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar > .thumb {
+    -fx-background-color: rgba(107, 100, 104, 0.8);
+    -fx-background-radius: 999;
+}
+
+.scroll-bar > .thumb:hover,
+.scroll-bar > .thumb:pressed {
+    -fx-background-color: -ff-dark-pink;
+}
+
+.scroll-bar > .increment-button,
+.scroll-bar > .decrement-button {
+    -fx-padding: 0;
+    -fx-background-color: transparent;
+}
+
+.scroll-bar > .increment-button > .increment-arrow,
+.scroll-bar > .decrement-button > .decrement-arrow {
+    -fx-shape: " ";
+    -fx-padding: 0;
+}
