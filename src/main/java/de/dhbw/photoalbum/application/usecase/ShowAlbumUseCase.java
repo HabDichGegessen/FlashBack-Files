@@ -8,7 +8,10 @@ import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 
+import java.text.Collator;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -28,10 +31,14 @@ public final class ShowAlbumUseCase {
         this.storage = Objects.requireNonNull(storage, "storage");
     }
 
-    /** Alle gespeicherten Alben in der Reihenfolge des Repositorys. */
+    /** Alle gespeicherten Alben nach Namen sortiert: deutsche Sortierung, Groß- und Kleinschreibung egal (A-16). */
     public Result<List<Album>> listAlbums() {
+        Collator byName = Collator.getInstance(Locale.GERMAN);
+        byName.setStrength(Collator.SECONDARY);
         try {
-            return Result.ok(albums.findAll());
+            return Result.ok(albums.findAll().stream()
+                    .sorted(Comparator.comparing(album -> album.name().value(), byName))
+                    .toList());
         } catch (StorageException e) {
             return Result.error(Reason.LOAD_FAILED);
         }

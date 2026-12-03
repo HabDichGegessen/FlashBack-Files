@@ -85,6 +85,19 @@ class ShowAlbumUseCaseTest {
     }
 
     @Test
+    @DisplayName("A-16: Übersicht nach Namen sortiert, deutsche Sortierung, Groß- und Kleinschreibung egal")
+    void listsAlbumsSortedByName() {
+        saveAlbum("Zoo");
+        saveAlbum("Bern");
+        saveAlbum("berlin");
+        saveAlbum("Öl");
+        saveAlbum("alpen");
+        saveAlbum("Äpfel");
+
+        assertEquals(List.of("alpen", "Äpfel", "berlin", "Bern", "Öl", "Zoo"), namesOf(useCase.listAlbums()));
+    }
+
+    @Test
     @DisplayName("Lesen scheitert: LOAD_FAILED statt einer Liste")
     void reportsLoadFailure() {
         saveAlbum("Alpen");
