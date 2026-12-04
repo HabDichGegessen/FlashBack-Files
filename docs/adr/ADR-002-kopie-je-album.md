@@ -1,6 +1,6 @@
 # ADR-002: Eigene Kopie der Bilddatei je Album
 
-**Status:** akzeptiert · 2026-10-22 · ergänzt 2026-11-17 (Ablageort, Aufräumen beim Start)
+**Status:** ersetzt durch ADR-005 · 2026-12-04 (CR-1)
 
 **Kontext**
 Originaldateien der Nutzer:in werden nie verändert oder gelöscht (A-02). Ein gelöschtes Album löscht seine Fotos mit (AE-03); danach dürfen keine Bilddaten mehr vorhanden sein, die nur zu diesem Album gehören. Scheitert das Löschen einer einzelnen Bildkopie, muss sie spätestens beim nächsten Start entfernt werden (NFA-04, AK-09.4, AK-10.4). Dasselbe Foto darf in mehreren Alben liegen (A-05). Fotos dürfen das Gerät nicht ohne Bestätigung verlassen (KS-01).
