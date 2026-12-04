@@ -47,6 +47,8 @@ wenn es schon viel Arbeit kostet, sie zu beheben.
 - Pull Requests bleiben unter 400 geänderten Zeilen und nutzen das PR-Template.
 - Konflikte werden fachlich gelöst (welche Regel gilt?), danach immer `./mvnw verify`.
 - KI-Unterstützung: Regeln in `AGENTS.md`. Pull Requests mit KI-Anteil bekommen das Label `ai-assisted`. Substanzielle Einsatzfälle werden mit Prompt (versioniert unter `prompts/`) in `AI_USAGE.md` dokumentiert.
+- Secrets (Passwörter, API-Keys) kommen nie ins Repository.
+- Dependabot (`.github/dependabot.yml`) prüft wöchentlich die Maven-Dependencies und die GitHub Actions und schlägt Updates als Pull Request vor. Diese Pull Requests laufen wie jeder andere durch Review und CI.
 
 ## Build und Run
 
