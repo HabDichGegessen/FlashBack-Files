@@ -212,6 +212,14 @@ Für die Messaufgabe beginnt die Zeit mit Anzeige der Übersicht und endet, wenn
 
 **Ergebnis:** Ausstehend. Das Protokoll benötigt fünf Einzelzeiten, ob das Album jeweils angelegt wurde, Beobachtungen und drei erfasste Probleme mit Issue-Referenzen. Bis mindestens vier von fünf Zeiten unter 60 Sekunden belegt sind, wird NFA-05 nicht als bestanden gewertet.
 
+| Person | Zeit (s) | Album angelegt? | Beobachtung |
+|---|---:|---|---|
+| P1 | ausstehend | ausstehend | ausstehend |
+| P2 | ausstehend | ausstehend | ausstehend |
+| P3 | ausstehend | ausstehend | ausstehend |
+| P4 | ausstehend | ausstehend | ausstehend |
+| P5 | ausstehend | ausstehend | ausstehend |
+
 | Problem | Priorität | Issue |
 |---|---|---|
 | ausstehend | ausstehend | ausstehend |
@@ -236,7 +244,7 @@ JaCoCo-Bericht und Klassen-/Branch-Coverage entstehen mit `.\mvnw.cmd verify`; H
 
 Die drei Mutationen wurden laut PR-Review am 05.12.2026 ausgeführt; die jeweils genannten Tests schlugen fehl.
 
-**Drei Klassen mit niedrigster Branch-Coverage** (JaCoCo-Lauf mit 160 Tests; Gleichstand bei 0 %):
+**Drei Klassen mit niedrigster Branch-Coverage** (JaCoCo-Lauf mit 161 Tests; Gleichstand bei 0 %):
 
 1. `AlbumView` – 0/37 Branches (0 %)
 2. `AlbumOverview` – 0/19 Branches (0 %)
