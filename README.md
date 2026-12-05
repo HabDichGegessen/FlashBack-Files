@@ -64,7 +64,15 @@ Voraussetzung: JDK 21 (z. B. Temurin). Maven muss **nicht** installiert sein. De
 
 Die CI (`.github/workflows/ci.yml`) führt `./mvnw verify` bei jedem Pull Request auf `main` und bei jedem Push auf `main` aus.
 
-Stand `block-3`: Projektgerüst. Das Fenster ist noch leer; Oberfläche und Datenablage folgen in Block 4.
+Die App speichert Alben und Bildkopien in einem lokalen, nicht synchronisierten Datenordner (A-12):
+
+| System | Datenordner |
+|---|---|
+| Windows | `%LOCALAPPDATA%\PhotoAlbum` |
+| macOS | `~/Library/Application Support/PhotoAlbum` |
+| Linux und andere | `~/.photoalbum` |
+
+Darin liegen `albums/` (eine JSON-Datei je Album) und `photos/` (die Bildkopien). Wer neu anfangen will, löscht den Ordner bei geschlossener App.
 
 ## Git Hooks einrichten
 

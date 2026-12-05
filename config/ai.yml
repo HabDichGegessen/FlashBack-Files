@@ -1,0 +1,20 @@
+# KI-Werkzeuge und Modelle im Projekt Photo Album (B4-14, Projektbeschreibung Abschnitt 9 und 13).
+# Versioniert, weil Werkzeug und Modell das Ergebnis beeinflussen. Regeln für Agents: AGENTS.md.
+# Neues Werkzeug oder Modell -> im selben PR hier ergänzen. Einsatzfälle stehen in AI_USAGE.md.
+
+tools:
+  - name: claude.ai
+    model: Claude Opus 5.5
+    model_id: claude-opus-5-5
+    use: Review von Anforderungen und Entwurf im Chat
+    prompts:
+      - prompts/grill-me.md                # AI_USAGE.md, Fall 1 (Block 2)
+      - prompts/class-diagram-review.md    # AI_USAGE.md, Fall 2 (Block 3)
+
+  - name: Claude Code
+    model: Claude Opus 5.5
+    model_id: claude-opus-5-5
+    use: Coding Agent für Code, Tests, Reviews und PR-Texte (ab Block 4)
+    rules: AGENTS.md
+    prompts:
+      - prompts/ui-albenuebersicht-plan.md   # AI_USAGE.md, Fall 3 (Block 4)
