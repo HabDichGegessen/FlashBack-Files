@@ -108,13 +108,15 @@ Die GR-IDs sind in `REQUIREMENTS.md` nicht ausgeschrieben. Diese Zuordnung verbi
 | GR-04: nur JPEG/PNG und höchstens 50 MB | A-03, A-01 | `Photo` / Konstruktor | `PhotoTest.rejectsUnknownFormat`, `acceptsExactlyMaxSize`, `rejectsOneByteOverMaxSize`; `AddPhotoUseCaseTest.rejectsUnsupportedFormat`, `rejectsOneByteOverFiftyMegabytes` |
 | GR-05: Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05, A-15 | `Album.describePhoto` → `Photo.describe` | `AlbumTest.tooLongTitleKeepsOldTitle`; `PhotoTest.acceptsHundredCharacterTitle`, `acceptsFiveHundredCharacterDescription`, `rejectsTooLongDescriptionAtomically`, `acceptsEmptyTitleAndDescription`, `acceptsTitleWithMaxEmojis`, `rejectsTitleWithTooManyEmojis`, `acceptsDescriptionWithMaxEmojis`, `rejectsDescriptionWithTooManyEmojis`; `DescribePhotoUseCaseTest.rejectsTooLongTitle`, `rejectsTooLongDescription` |
 | GR-06: Albumname eindeutig, sonst nächste Zahl anhängen | A-06 | `AlbumName.madeUniqueAmong`; `CreateAlbumUseCase.execute`, `RenameAlbumUseCase.execute` | `AlbumNameTest.appendsOneToTakenName`, `usesNextFreeNumber`; `CreateAlbumUseCaseTest.appendsOneToTakenName`, `rejectsSuffixOverFiftyCharacters`; `RenameAlbumUseCaseTest.appendsOneToTakenName`, `rejectsSuffixOverFiftyCharacters` |
-| GR-07: Album löschen entfernt seine Fotos und Bildkopien | AE-03 | `Album` / Komposition; `DeleteAlbumUseCase.execute` | `DeleteAlbumUseCaseTest.deletesAlbumWithItsCopies`, `keepsEverythingWhenAlbumCannotBeDeleted` |
+| GR-07: Album löschen entfernt seine Fotos | AE-03 | `Album` / Komposition; `DeleteAlbumUseCase.execute` | `DeleteAlbumUseCaseTest.deletesAlbumWithItsCopies`, `keepsEverythingWhenAlbumCannotBeDeleted` |
 
-Fehlerfalltests prüfen den unveränderten Zustand: Albumname- und Use-Case-Tests vergleichen die gespeicherten Namen, GR-02/03 prüfen die Fotoanzahl, und die Use-Case-Tests zu abgelehnten Bildformaten bzw. zu großen Bildern prüfen Album und Bildkopien. GR-05 prüft, dass Titel und Beschreibung bei einem Fehler unverändert bleiben. Bei GR-07 lässt ein fehlgeschlagenes Löschen des Albums Album und Kopien unverändert. Das Löschen der Bildkopien liegt im Use Case, weil die Domäne keine Speicherung kennt; die Kopienverwaltung folgt NFA-04 und ADR-002.
+Die Tabelle nennt Normal-, Fehler- und Grenzfälle. Fehlerfalltests prüfen den unveränderten Zustand: Albumname- und Use-Case-Tests vergleichen die gespeicherten Namen, GR-02/03 prüfen die Fotoanzahl. `AddPhotoUseCaseTest.rejectsUnsupportedFormat` prüft die unveränderte Fotoanzahl und dass keine Bildkopie angelegt wurde; `rejectsOneByteOverFiftyMegabytes` prüft die unveränderte Fotoanzahl. GR-05 prüft, dass Titel und Beschreibung bei einem Fehler unverändert bleiben. Bei GR-07 lässt ein fehlgeschlagenes Löschen des Albums Album und Kopien unverändert. Das Löschen der Bildkopien folgt NFA-04 und ADR-002.
 
 In welcher Reihenfolge die Regeln beim Hinzufügen geprüft werden, steht in 6.1 (A-13).
 
 **Keine Geschäftsregeln:** A-02 (Systemgrenze) · A-07 und A-12 (wie und wo gespeichert wird → ADR-002) · A-08 (wie angezeigt wird) · Rückfrage vor dem Löschen (Oberfläche).
+
+**Kopien löschen:** NFA-04, ADR-002.
 
 ## 4. CRC-Karten
 
