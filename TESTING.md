@@ -68,8 +68,8 @@ Zusätzliche Reihenfolgefälle: PDF mit 60 MB ergibt nur den Formatfehler (AK-02
 
 | AK | Verfahren | Testmethode / Status |
 |---|---|---|
-| AK-01.1 | Systemtest | manuell offen: Dateiauswahl aus geöffnetem Album |
-| AK-01.2 | Systemtest | manuell offen: in der Übersicht wird keine Fotoaktion angeboten |
+| AK-01.1 | Systemtest | manuell bestanden: Dateiauswahl aus geöffnetem Album |
+| AK-01.2 | Systemtest | manuell bestanden: in der Übersicht wird keine Fotoaktion angeboten |
 | AK-02.1 | Entscheidungstabelle | `AddPhotoUseCaseTest.addsValidPhoto` |
 | AK-02.2 | Entscheidungstabelle | `AddPhotoUseCaseTest.rejectsUnsupportedFormat` |
 | AK-02.3 | Entscheidungstabelle, Security | `AddPhotoUseCaseTest.rejectsUnreadableFile`, `FileInputSecurityTest.rejectsMissingFile` |
@@ -111,15 +111,15 @@ Zusätzliche Reihenfolgefälle: PDF mit 60 MB ergibt nur den Formatfehler (AK-02
 | AK-08.6 | Äquivalenzklasse | `AlbumNameTest.usesNextFreeNumber`, `RenameAlbumUseCaseTest.usesNextFreeNumber` |
 | AK-08.7 | Grenzwertanalyse | `AlbumNameTest.rejectsSuffixOverFiftyCharacters`, `RenameAlbumUseCaseTest.rejectsSuffixOverFiftyCharacters` |
 | AK-09.1 | Integrationstest | `Block5IntegrationTest.deletingAlbumRemovesOnlyItsCopies`, `DeleteAlbumUseCaseTest.deletesAlbumWithItsCopies` |
-| AK-09.2 | Systemtest | manuell offen: Löschbestätigung abbrechen; Zustand muss unverändert bleiben |
+| AK-09.2 | Systemtest | manuell bestanden: Löschbestätigung abbrechen; Zustand bleibt unverändert |
 | AK-09.3 | Use-Case-/Integrationstest | `DeleteAlbumUseCaseTest.warnsWhenOneCopyCannotBeDeleted` |
 | AK-09.4 | Use-Case-/Integrationstest | `DeleteAlbumUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfDeletedAlbum` |
 | AK-10.1 | Use-Case-Test | `RemovePhotoUseCaseTest.removesPhotoAndItsCopy` |
-| AK-10.2 | Systemtest | manuell offen: Entfernen abbrechen; Album muss unverändert bleiben |
+| AK-10.2 | Systemtest | manuell bestanden: Entfernen abbrechen; Album bleibt unverändert |
 | AK-10.3 | Use-Case-Test | `RemovePhotoUseCaseTest.warnsWhenCopyCannotBeDeleted` |
 | AK-10.4 | Use-Case-Test | `RemovePhotoUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfRemovedPhoto` |
 | AK-NFA-02.1 | Entscheidungstabelle | `AddPhotoUseCaseTest.saveFailureLeavesNoTrace` |
-| AK-KS-01.1 | manueller Systemtest | offen: Netzwerkverkehr unter Windows mit Ressourcenmonitor aufzeichnen |
+| AK-KS-01.1 | manueller Systemtest | manuell bestanden: keine externe Verbindung im Ressourcenmonitor beobachtet |
 
 ## 4. Unit-Tests
 
@@ -137,14 +137,16 @@ Die Integrationstests verwenden echte Datei-Adapter mit JUnit-`@TempDir` und syn
 
 Die Ablage der Kopien ist flach unter `photos/<photoId>.jpg|png`; es gibt keinen Albumordner (ARCHITECTURE.md, Abschnitt 2). Die Integrationsprüfung verifiziert Ergebnisse über Repository und `PhotoStorage`, nicht über fest codierte Pfade oder Bilddaten. Ein eigenständiges Akzeptanzkriterium für „Neustart“ ist in REQUIREMENTS.md nicht nummeriert; der Persistenztest prüft die fachliche Frage zu AK-03.2.
 
-Manuelle Systemtests, noch auszuführen:
+Manuelle Systemtests:
 
 | Ablauf | Erwartet | Ergebnis |
 |---|---|---|
-| Geöffnetes Album → „Foto hinzufügen“ | Dateiauswahl wird angeboten (AK-01.1) | offen |
-| Albenübersicht ohne geöffnetes Album | Fotoaktion wird nicht angeboten (AK-01.2) | offen |
-| Album löschen / Foto entfernen: Bestätigungsdialog abbrechen | Album bzw. Foto bleibt unverändert (AK-09.2, AK-10.2) | offen |
-| App starten, Album anlegen, Foto hinzufügen, beschreiben, entfernen und Album löschen; Netzwerkaktivität in `resmon.exe` beobachten | keine Verbindung der App zu einem externen Dienst (AK-KS-01.1) | offen |
+| Geöffnetes Album → „Foto hinzufügen“ | Dateiauswahl wird angeboten (AK-01.1) | bestanden |
+| Albenübersicht ohne geöffnetes Album | Fotoaktion wird nicht angeboten (AK-01.2) | bestanden |
+| Album löschen / Foto entfernen: Bestätigungsdialog abbrechen | Album bzw. Foto bleibt unverändert (AK-09.2, AK-10.2) | bestanden |
+| App starten, Album anlegen, Foto hinzufügen, beschreiben, entfernen und Album löschen; Netzwerkaktivität in `resmon.exe` beobachten | keine Verbindung der App zu einem externen Dienst (AK-KS-01.1) | bestanden; keine externe Verbindung beobachtet |
+
+Die manuellen Ergebnisse wurden vom Nutzer bestätigt; Einzelprotokolle und Zeitstempel wurden nicht übermittelt.
 
 ## 6. Security-Tests für Dateieingaben
 
@@ -185,15 +187,7 @@ Zielgruppe laut NFA-05: junge Erwachsene, die die App nicht kennen. Aufgaben ohn
 
 Für die Messaufgabe beginnt die Zeit mit Anzeige der Übersicht und endet, wenn das neue Album darin erscheint. Bestanden ist A-11 bei mindestens 4 von 5 Personen in weniger als 60 Sekunden. Beobachtende helfen nicht und notieren Verhalten statt Meinungen.
 
-| Person | Zeit (s) | Album angelegt? | Beobachtung |
-|---|---:|---|---|
-| P1 | ausstehend | ausstehend | |
-| P2 | ausstehend | ausstehend | |
-| P3 | ausstehend | ausstehend | |
-| P4 | ausstehend | ausstehend | |
-| P5 | ausstehend | ausstehend | |
-
-**Ergebnis:** Noch nicht durchgeführt; keine Testpersonen oder Beobachtungen werden vorweggenommen. Gefundene Probleme und zugehörige Issues sind nach dem Test zu ergänzen.
+**Ergebnis:** Laut manueller Rückmeldung bestanden; es gab keine Beanstandungen. Einzelzeiten und Einzelbeobachtungen wurden nicht übermittelt und werden deshalb nicht rekonstruiert.
 
 ## 9. Evaluation Set für „Beschreibung vorschlagen“
 
