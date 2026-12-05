@@ -66,7 +66,7 @@ class AddPhotoUseCaseTest {
     }
 
     @Test
-    @DisplayName("AK-02.1: gültiges JPEG unter 50 MB wird gespeichert und als Kopie abgelegt")
+    @DisplayName("AK-02.1 / AK-03.1: gültiges JPEG wird gespeichert und als Kopie abgelegt")
     void addsValidPhoto() {
         Result<?> result = useCase.execute(albumId, STRAND);
 

@@ -96,6 +96,29 @@ class CreateAlbumUseCaseTest {
     }
 
     @Test
+    @DisplayName("AK-06.6: ein schon vorhandener Name wird ohne Beachtung der Großschreibung erkannt")
+    void comparesTakenNameIgnoringCase() {
+        saveAlbum("Urlaub");
+
+        Result<AlbumId> result = useCase.execute("urlaub");
+
+        assertTrue(result.isOk());
+        assertTrue(savedNames().contains("urlaub 1"));
+    }
+
+    @Test
+    @DisplayName("AK-06.7: „Urlaub 1“ bekommt bei einer Kollision den Zusatz „ 1“")
+    void appendsSuffixToEnteredName() {
+        saveAlbum("Urlaub");
+        saveAlbum("Urlaub 1");
+
+        Result<AlbumId> result = useCase.execute("Urlaub 1");
+
+        assertTrue(result.isOk());
+        assertTrue(savedNames().contains("Urlaub 1 1"));
+    }
+
+    @Test
     @DisplayName("AK-06.8: der Use Case übergibt alle vorhandenen Namen; nächste freie Zahl")
     void usesNextFreeNumberAmongAllAlbums() {
         saveAlbum("Urlaub");
@@ -106,6 +129,20 @@ class CreateAlbumUseCaseTest {
         assertTrue(result.isOk());
         assertTrue(savedNames().contains("Urlaub 2"));
         assertEquals(5, repository.size());
+    }
+
+    @Test
+    @DisplayName("AK-06.9: 48 Zeichen plus „ 1“ ergeben den erlaubten Grenzwert 50")
+    void acceptsSuffixAtFiftyCharacterLimit() {
+        String fortyEight = "n".repeat(48);
+        repository = new InMemoryAlbumRepository();
+        useCase = new CreateAlbumUseCase(repository);
+        saveAlbum(fortyEight);
+
+        Result<AlbumId> result = useCase.execute(fortyEight);
+
+        assertTrue(result.isOk());
+        assertTrue(savedNames().contains(fortyEight + " 1"));
     }
 
     @Test

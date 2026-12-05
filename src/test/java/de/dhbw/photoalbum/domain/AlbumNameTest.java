@@ -18,6 +18,19 @@ class AlbumNameTest {
     }
 
     @Test
+    @DisplayName("A-04: ein Zeichen ist die kürzeste gültige Namenslänge")
+    void acceptsOneCharacter() {
+        assertEquals("x", new AlbumName("x").value());
+    }
+
+    @Test
+    @DisplayName("A-04: 49 Zeichen sind gültig")
+    void acceptsFortyNineCharacters() {
+        String fortyNine = "a".repeat(49);
+        assertEquals(fortyNine, new AlbumName(fortyNine).value());
+    }
+
+    @Test
     @DisplayName("AK-06.3: genau 50 Zeichen sind erlaubt")
     void acceptsFiftyCharacters() {
         String fifty = "a".repeat(50);

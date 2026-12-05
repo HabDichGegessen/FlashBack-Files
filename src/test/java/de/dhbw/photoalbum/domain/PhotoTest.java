@@ -116,4 +116,19 @@ class PhotoTest {
         assertEquals("", photo.title());
         assertEquals("", photo.description());
     }
+
+    @Test
+    @DisplayName("AK-05.1 / A-15: Titel und Beschreibung mit 1, 99 bzw. 499 Zeichen sind gültig")
+    void acceptsValuesInsideTitleAndDescriptionBoundaries() {
+        Photo shortest = new Photo(PhotoId.newId(), hash(2), ImageFormat.JPEG, 1_000);
+        shortest.describe("t", "d");
+
+        Photo belowMaximum = new Photo(PhotoId.newId(), hash(3), ImageFormat.JPEG, 1_000);
+        belowMaximum.describe("t".repeat(99), "d".repeat(499));
+
+        assertEquals(1, shortest.title().length());
+        assertEquals(1, shortest.description().length());
+        assertEquals(99, belowMaximum.title().length());
+        assertEquals(499, belowMaximum.description().length());
+    }
 }
