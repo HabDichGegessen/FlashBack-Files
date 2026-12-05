@@ -96,7 +96,7 @@ Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruch
 | AK-02.7 | Fehler | Äquivalenzklasse, Security | `PhotoTest.rejectsUnknownFormat`, `FileInputSecurityTest.rejectsGifFile` |
 | AK-02.8 | Fehler | Entscheidungstabelle | `PhotoTest.reportsFormatBeforeSize`, `AddPhotoUseCaseTest.reportsFormatBeforeSize` |
 | AK-03.1 | Normal | Entscheidungstabelle | `AddPhotoUseCaseTest.addsValidPhoto` |
-| AK-03.2 | Fehler | Entscheidungstabelle, Integration | `AlbumTest.rejectsDuplicateContent`, `Block5IntegrationTest.duplicateIsDetectedAfterRestart` |
+| AK-03.2 | Fehler | Entscheidungstabelle, Integration | `AlbumTest.rejectsDuplicateContent`, `AlbumPersistenceIntegrationTest.duplicateIsDetectedAfterRestart` |
 | AK-03.3 | Normal | Äquivalenzklasse | `AlbumTest.allowsSameContentInOtherAlbum`, `AddPhotoUseCaseTest.allowsSamePhotoInOtherAlbum` |
 | AK-03.4 | Fehler | Entscheidungstabelle | `FileImageInspectorTest.hashDependsOnContentOnly`, `AddPhotoUseCaseTest.rejectsDuplicateWithOtherFileName` |
 | AK-04.1 | Normal | Äquivalenzklasse | `AlbumTest.addsPhotoAtTheEnd`, `AddPhotoUseCaseTest.addsValidPhoto` |
@@ -127,7 +127,7 @@ Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruch
 | AK-08.5 | Normal | Äquivalenzklasse | `AlbumNameTest.renameToOwnNameKeepsName`, `RenameAlbumUseCaseTest.renameToOwnNameKeepsName` |
 | AK-08.6 | Normal | Äquivalenzklasse | `AlbumNameTest.usesNextFreeNumber`, `RenameAlbumUseCaseTest.usesNextFreeNumber` |
 | AK-08.7 | Fehler | Grenzwertanalyse | `AlbumNameTest.rejectsSuffixOverFiftyCharacters`, `RenameAlbumUseCaseTest.rejectsSuffixOverFiftyCharacters` |
-| AK-09.1 | Normal | Integrationstest | `Block5IntegrationTest.deletingAlbumRemovesOnlyItsCopies`, `DeleteAlbumUseCaseTest.deletesAlbumWithItsCopies` |
+| AK-09.1 | Normal | Integrationstest | `AlbumPersistenceIntegrationTest.deletingAlbumRemovesOnlyItsCopies`, `DeleteAlbumUseCaseTest.deletesAlbumWithItsCopies` |
 | AK-09.2 | Abbruch | Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
 | AK-09.3 | Fehler | Use-Case-Test | `DeleteAlbumUseCaseTest.warnsWhenOneCopyCannotBeDeleted` |
 | AK-09.4 | Fehler | Use-Case-Test | `DeleteAlbumUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfDeletedAlbum` |
@@ -148,9 +148,9 @@ Die Integrationstests verwenden echte Datei-Adapter mit JUnit-`@TempDir` und syn
 
 | Fachliche Frage | Methode | Prüfergebnis |
 |---|---|---|
-| Bleiben Albumname, zwei Fotos, Titel und Bildkopien nach erneutem Erzeugen der Adapter erhalten? | `Block5IntegrationTest.albumAndCopiesSurviveRestart` | Persistierte Metadaten und lesbare Kopien nach Neustart |
-| Wird gleicher Bildinhalt nach einem Neustart weiter als Duplikat erkannt? | `Block5IntegrationTest.duplicateIsDetectedAfterRestart` | `DUPLICATE_PHOTO`, ein Foto gespeichert |
-| Werden beim Löschen von Album A nur dessen Kopien entfernt, während Album B und dessen Kopien erhalten bleiben? | `Block5IntegrationTest.deletingAlbumRemovesOnlyItsCopies` | Album A fehlt; Album B und dessen Kopien bleiben lesbar |
+| Bleiben Albumnamen, Fotos, Beschreibungen und Bildkopien nach erneutem Erzeugen der Adapter erhalten? | `AlbumPersistenceIntegrationTest.albumAndCopiesSurviveRestart` | Persistierte Metadaten und lesbare Kopien nach Neustart |
+| Wird gleicher Bildinhalt nach einem Neustart weiter als Duplikat erkannt? | `AlbumPersistenceIntegrationTest.duplicateIsDetectedAfterRestart` | `DUPLICATE_PHOTO`, ein Foto gespeichert |
+| Werden beim Löschen von Album A nur dessen Kopien entfernt, während Album B und dessen Kopien erhalten bleiben? | `AlbumPersistenceIntegrationTest.deletingAlbumRemovesOnlyItsCopies` | Album A fehlt; Album B und dessen Kopien bleiben lesbar |
 
 Die Ablage der Kopien ist flach unter `photos/<photoId>.jpg|png`; es gibt keinen Albumordner (ARCHITECTURE.md, Abschnitt 2). Die Integrationsprüfung verifiziert Ergebnisse über Repository und `PhotoStorage`, nicht über fest codierte Pfade oder Bilddaten. Ein eigenständiges Akzeptanzkriterium für „Neustart“ ist in REQUIREMENTS.md nicht nummeriert; der Persistenztest prüft die fachliche Frage zu AK-03.2.
 
