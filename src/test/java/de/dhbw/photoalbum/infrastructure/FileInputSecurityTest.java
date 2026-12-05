@@ -79,6 +79,16 @@ class FileInputSecurityTest {
     }
 
     @Test
+    @DisplayName("AK-02.2: leere Datei wird abgelehnt; Album und Ablage bleiben unverändert")
+    void rejectsEmptyFile() throws IOException {
+        Path emptyFile = Files.createFile(dir.resolve("empty.jpg"));
+
+        assertRejected(emptyFile, Reason.FORMAT_NOT_SUPPORTED);
+        assertTrue(Files.exists(emptyFile));
+        assertEquals(0, Files.size(emptyFile));
+    }
+
+    @Test
     @DisplayName("AK-02.7: GIF-Datei wird abgelehnt; Album und Ablage bleiben unverändert")
     void rejectsGifFile() throws Exception {
         assertRejected(resource("unsupported.gif"), Reason.FORMAT_NOT_SUPPORTED);
