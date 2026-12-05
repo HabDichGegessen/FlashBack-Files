@@ -8,6 +8,7 @@ import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.AlbumName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -96,6 +97,31 @@ class CreateAlbumUseCaseTest {
     }
 
     @Test
+    @Tag("normal")
+    @DisplayName("AK-06.6: ein schon vorhandener Name wird ohne Beachtung der Großschreibung erkannt")
+    void comparesTakenNameIgnoringCase() {
+        saveAlbum("Urlaub");
+
+        Result<AlbumId> result = useCase.execute("urlaub");
+
+        assertTrue(result.isOk());
+        assertTrue(savedNames().contains("urlaub 1"));
+    }
+
+    @Test
+    @Tag("normal")
+    @DisplayName("AK-06.7: „Urlaub 1“ bekommt bei einer Kollision den Zusatz „ 1“")
+    void appendsSuffixToEnteredName() {
+        saveAlbum("Urlaub");
+        saveAlbum("Urlaub 1");
+
+        Result<AlbumId> result = useCase.execute("Urlaub 1");
+
+        assertTrue(result.isOk());
+        assertTrue(savedNames().contains("Urlaub 1 1"));
+    }
+
+    @Test
     @DisplayName("AK-06.8: der Use Case übergibt alle vorhandenen Namen; nächste freie Zahl")
     void usesNextFreeNumberAmongAllAlbums() {
         saveAlbum("Urlaub");
@@ -109,6 +135,22 @@ class CreateAlbumUseCaseTest {
     }
 
     @Test
+    @Tag("grenze")
+    @DisplayName("AK-06.9: 48 Zeichen plus „ 1“ ergeben den erlaubten Grenzwert 50")
+    void acceptsSuffixAtFiftyCharacterLimit() {
+        String fortyEight = "n".repeat(48);
+        repository = new InMemoryAlbumRepository();
+        useCase = new CreateAlbumUseCase(repository);
+        saveAlbum(fortyEight);
+
+        Result<AlbumId> result = useCase.execute(fortyEight);
+
+        assertTrue(result.isOk());
+        assertTrue(savedNames().contains(fortyEight + " 1"));
+    }
+
+    @Test
+    @Tag("fehler")
     @DisplayName("AK-06.10: 49 Zeichen + „ 1“ wären zu lang; abgelehnt, weiter 2 Alben")
     void rejectsSuffixOverFiftyCharacters() {
         String fortyNine = "n".repeat(49);
