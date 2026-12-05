@@ -1,0 +1,251 @@
+# Testkonzept – Photo Album
+
+Dieses Dokument beschreibt die Teststrategie und die Umsetzung der Akzeptanzkriterien aus [REQUIREMENTS.md](REQUIREMENTS.md). Die KI-Funktion ist gemäß [ARCHITECTURE.md, Abschnitt 11](ARCHITECTURE.md#11-ki-komponente) nur entworfen und nicht implementiert.
+
+## 1. Teststrategie
+
+| Stufe | Zweck und Umfang |
+|---|---|
+| Unit | Domänenregeln und Use Cases ohne Oberfläche oder Dateisystem; Fakes `InMemoryAlbumRepository`, `FakeImageInspector` und `FakePhotoStorage` (ADR-001). Regeltests sollen unter 30 Sekunden laufen (NFA-03). |
+| Integration | Use Cases mit den echten Datei-Adaptern in isolierten `@TempDir`-Verzeichnissen. |
+| System | App-Abläufe über die Oberfläche; manuell und mit Beobachtungen protokolliert. |
+| Abnahme | Akzeptanzkriterien gegen die fachlichen Abläufe prüfen. |
+
+Verwendet werden JUnit 5 und JaCoCo; Voraussetzung ist JDK 21 mit `JAVA_HOME` auf dieses JDK. Die komplette Testsuite samt Coverage-Bericht läuft mit:
+
+```sh
+./mvnw verify
+```
+
+Unter Windows lautet der entsprechende Befehl `.\mvnw.cmd verify`. Der JaCoCo-Bericht liegt nach erfolgreichem `verify` unter `target/site/jacoco/index.html`. Jeder automatisierte Akzeptanztest nennt seine AK-ID im Testnamen oder in `@DisplayName`; Fehlerfälle prüfen zusätzlich den unveränderten gespeicherten Zustand.
+
+## 2. Blackbox-Verfahren
+
+### 2.1 Äquivalenzklassen und Grenzwertanalyse
+
+Die Längen werden nach dem Entfernen der Leerzeichen am Rand gezählt. Emojis zählen gemäß A-04/A-15 als ein Zeichen. Bei doppelten Albumnamen wird „ 1“ bzw. die nächste freie Zahl angehängt; wird dadurch die Obergrenze überschritten, wird abgelehnt (A-06).
+
+**Äquivalenzklassen für Albumnamen** (FA-06, FA-08; A-04, A-06)
+
+| Klasse | Beschreibung | Repräsentant | Erwartetes Ergebnis | Testmethode |
+|---|---|---|---|---|
+| ÄK1 gültig | 1–50 Zeichen | `Urlaub 2026` | Name wird akzeptiert | `AlbumNameTest.acceptsOneCharacter`, `AlbumNameTest.acceptsFiftyCharacters` |
+| ÄK2 ungültig | leer | `""` | abgelehnt; kein Album gespeichert | `AlbumNameTest.rejectsBlankName` |
+| ÄK3 ungültig | nur Leerzeichen | `" "` | abgelehnt; kein Album gespeichert | `AlbumNameTest.rejectsBlankName` |
+| ÄK4 ungültig | mehr als 50 Zeichen | 51 × `a` | abgelehnt; Zustand unverändert | `AlbumNameTest.rejectsFiftyOneCharacters` |
+| ÄK5 ungültig | `null` | `null` | abgelehnt, kein Absturz | `AlbumNameTest.rejectsNull` |
+| ÄK6 gültig | Leerzeichen am Rand | `" Party "` | wird als `Party` gespeichert | `AlbumNameTest.stripsSurroundingWhitespace` |
+| ÄK7 gültig | Emoji im Namen | `Urlaub 🏖️` | akzeptiert; Emoji zählt als ein Zeichen | `AlbumNameTest.countsEmojiAsOneCharacter` |
+| ÄK8 gültig | Name ist bereits vergeben | `Urlaub`, `urlaub`, `Urlaub 1` | Zahl wird eindeutig ergänzt; Groß-/Kleinschreibung wird ignoriert | `AlbumNameTest.appendsOneToTakenName`, `comparesIgnoringCase`, `appendsToEnteredName`, `usesNextFreeNumber`; entsprechende Tests in `CreateAlbumUseCaseTest` und `RenameAlbumUseCaseTest` |
+| ÄK9 gültig | Umbenennen in den eigenen Namen | `Urlaub` → `Urlaub` | Name bleibt unverändert | `AlbumNameTest.renameToOwnNameKeepsName`, `RenameAlbumUseCaseTest.renameToOwnNameKeepsName` |
+
+**Grenzwerte**
+
+| Regel | Grenze/Werte | Erwartetes Ergebnis | Testmethode |
+|---|---|---|---|
+| Albumname | 0 (leer oder nur Leerzeichen) | abgelehnt, kein Album gespeichert | `AlbumNameTest.rejectsBlankName`, `CreateAlbumUseCaseTest.rejectsBlankName` |
+| Albumname | 1 | gültig | `AlbumNameTest.acceptsOneCharacter` |
+| Albumname | 49 | gültig | `AlbumNameTest.acceptsFortyNineCharacters` |
+| Albumname | 50 | gültig | `AlbumNameTest.acceptsFiftyCharacters` |
+| Albumname | 51 | abgelehnt; Zustand unverändert | `AlbumNameTest.rejectsFiftyOneCharacters`, `CreateAlbumUseCaseTest.rejectsFiftyOneCharacters` |
+| Albumname | `" Party "`; Emoji | getrimmt gültig; Emoji zählt als ein Zeichen | `AlbumNameTest.stripsSurroundingWhitespace`, `AlbumNameTest.countsEmojiAsOneCharacter` |
+| Albumname doppelt | 48 Zeichen + „ 1“ = 50 | angelegt | `AlbumNameTest.acceptsSuffixUpToFiftyCharacters`, `CreateAlbumUseCaseTest.acceptsSuffixAtFiftyCharacterLimit` |
+| Albumname doppelt | 49 Zeichen + „ 1“ = 51 | abgelehnt; gespeicherte Namen unverändert | `AlbumNameTest.rejectsSuffixOverFiftyCharacters`, `CreateAlbumUseCaseTest.rejectsSuffixOverFiftyCharacters` |
+| Albumname doppelt | gleiche Schreibweise, andere Groß-/Kleinschreibung, Zahl im Namen, nächste freie Zahl | eindeutiger Name gemäß A-06 | `AlbumNameTest.comparesIgnoringCase`, `AlbumNameTest.appendsToEnteredName`, `AlbumNameTest.usesNextFreeNumber`, entsprechende Tests in `CreateAlbumUseCaseTest` |
+| Fotos je Album | 99 → 100 | das 100. Foto wird angenommen | `AlbumTest.acceptsHundredthPhoto`, `AddPhotoUseCaseTest.acceptsHundredthPhoto` |
+| Fotos je Album | 100 → 101 | abgelehnt; Album bleibt bei 100 | `AlbumTest.rejectsHundredAndFirstPhoto`, `AddPhotoUseCaseTest.rejectsWhenAlbumIsFull` |
+| Titel | 0, 1, 99, 100 Zeichen | gültig; optionaler leerer Titel bleibt leer | `PhotoTest.acceptsEmptyTitleAndDescription`, `PhotoTest.acceptsValuesInsideTitleAndDescriptionBoundaries`, `PhotoTest.acceptsHundredCharacterTitle` |
+| Titel | 101 Zeichen | abgelehnt; alter Titel bleibt erhalten | `PhotoTest.rejectsTitleWithTooManyEmojis`, `AlbumTest.tooLongTitleKeepsOldTitle` |
+| Beschreibung | 0, 1, 499, 500 Zeichen | gültig; Titel bleibt unverändert | `PhotoTest.acceptsEmptyTitleAndDescription`, `PhotoTest.acceptsValuesInsideTitleAndDescriptionBoundaries`, `PhotoTest.acceptsFiveHundredCharacterDescription` |
+| Beschreibung | 501 Zeichen | abgelehnt; vorheriger Titel und Beschreibung bleiben erhalten | `PhotoTest.rejectsTooLongDescriptionAtomically`, `DescribePhotoUseCaseTest.rejectsTooLongDescription` |
+
+### 2.2 Entscheidungstabelle „Foto hinzufügen“
+
+Die Bedingungen werden in der Reihenfolge aus A-13 geprüft. Nur der erste Fehler wird gemeldet. „–“ bedeutet, dass die Prüfung nach einem vorherigen Fehler nicht mehr stattfindet.
+
+| Bedingung/Ergebnis | R1 | R2 | R3 | R4 | R5 | R6 | R7 |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Datei lesbar | Nein | Ja | Ja | Ja | Ja | Ja | Ja |
+| Format JPEG/PNG | – | Nein | Ja | Ja | Ja | Ja | Ja |
+| höchstens 50 MB | – | – | Nein | Ja | Ja | Ja | Ja |
+| Inhalt noch nicht im Album | – | – | – | Nein | Ja | Ja | Ja |
+| Album hat weniger als 100 Fotos | – | – | – | – | Nein | Ja | Ja |
+| Speichern klappt | – | – | – | – | – | Nein | Ja |
+| Keine Bildkopie bleibt nach fehlgeschlagenem Speichern übrig (ADR-003) | – | – | – | – | – | Ja | – |
+| Ergebnis | nicht lesbar | Formatfehler | zu groß | Duplikat | Album voll | Speicherfehler | Foto hinzugefügt |
+| Album unverändert | Ja | Ja | Ja | Ja | Ja | Ja | – |
+| Testmethode | `rejectsUnreadableFile` | `rejectsUnsupportedFormat` | `rejectsOneByteOverFiftyMegabytes` | `rejectsDuplicateWithOtherFileName` | `rejectsWhenAlbumIsFull` | `saveFailureLeavesNoTrace` | `addsValidPhoto` |
+| AK | AK-02.3 | AK-02.2, AK-02.4, AK-02.7 | AK-02.6 | AK-03.2, AK-03.4 | AK-04.3 | AK-NFA-02.1 | AK-02.1, AK-03.1, AK-04.1 |
+
+Zusätzliche Reihenfolgefälle: PDF mit 60 MB ergibt nur den Formatfehler (AK-02.8); bei vollem Album mit Duplikat wird nur das Duplikat gemeldet (A-13). Siehe `AddPhotoUseCaseTest.reportsFormatBeforeSize` und `AddPhotoUseCaseTest.reportsDuplicateBeforeFullAlbum`.
+
+## 3. Traceability: Akzeptanzkriterium → Test
+
+Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruchfall. Manuelle Ergebnisse gelten erst als dokumentiert, wenn ein Protokoll mit Datum, Tester:in und Commit-Version vorliegt.
+
+| AK | Art | Verfahren | Testmethode / Status |
+|---|---|---|---|
+| AK-01.1 | Normal | Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
+| AK-01.2 | Fehler | Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
+| AK-02.1 | Normal | Entscheidungstabelle | `AddPhotoUseCaseTest.addsValidPhoto` |
+| AK-02.2 | Fehler | Entscheidungstabelle | `AddPhotoUseCaseTest.rejectsUnsupportedFormat` |
+| AK-02.3 | Fehler | Entscheidungstabelle, Security | `AddPhotoUseCaseTest.rejectsUnreadableFile`, `FileInputSecurityTest.rejectsMissingFile` |
+| AK-02.4 | Fehler | Entscheidungstabelle, Security | `FileImageInspectorTest.textFileWithJpgExtensionIsUnknown`, `FileInputSecurityTest.rejectsTextRenamedAsJpg` |
+| AK-02.5 | Grenze | Grenzwertanalyse | `AddPhotoUseCaseTest.acceptsExactlyFiftyMegabytes`, `PhotoTest.acceptsExactlyMaxSize` |
+| AK-02.6 | Grenze | Grenzwertanalyse, Security | `AddPhotoUseCaseTest.rejectsOneByteOverFiftyMegabytes`, `FileInputSecurityTest.rejectsSparsePngOverMaximumSize` |
+| AK-02.7 | Fehler | Äquivalenzklasse, Security | `PhotoTest.rejectsUnknownFormat`, `FileInputSecurityTest.rejectsGifFile` |
+| AK-02.8 | Fehler | Entscheidungstabelle | `PhotoTest.reportsFormatBeforeSize`, `AddPhotoUseCaseTest.reportsFormatBeforeSize` |
+| AK-03.1 | Normal | Entscheidungstabelle | `AddPhotoUseCaseTest.addsValidPhoto` |
+| AK-03.2 | Fehler | Entscheidungstabelle, Integration | `AlbumTest.rejectsDuplicateContent`, `AlbumPersistenceIntegrationTest.duplicateIsDetectedAfterRestart` |
+| AK-03.3 | Normal | Äquivalenzklasse | `AlbumTest.allowsSameContentInOtherAlbum`, `AddPhotoUseCaseTest.allowsSamePhotoInOtherAlbum` |
+| AK-03.4 | Fehler | Entscheidungstabelle | `FileImageInspectorTest.hashDependsOnContentOnly`, `AddPhotoUseCaseTest.rejectsDuplicateWithOtherFileName` |
+| AK-04.1 | Normal | Äquivalenzklasse | `AlbumTest.addsPhotoAtTheEnd`, `AddPhotoUseCaseTest.addsValidPhoto` |
+| AK-04.2 | Grenze | Grenzwertanalyse | `AlbumTest.acceptsHundredthPhoto`, `AddPhotoUseCaseTest.acceptsHundredthPhoto` |
+| AK-04.3 | Fehler | Grenzwertanalyse | `AlbumTest.rejectsHundredAndFirstPhoto`, `AddPhotoUseCaseTest.rejectsWhenAlbumIsFull` |
+| AK-05.1 | Normal | Äquivalenzklasse | `DescribePhotoUseCaseTest.storesTitle` |
+| AK-05.2 | Grenze | Grenzwertanalyse | `PhotoTest.acceptsHundredCharacterTitle`, `DescribePhotoUseCaseTest.acceptsTitleWithMaxLength` |
+| AK-05.3 | Fehler | Grenzwertanalyse | `PhotoTest.rejectsTitleWithTooManyEmojis`, `DescribePhotoUseCaseTest.rejectsTooLongTitle` |
+| AK-05.4 | Grenze | Äquivalenzklasse | `PhotoTest.acceptsEmptyTitleAndDescription`, `DescribePhotoUseCaseTest.clearsTitleAndDescription` |
+| AK-05.5 | Grenze | Grenzwertanalyse | `PhotoTest.acceptsFiveHundredCharacterDescription`, `DescribePhotoUseCaseTest.acceptsDescriptionWithMaxLength` |
+| AK-05.6 | Fehler | Grenzwertanalyse | `PhotoTest.rejectsTooLongDescriptionAtomically`, `DescribePhotoUseCaseTest.rejectsTooLongDescription` |
+| AK-06.1 | Normal | Äquivalenzklasse | `CreateAlbumUseCaseTest.createsAlbum`, `ShowAlbumUseCaseTest.listsAllAlbums` |
+| AK-06.2 | Fehler | Äquivalenzklasse | `AlbumNameTest.rejectsBlankName`, `CreateAlbumUseCaseTest.rejectsBlankName` |
+| AK-06.3 | Grenze | Grenzwertanalyse | `AlbumNameTest.acceptsFiftyCharacters`, `CreateAlbumUseCaseTest.acceptsFiftyCharacters` |
+| AK-06.4 | Fehler | Grenzwertanalyse | `AlbumNameTest.rejectsFiftyOneCharacters`, `CreateAlbumUseCaseTest.rejectsFiftyOneCharacters` |
+| AK-06.5 | Normal | Äquivalenzklasse | `AlbumNameTest.appendsOneToTakenName`, `CreateAlbumUseCaseTest.appendsOneToTakenName` |
+| AK-06.6 | Normal | Äquivalenzklasse | `AlbumNameTest.comparesIgnoringCase`, `CreateAlbumUseCaseTest.comparesTakenNameIgnoringCase` |
+| AK-06.7 | Normal | Äquivalenzklasse | `AlbumNameTest.appendsToEnteredName`, `CreateAlbumUseCaseTest.appendsSuffixToEnteredName` |
+| AK-06.8 | Normal | Äquivalenzklasse | `AlbumNameTest.usesNextFreeNumber`, `CreateAlbumUseCaseTest.usesNextFreeNumberAmongAllAlbums` |
+| AK-06.9 | Grenze | Grenzwertanalyse | `AlbumNameTest.acceptsSuffixUpToFiftyCharacters`, `CreateAlbumUseCaseTest.acceptsSuffixAtFiftyCharacterLimit` |
+| AK-06.10 | Fehler | Grenzwertanalyse | `AlbumNameTest.rejectsSuffixOverFiftyCharacters`, `CreateAlbumUseCaseTest.rejectsSuffixOverFiftyCharacters` |
+| AK-07.1 | Normal | System-/Use-Case-Test | `ShowAlbumUseCaseTest.opensAlbumWithAllPhotos` |
+| AK-07.2 | Fehler | System-/Use-Case-Test | `ShowAlbumUseCaseTest.unreadablePhotoGetsHint` |
+| AK-08.1 | Normal | Äquivalenzklasse | `RenameAlbumUseCaseTest.renamesAlbum`, `AlbumTest.renameKeepsPhotos` |
+| AK-08.2 | Fehler | Äquivalenzklasse | `AlbumNameTest.rejectsBlankName`, `RenameAlbumUseCaseTest.rejectsBlankName` |
+| AK-08.3 | Fehler | Grenzwertanalyse | `AlbumNameTest.rejectsFiftyOneCharacters`, `RenameAlbumUseCaseTest.rejectsFiftyOneCharacters` |
+| AK-08.4 | Normal | Äquivalenzklasse | `AlbumNameTest.appendsOneToTakenName`, `RenameAlbumUseCaseTest.appendsOneToTakenName` |
+| AK-08.5 | Normal | Äquivalenzklasse | `AlbumNameTest.renameToOwnNameKeepsName`, `RenameAlbumUseCaseTest.renameToOwnNameKeepsName` |
+| AK-08.6 | Normal | Äquivalenzklasse | `AlbumNameTest.usesNextFreeNumber`, `RenameAlbumUseCaseTest.usesNextFreeNumber` |
+| AK-08.7 | Fehler | Grenzwertanalyse | `AlbumNameTest.rejectsSuffixOverFiftyCharacters`, `RenameAlbumUseCaseTest.rejectsSuffixOverFiftyCharacters` |
+| AK-09.1 | Normal | Integrationstest | `AlbumPersistenceIntegrationTest.deletingAlbumRemovesOnlyItsCopies`, `DeleteAlbumUseCaseTest.deletesAlbumWithItsCopies` |
+| AK-09.2 | Abbruch | Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
+| AK-09.3 | Fehler | Use-Case-Test | `DeleteAlbumUseCaseTest.warnsWhenOneCopyCannotBeDeleted` |
+| AK-09.4 | Fehler | Use-Case-Test | `DeleteAlbumUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfDeletedAlbum` |
+| AK-10.1 | Normal | Use-Case-Test | `RemovePhotoUseCaseTest.removesPhotoAndItsCopy` |
+| AK-10.2 | Abbruch | Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
+| AK-10.3 | Fehler | Use-Case-Test | `RemovePhotoUseCaseTest.warnsWhenCopyCannotBeDeleted` |
+| AK-10.4 | Fehler | Use-Case-Test | `RemovePhotoUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfRemovedPhoto` |
+| AK-NFA-02.1 | Fehler | Entscheidungstabelle | `AddPhotoUseCaseTest.saveFailureLeavesNoTrace` |
+| AK-KS-01.1 | Normal | Manueller Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
+
+## 4. Unit-Tests
+
+Domänenregeln werden in `AlbumNameTest`, `AlbumTest` und `PhotoTest` ohne Oberfläche geprüft. Use Cases verwenden die Testadapter `InMemoryAlbumRepository`, `FakeImageInspector` und `FakePhotoStorage`; ihre Tests liegen in `src/test/java/de/dhbw/photoalbum/application/`. Ein Fehlerfall prüft sowohl den fachlichen Fehler bzw. das `Result` als auch, dass keine ungewollte Änderung gespeichert wurde. Die Testmethoden stehen vollständig in der Traceability-Tabelle in Abschnitt 3.
+
+## 5. Integrations- und Systemtests
+
+Die Integrationstests verwenden echte Datei-Adapter mit JUnit-`@TempDir` und synthetische JPEG-/PNG-Fixtures aus `src/test/resources/images/`:
+
+| Fachliche Frage | Methode | Prüfergebnis |
+|---|---|---|
+| Bleiben Albumnamen, Fotos, Beschreibungen und Bildkopien nach erneutem Erzeugen der Adapter erhalten? | `AlbumPersistenceIntegrationTest.albumAndCopiesSurviveRestart` | Persistierte Metadaten und lesbare Kopien nach Neustart |
+| Wird gleicher Bildinhalt nach einem Neustart weiter als Duplikat erkannt? | `AlbumPersistenceIntegrationTest.duplicateIsDetectedAfterRestart` | `DUPLICATE_PHOTO`, ein Foto gespeichert |
+| Werden beim Löschen von Album A nur dessen Kopien entfernt, während Album B und dessen Kopien erhalten bleiben? | `AlbumPersistenceIntegrationTest.deletingAlbumRemovesOnlyItsCopies` | Album A fehlt; Album B und dessen Kopien bleiben lesbar |
+
+Die Ablage der Kopien ist flach unter `photos/<photoId>.jpg|png`; es gibt keinen Albumordner (ARCHITECTURE.md, Abschnitt 2). Die Integrationsprüfung verifiziert Ergebnisse über Repository und `PhotoStorage`, nicht über fest codierte Pfade oder Bilddaten. Ein eigenständiges Akzeptanzkriterium für „Neustart“ ist in REQUIREMENTS.md nicht nummeriert; der Persistenztest prüft die fachliche Frage zu AK-03.2.
+
+Für AK-09.3/09.4 und AK-10.3/10.4 simulieren Use-Case-Tests einen fehlgeschlagenen Kopien-Löschvorgang mit `FakePhotoStorage` und prüfen `Result.warning` sowie die Bereinigung beim nächsten Start. Das macht den Fehlerfall deterministisch; echte Dateisystem-Berechtigungsfehler sind plattformabhängig und würden diese Fehlerreaktion nicht zuverlässig reproduzieren. Die Integrationstests decken das Löschen realer Kopien im Erfolgsfall ab.
+
+| Fachliche Frage | Methode | Prüfergebnis |
+|---|---|---|
+| Wird bei einer nicht löschbaren Kopie `Result.warning` zurückgegeben und werden die übrigen Kopien weiter gelöscht? | `DeleteAlbumUseCaseTest.warnsWhenOneCopyCannotBeDeleted`, `RemovePhotoUseCaseTest.warnsWhenCopyCannotBeDeleted` | Album/Foto wird entfernt; verbleibende Kopie wird im Ergebnis als Warnung gemeldet |
+| Wird die zurückgebliebene Kopie beim nächsten Start entfernt? | `DeleteAlbumUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `RemovePhotoUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfDeletedAlbum`, `CleanUpCopiesUseCaseTest.removesCopyOfRemovedPhoto` | verwaiste Kopien entfernt |
+
+Manuelle Systemtests:
+
+| Ablauf | Erwartet | Ergebnis | Datum | Tester:in | Commit-Version |
+|---|---|---|---|---|---|
+| Geöffnetes Album → „Foto hinzufügen“ | Dateiauswahl wird angeboten (AK-01.1) | ausstehend; Protokoll fehlt | ausstehend | ausstehend | ausstehend |
+| Albenübersicht ohne geöffnetes Album | Fotoaktion wird nicht angeboten (AK-01.2) | ausstehend; Protokoll fehlt | ausstehend | ausstehend | ausstehend |
+| Album löschen / Foto entfernen: Bestätigungsdialog abbrechen | Album bzw. Foto bleibt unverändert (AK-09.2, AK-10.2) | ausstehend; Protokoll fehlt | ausstehend | ausstehend | ausstehend |
+| App starten, Album anlegen, Foto hinzufügen, beschreiben, entfernen und Album löschen; Netzwerkaktivität in `resmon.exe` beobachten | keine Verbindung der App zu einem externen Dienst (AK-KS-01.1) | ausstehend; Protokoll fehlt | ausstehend | ausstehend | ausstehend |
+
+## 6. Security-Tests für Dateieingaben
+
+Die Tests laufen mit `FileImageInspector`, `FileAlbumRepository` und `FilePhotoStorage`. Abgelehnte Eingaben dürfen den Albumstand nicht ändern oder neue Bildkopien hinterlassen.
+
+| Eingabe | Erwartung | Testmethode |
+|---|---|---|
+| Textdatei mit Endung `.jpg` | Formatfehler; Album unverändert | `FileInputSecurityTest.rejectsTextRenamedAsJpg` |
+| leere Datei (0 Byte) | Formatfehler; Album unverändert | `FileInputSecurityTest.rejectsEmptyFile` |
+| GIF-Datei | Formatfehler; Album unverändert | `FileInputSecurityTest.rejectsGifFile` |
+| nicht vorhandene Datei | nicht lesbar; Album unverändert | `FileInputSecurityTest.rejectsMissingFile` |
+| PNG mit 50 MB + 1 Byte | zu groß; Album unverändert | `FileInputSecurityTest.rejectsSparsePngOverMaximumSize` |
+
+Die Vorschläge `.jpg` mit PNG-Inhalt, `../` und Steuerzeichen im Dateinamen sind in den Team-Unterlagen noch nicht bestätigt. Dafür werden keine Erwartungen als beschlossen dokumentiert und keine Tests angelegt, bis eine Teamentscheidung vorliegt. Der 0-Byte-Fall ist dagegen durch FA-02/AK-02.2 abgedeckt: Eine leere Datei ist kein unterstütztes Bild und wird abgelehnt.
+
+## 7. Performance (NFA-01)
+
+Ziel: Ein Album mit 100 JPEG-Fotos nach A-10 (je etwa 4 MB) ist in jeder von fünf Messungen innerhalb von höchstens 3 Sekunden vollständig angezeigt (A-09/A-14). Zu messen ist vom Klick bis zum gezeichneten letzten Foto. Die App protokolliert dafür `A-14 start` und `A-14 end` mit Album-ID, Fotoanzahl und Dauer im Logger `de.dhbw.photoalbum.ui.timing`.
+
+Referenzgerät: MacBook Pro 14" (2021, MacBookPro18,3), Apple M1 Pro (8 Kerne), 16 GB RAM, macOS 27.0.1. Jeder Durchlauf erfordert einen frisch gestarteten App-Prozess.
+
+| Durchlauf | Dauer (ms) | ≤ 3000 ms? |
+|---|---:|---|
+| 1 | ausstehend | ausstehend |
+| 2 | ausstehend | ausstehend |
+| 3 | ausstehend | ausstehend |
+| 4 | ausstehend | ausstehend |
+| 5 | ausstehend | ausstehend |
+
+**Ergebnis/Bewertung:** Noch nicht gemessen. Diese Arbeitsumgebung ist Windows; sie ersetzt das in A-14 festgelegte MacBook nicht. Das Ergebnis wird nach Ausführung auf dem Referenzgerät ergänzt. Zusätzliches Verhalten bei 1000 Fotos oder vielen Alben ist außerhalb der NFA und wird getrennt notiert.
+
+## 8. Usability-Test (NFA-05)
+
+Zielgruppe laut NFA-05: junge Erwachsene, die die App nicht kennen. Aufgaben ohne Anleitung:
+
+1. Bei leerer Albenübersicht ein Album „Urlaub“ anlegen (NFA-Messaufgabe).
+2. Das neu angelegte Album öffnen (Beobachtungsaufgabe).
+3. Zur Albenübersicht zurückkehren (Beobachtungsaufgabe).
+
+Für die Messaufgabe beginnt die Zeit mit Anzeige der Übersicht und endet, wenn das neue Album darin erscheint. Bestanden ist A-11 bei mindestens 4 von 5 Personen in weniger als 60 Sekunden. Beobachtende helfen nicht und notieren Verhalten statt Meinungen.
+
+**Ergebnis:** Ausstehend. Das Protokoll benötigt fünf Einzelzeiten, ob das Album jeweils angelegt wurde, Beobachtungen und drei erfasste Probleme mit Issue-Referenzen. Bis mindestens vier von fünf Zeiten unter 60 Sekunden belegt sind, wird NFA-05 nicht als bestanden gewertet.
+
+| Person | Zeit (s) | Album angelegt? | Beobachtung |
+|---|---:|---|---|
+| P1 | ausstehend | ausstehend | ausstehend |
+| P2 | ausstehend | ausstehend | ausstehend |
+| P3 | ausstehend | ausstehend | ausstehend |
+| P4 | ausstehend | ausstehend | ausstehend |
+| P5 | ausstehend | ausstehend | ausstehend |
+
+| Problem | Priorität | Issue |
+|---|---|---|
+| ausstehend | ausstehend | ausstehend |
+| ausstehend | ausstehend | ausstehend |
+| ausstehend | ausstehend | ausstehend |
+
+## 9. Evaluation Set für „Beschreibung vorschlagen“
+
+Die Funktion ist nur entworfen und nicht implementiert. `eval/describe-photo/cases.yml` enthält zehn Referenzfälle mit Eingabe-Szenario, erwartetem Verhalten und Pass/Fail-Kriterien. Die Fälle stützen sich auf ARCHITECTURE.md Abschnitt 11 und KS-02/KS-03. Fälle mit zusätzlicher Datenschutz-/URL-Guardrail sind als Vorschläge gekennzeichnet; sie sind keine neue Produktanforderung, bis das Team sie beschließt. Die Szenarien spezifizieren synthetische Bild-Fixtures; deren Bilddateien sind vor einer tatsächlichen Evaluation noch bereitzustellen. Reale erkennbare Personen sind nicht erforderlich.
+
+Die Suite ist ein späteres manuelles/modelbasiertes Evaluationsset, keine automatisierte Prüfung der nicht implementierten Funktion. Änderungen an Prompt oder Modell müssen mit denselben Fällen verglichen werden; Metadaten dürfen nicht an das Modell gehen und Ausgaben über `Photo.MAX_DESCRIPTION_LENGTH` dürfen keinen Vorschlag ergeben.
+
+## 10. Coverage und Mutation
+
+JaCoCo-Bericht und Klassen-/Branch-Coverage entstehen mit `.\mvnw.cmd verify`; HTML-Bericht: `target/site/jacoco/index.html`. Die drei Klassen mit der niedrigsten Branch-Coverage nach dem aktuellen vollständigen Lauf stehen unten. Bei gleicher Coverage sind weitere Klassen mit 0 % als Gleichstand genannt.
+
+| Mutation in `Album.addPhoto` | Beobachteter fehlschlagender Test |
+|---|---|
+| `>=` wird zu `>` | `AlbumTest.rejectsHundredAndFirstPhoto` und `AddPhotoUseCaseTest.rejectsWhenAlbumIsFull` |
+| Duplikatprüfung wird entfernt | `AlbumTest.rejectsDuplicateContent` und `AddPhotoUseCaseTest.rejectsDuplicateWithOtherFileName` |
+| Kapazitäts- und Duplikatprüfung werden vertauscht | `AlbumTest.reportsDuplicateBeforeFullAlbum` und `AddPhotoUseCaseTest.reportsDuplicateBeforeFullAlbum` |
+
+Die drei Mutationen wurden laut PR-Review am 05.12.2026 ausgeführt; die jeweils genannten Tests schlugen fehl.
+
+**Drei Klassen mit niedrigster Branch-Coverage** (JaCoCo-Lauf mit 161 Tests; Gleichstand bei 0 %):
+
+1. `AlbumView` – 0/37 Branches (0 %)
+2. `AlbumOverview` – 0/19 Branches (0 %)
+3. `AlbumNameDialog` – 0/4 Branches (0 %; gleichauf mit `PhotoDescriptionDialog` und `FlashbackStyle`)

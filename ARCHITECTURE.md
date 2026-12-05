@@ -96,18 +96,21 @@ Hier stehen nur Ports, die gebaut werden; der entworfene Port DescriptionSuggest
 | ein Ordner je Album mit den Kopien darin | `PhotoStorage` bräuchte in jeder Methode eine `AlbumId`; das ändert die Ports aus ADR-001 und ADR-002 |
 | Datenordner im Home-Verzeichnis | kann in einem synchronisierten Ordner liegen (A-12) |
 
-## 3. Geschäftsregeln → Klasse
+## 3. Wo wohnen die Geschäftsregeln?
 
-| Regel | Quelle | Klasse | Methode |
+Die GR-IDs sind in `REQUIREMENTS.md` nicht ausgeschrieben. Diese Zuordnung verbindet GR-01 bis GR-05 aus den Domäneninvarianten mit ihren A-/AE-Quellen und ordnet die ergänzenden Regeln A-06 und AE-03 als GR-06 und GR-07 ein.
+
+| Regel | Quelle | Klasse/Methode | Test(s) |
 |---|---|---|---|
-| Albumname 1–50 Zeichen nach Trim | A-04 | `AlbumName` | `AlbumName(…)` |
-| Albumname eindeutig, sonst Zahl anhängen | A-06 | `AlbumName` | `madeUniqueAmong(…)` |
-| kein identisches Foto (gleicher SHA-256) im selben Album | A-05 | `Album` | `addPhoto` |
-| höchstens 100 Fotos je Album | AE-01 | `Album` | `addPhoto` |
-| Album löschen löscht seine Fotos mit | AE-03 | `Album` | Komposition |
-| nur JPEG und PNG | A-03 | `Photo` | `Photo(…)` |
-| höchstens 50 MB | A-01 | `Photo` | `Photo(…)` |
-| Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05, A-15 | `Photo` | `describe` |
+| GR-01: Albumname nach Trim 1–50 Zeichen | A-04 | `AlbumName` / Konstruktor | `AlbumNameTest.rejectsBlankName`, `acceptsFiftyCharacters`, `rejectsFiftyOneCharacters`, `countsEmojiAsOneCharacter`; `CreateAlbumUseCaseTest.rejectsFiftyOneCharacters`; `RenameAlbumUseCaseTest.rejectsFiftyOneCharacters` |
+| GR-02: höchstens 100 Fotos je Album | AE-01 | `Album.addPhoto` | `AlbumTest.acceptsHundredthPhoto`, `rejectsHundredAndFirstPhoto`; `AddPhotoUseCaseTest.rejectsWhenAlbumIsFull` |
+| GR-03: kein identisches Foto (gleicher SHA-256) im selben Album | A-05 | `Album.addPhoto` | `AlbumTest.rejectsDuplicateContent`, `allowsSameContentInOtherAlbum`; `AddPhotoUseCaseTest.rejectsDuplicateWithOtherFileName` |
+| GR-04: nur JPEG/PNG und höchstens 50 MB | A-03, A-01 | `Photo` / Konstruktor | `PhotoTest.rejectsUnknownFormat`, `acceptsExactlyMaxSize`, `rejectsOneByteOverMaxSize`; `AddPhotoUseCaseTest.rejectsUnsupportedFormat`, `rejectsOneByteOverFiftyMegabytes` |
+| GR-05: Titel ≤ 100, Beschreibung ≤ 500 Zeichen, beide optional | AE-02, AE-04, AE-05, A-15 | `Album.describePhoto` → `Photo.describe` | `AlbumTest.tooLongTitleKeepsOldTitle`; `PhotoTest.acceptsHundredCharacterTitle`, `acceptsFiveHundredCharacterDescription`, `rejectsTooLongDescriptionAtomically`, `acceptsEmptyTitleAndDescription`, `acceptsTitleWithMaxEmojis`, `rejectsTitleWithTooManyEmojis`, `acceptsDescriptionWithMaxEmojis`, `rejectsDescriptionWithTooManyEmojis`; `DescribePhotoUseCaseTest.rejectsTooLongTitle`, `rejectsTooLongDescription` |
+| GR-06: Albumname eindeutig, sonst nächste Zahl anhängen | A-06 | `AlbumName.madeUniqueAmong`; `CreateAlbumUseCase.execute`, `RenameAlbumUseCase.execute` | `AlbumNameTest.appendsOneToTakenName`, `usesNextFreeNumber`; `CreateAlbumUseCaseTest.appendsOneToTakenName`, `rejectsSuffixOverFiftyCharacters`; `RenameAlbumUseCaseTest.appendsOneToTakenName`, `rejectsSuffixOverFiftyCharacters` |
+| GR-07: Album löschen entfernt seine Fotos und Bildkopien | AE-03 | `Album` / Komposition; `DeleteAlbumUseCase.execute` | `DeleteAlbumUseCaseTest.deletesAlbumWithItsCopies`, `keepsEverythingWhenAlbumCannotBeDeleted` |
+
+Fehlerfalltests prüfen den unveränderten Zustand: Albumname- und Use-Case-Tests vergleichen die gespeicherten Namen, GR-02/03 prüfen die Fotoanzahl, und die Use-Case-Tests zu abgelehnten Bildformaten bzw. zu großen Bildern prüfen Album und Bildkopien. GR-05 prüft, dass Titel und Beschreibung bei einem Fehler unverändert bleiben. Bei GR-07 lässt ein fehlgeschlagenes Löschen des Albums Album und Kopien unverändert. Das Löschen der Bildkopien liegt im Use Case, weil die Domäne keine Speicherung kennt; die Kopienverwaltung folgt NFA-04 und ADR-002.
 
 In welcher Reihenfolge die Regeln beim Hinzufügen geprüft werden, steht in 6.1 (A-13).
 
