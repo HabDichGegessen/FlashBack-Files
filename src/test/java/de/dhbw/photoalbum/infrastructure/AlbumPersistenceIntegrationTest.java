@@ -2,7 +2,9 @@ package de.dhbw.photoalbum.infrastructure;
 
 import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.application.usecase.AddPhotoUseCase;
+import de.dhbw.photoalbum.application.usecase.CreateAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DeleteAlbumUseCase;
+import de.dhbw.photoalbum.application.usecase.DescribePhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.Reason;
 import de.dhbw.photoalbum.application.usecase.Result;
 import de.dhbw.photoalbum.domain.Album;
@@ -12,6 +14,7 @@ import de.dhbw.photoalbum.domain.ImageFormat;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -27,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Integration tests for real repositories and file storage, isolated in a temporary data directory. */
-class Block5IntegrationTest {
+/** Integrationstests mit echten Datei-Adaptern in einem isolierten temporären Datenordner. */
+class AlbumPersistenceIntegrationTest {
 
     @TempDir
     Path dir;
@@ -48,16 +51,23 @@ class Block5IntegrationTest {
     }
 
     @Test
-    @DisplayName("NFA-02: zwei Fotos und ihre Daten überleben einen Neustart")
+    @Tag("normal")
+    @DisplayName("#69: Albumnamen, Fotos und Beschreibungen überleben einen Neustart")
     void albumAndCopiesSurviveRestart() throws IOException, URISyntaxException {
         FileAlbumRepository repository = new FileAlbumRepository(dataDirectory());
         FilePhotoStorage storage = new FilePhotoStorage(dataDirectory());
-        Photo first = photo("Strand", ImageFormat.JPEG);
-        Photo second = photo("Sonnenuntergang", ImageFormat.PNG);
-        Album album = Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(first, second));
-        repository.save(album);
-        storage.storeCopy(first, fixture("tiny.jpg"));
-        storage.storeCopy(second, fixture("tiny.png"));
+        Result<AlbumId> createResult = new CreateAlbumUseCase(repository).execute("Urlaub");
+        assertTrue(createResult.isOk());
+        Album album = repository.findAll().get(0);
+        AddPhotoUseCase addPhoto = new AddPhotoUseCase(repository, new FileImageInspector(), storage);
+        assertTrue(addPhoto.execute(album.id(), fixture("tiny.jpg")).isOk());
+        assertTrue(addPhoto.execute(album.id(), fixture("tiny.png")).isOk());
+
+        Album withPhotos = repository.findById(album.id()).orElseThrow();
+        DescribePhotoUseCase describePhoto = new DescribePhotoUseCase(repository);
+        assertTrue(describePhoto.execute(album.id(), withPhotos.photos().get(0).id(), "Strand", "").isOk());
+        assertTrue(describePhoto.execute(
+                album.id(), withPhotos.photos().get(1).id(), "Sonnenuntergang", "").isOk());
 
         FileAlbumRepository repositoryAfterRestart = new FileAlbumRepository(dataDirectory());
         FilePhotoStorage storageAfterRestart = new FilePhotoStorage(dataDirectory());
@@ -73,6 +83,7 @@ class Block5IntegrationTest {
     }
 
     @Test
+    @Tag("fehler")
     @DisplayName("AK-03.2: gleiches Bild wird nach einem Neustart weiterhin als Duplikat erkannt")
     void duplicateIsDetectedAfterRestart() throws IOException, URISyntaxException {
         Path firstFile = fixture("tiny.jpg");
@@ -100,6 +111,7 @@ class Block5IntegrationTest {
     }
 
     @Test
+    @Tag("normal")
     @DisplayName("AK-09.1 / NFA-04: Album A wird gelöscht, Album B und dessen Kopien bleiben")
     void deletingAlbumRemovesOnlyItsCopies() throws IOException, URISyntaxException {
         FileAlbumRepository repository = new FileAlbumRepository(dataDirectory());

@@ -8,6 +8,7 @@ import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.AlbumName;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -96,6 +97,7 @@ class CreateAlbumUseCaseTest {
     }
 
     @Test
+    @Tag("normal")
     @DisplayName("AK-06.6: ein schon vorhandener Name wird ohne Beachtung der Großschreibung erkannt")
     void comparesTakenNameIgnoringCase() {
         saveAlbum("Urlaub");
@@ -107,6 +109,7 @@ class CreateAlbumUseCaseTest {
     }
 
     @Test
+    @Tag("normal")
     @DisplayName("AK-06.7: „Urlaub 1“ bekommt bei einer Kollision den Zusatz „ 1“")
     void appendsSuffixToEnteredName() {
         saveAlbum("Urlaub");
@@ -132,6 +135,7 @@ class CreateAlbumUseCaseTest {
     }
 
     @Test
+    @Tag("grenze")
     @DisplayName("AK-06.9: 48 Zeichen plus „ 1“ ergeben den erlaubten Grenzwert 50")
     void acceptsSuffixAtFiftyCharacterLimit() {
         String fortyEight = "n".repeat(48);
@@ -146,6 +150,7 @@ class CreateAlbumUseCaseTest {
     }
 
     @Test
+    @Tag("fehler")
     @DisplayName("AK-06.10: 49 Zeichen + „ 1“ wären zu lang; abgelehnt, weiter 2 Alben")
     void rejectsSuffixOverFiftyCharacters() {
         String fortyNine = "n".repeat(49);

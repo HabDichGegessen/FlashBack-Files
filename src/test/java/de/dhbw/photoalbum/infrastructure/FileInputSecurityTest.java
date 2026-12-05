@@ -13,6 +13,7 @@ import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -23,14 +24,17 @@ import java.nio.channels.FileChannel;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Defensive tests for file validation using the real image inspector, repository, and photo storage. */
+/** Prüft Dateieingaben mit echtem Bildprüfer, Repository und Bildspeicher. */
 class FileInputSecurityTest {
 
     private static final byte[] PNG_SIGNATURE = {
@@ -63,15 +67,36 @@ class FileInputSecurityTest {
         return Path.of(getClass().getResource("/security/" + name).toURI());
     }
 
-    private void assertRejected(Path input, Reason expected) {
+    private void assertRejected(Path input, Reason expected) throws IOException {
+        Map<Path, byte[]> storedBefore = snapshotStoredFiles();
+        boolean inputExisted = Files.exists(input);
+        ContentHash inputHash = inputExisted ? new FileImageInspector().sha256(input) : null;
         Result<?> result = useCase.execute(album.id(), input);
 
         assertEquals(expected, assertInstanceOf(Result.Error.class, result).reason());
         assertEquals(2, repository.findById(album.id()).orElseThrow().photoCount());
-        assertFalse(Files.exists(dir.resolve("data").resolve("photos")));
+        Map<Path, byte[]> storedAfter = snapshotStoredFiles();
+        assertEquals(storedBefore.keySet(), storedAfter.keySet());
+        storedBefore.forEach((path, bytes) -> assertArrayEquals(bytes, storedAfter.get(path)));
+        assertEquals(inputExisted, Files.exists(input));
+        if (inputHash != null) {
+            assertEquals(inputHash, new FileImageInspector().sha256(input));
+        }
+    }
+
+    private Map<Path, byte[]> snapshotStoredFiles() throws IOException {
+        Path dataDirectory = dir.resolve("data");
+        Map<Path, byte[]> snapshot = new HashMap<>();
+        try (Stream<Path> paths = Files.walk(dataDirectory)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList()) {
+                snapshot.put(dataDirectory.relativize(path), Files.readAllBytes(path));
+            }
+        }
+        return snapshot;
     }
 
     @Test
+    @Tag("fehler")
     @DisplayName("AK-02.4: Textdatei mit Endung .jpg wird abgelehnt; Album und Ablage bleiben unverändert")
     void rejectsTextRenamedAsJpg() throws Exception {
         Path disguised = Files.copy(resource("not-an-image.txt"), dir.resolve("not-an-image.jpg"));
@@ -79,6 +104,7 @@ class FileInputSecurityTest {
     }
 
     @Test
+    @Tag("fehler")
     @DisplayName("AK-02.2: leere Datei wird abgelehnt; Album und Ablage bleiben unverändert")
     void rejectsEmptyFile() throws IOException {
         Path emptyFile = Files.createFile(dir.resolve("empty.jpg"));
@@ -89,18 +115,21 @@ class FileInputSecurityTest {
     }
 
     @Test
+    @Tag("fehler")
     @DisplayName("AK-02.7: GIF-Datei wird abgelehnt; Album und Ablage bleiben unverändert")
     void rejectsGifFile() throws Exception {
         assertRejected(resource("unsupported.gif"), Reason.FORMAT_NOT_SUPPORTED);
     }
 
     @Test
+    @Tag("fehler")
     @DisplayName("AK-02.3: fehlende Datei wird abgelehnt; Album und Ablage bleiben unverändert")
-    void rejectsMissingFile() {
+    void rejectsMissingFile() throws IOException {
         assertRejected(dir.resolve("missing.jpg"), Reason.FILE_UNREADABLE);
     }
 
     @Test
+    @Tag("grenze")
     @DisplayName("AK-02.6: PNG mit 50 MB + 1 Byte wird abgelehnt; Album und Ablage bleiben unverändert")
     void rejectsSparsePngOverMaximumSize() throws IOException {
         Path input = dir.resolve("oversized.png");
