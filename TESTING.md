@@ -257,7 +257,7 @@ Stand: `main` bei Commit `db52d6b`, 168 Tests, alle grün, JaCoCo 0.8.16, erhobe
 | `Photo.describe` | `newTitle == null`, `newDescription == null` | ja: `null` statt Text | die Oberfläche übergibt immer einen Text; `null` gilt als leer |
 | `ContentHash`, Konstruktor | `hex == null`, Muster für 64 Hex-Zeichen | ja: kein gültiger Hash | `FileImageInspector` liefert immer einen gültigen SHA-256 |
 
-Die rote Zeile `AlbumName.toString` ist keine Entscheidung; sie wird in keinem Test aufgerufen. Tests für die fehlenden Zweige ergänzt die Whitebox-Prüfung (#81).
+Die rote Zeile `AlbumName.toString` ist keine Entscheidung; sie wird in keinem Test aufgerufen. Tests für die fehlenden Zweige stehen in Abschnitt 10.4.
 
 **`application`:** Die Use Cases koordinieren nur, jeder Zweig ist durchlaufen. Es fehlen drei `catch`-Blöcke: `AddPhotoUseCase` bei `UnreadableFileException` (die Datei war bei `isReadable` lesbar, beim Lesen dann nicht mehr), das Ignorieren eines Fehlers beim Zurücklöschen der Kopie und `ShowAlbumUseCase` bei einem Lesefehler. `FakeImageInspector` kann `UnreadableFileException` nicht auslösen; das ist ein seltener Zeitfall, deshalb vertretbar.
 
@@ -288,3 +288,33 @@ Stand wie 10.1 (168 Tests).
 | 3 | `AlbumNameDialog` – 0/4 (0 %; gleichauf mit `PhotoDescriptionDialog`) | `AlbumJson` – 17/26 (65 %) |
 
 Die Klassen der Oberfläche sind bewusst nicht automatisiert getestet (10.1). Die rechte Spalte zeigt, wo sich zusätzliche Tests lohnen.
+
+### 10.4 Whitebox-Prüfung der Domäne
+
+**`Album.addPhoto`** (FA-03, FA-04, A-13) hat zwei Entscheidungen, also 2 + 1 = 3 Pfade (McCabe, Block 6, Folie 8). `Objects.requireNonNull` und das `anyMatch` im Stream zählt JaCoCo nicht als eigene Zweige.
+
+| Entscheidung | ja | nein |
+|---|---|---|
+| E1 `duplicate` (gleicher `ContentHash` schon im Album) | `DuplicatePhotoException` | weiter zu E2 |
+| E2 `photos.size() >= MAX_PHOTOS` | `AlbumFullException` | Foto wird angehängt |
+
+| Pfad | E1 | E2 | Ergebnis | Test in `AlbumTest` |
+|---|---|---|---|---|
+| P1 | ja | – | Duplikat gemeldet | `rejectsDuplicateContent` (AK-03.2/03.4), `reportsDuplicateBeforeFullAlbum` (A-13) |
+| P2 | nein | ja | Album voll gemeldet | `rejectsHundredAndFirstPhoto` (AK-04.3) |
+| P3 | nein | nein | Foto hinten angehängt | `addsPhotoAtTheEnd` (AK-04.1), Grenze `acceptsHundredthPhoto` (AK-04.2) |
+
+JaCoCo zeigt für `addPhoto` 4/4 Zweige; es gab dort keinen fehlenden Zweig, also auch keinen neuen Test. Dass die Tests die Zweige nicht nur ausführen, sondern prüfen, zeigen die Mutationen in 10.2.
+
+**Weitere Methoden mit fehlenden Zweigen** (die gelben Zeilen aus 10.1). Die neuen Tests halten nur das bestehende Verhalten fest; am Produktionscode ändert sich nichts.
+
+| Methode | Zweig, der fehlte | neuer Test | Art |
+|---|---|---|---|
+| `Photo`-Konstruktor | `sizeBytes < 0` ja | `PhotoTest.rejectsNegativeSize` | Fehler |
+| `Photo.describe` | `newTitle == null` ja, `newDescription == null` ja | `PhotoTest.treatsNullTitleAndDescriptionAsEmpty` (AK-05.4) | Grenze |
+| `ContentHash`-Konstruktor | `hex == null` ja | `ContentHashTest.rejectsNull` | Fehler |
+| `ContentHash`-Konstruktor | Muster passt nicht | `ContentHashTest.rejectsSixtyThreeHexCharacters`, `rejectsNonHexCharacter` | Grenze, Fehler |
+
+Dazu kommt `ContentHashTest.normalizesUpperCaseHex` (AK-03.4, A-05): Ein Hash in Großbuchstaben wird klein gespeichert und ist gleich dem kleingeschriebenen. Sonst würde derselbe Inhalt nicht als Duplikat erkannt.
+
+Ergebnis mit 174 Tests: `domain` 140/141 Zeilen, **34/34 Zweige (100 %)**; `ContentHash` 4/4 statt 2/4. Die einzige rote Zeile bleibt `AlbumName.toString` (keine Entscheidung).
