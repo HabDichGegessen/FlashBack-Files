@@ -12,6 +12,11 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    # JavaFX nur innerhalb von 21.x aktualisieren: JavaFX 24 und neuer brauchen ein neueres JDK als Java 21,
+    # solche PRs wären in der CI jede Woche rot (Review zu #59).
+    ignore:
+      - dependency-name: org.openjfx:javafx-controls
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
