@@ -16,3 +16,5 @@ tools:
     model_id: claude-opus-5-5
     use: Coding Agent für Code, Tests, Reviews und PR-Texte (ab Block 4)
     rules: AGENTS.md
+    prompts:
+      - prompts/ui-albenuebersicht-plan.md   # AI_USAGE.md, Fall 3 (Block 4)

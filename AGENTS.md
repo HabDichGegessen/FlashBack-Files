@@ -18,7 +18,8 @@ Photo Album: Java-21-Desktop-App mit JavaFX und lokaler Datenhaltung. Anforderun
 - Jeder Grenzwert steht an genau einer Stelle (NFA-03): `Album.MAX_PHOTOS` (100), `AlbumName.MAX_LENGTH` (50), `Photo.MAX_TITLE_LENGTH` (100), `Photo.MAX_DESCRIPTION_LENGTH` (500), `Photo.MAX_SIZE_BYTES` (50 MB), `Photo.ALLOWED_FORMATS` (JPEG, PNG). Meldungen und Tests verwenden diese Konstanten statt fester Zahlen. Zeichen zählt nur `domain/Characters` (ein Emoji = ein Zeichen, A-04, A-15).
 - Prüfreihenfolge beim Hinzufügen (A-13): lesbar → JPEG/PNG → höchstens 50 MB → kein Duplikat → weniger als 100 Fotos; gemeldet wird nur der Grund der ersten fehlgeschlagenen Prüfung.
 - Use Cases geben `Result.ok`, `Result.warning(Grund)` oder `Result.error(Grund)` zurück (ADR-003) und lassen keine Exception bis zur Oberfläche durch, auch keine `StorageException` aus einem Port. Die Oberfläche zeigt nur die Meldung aus dem `Result`.
-- Alle Objekte werden in `Main` erzeugt und übergeben (Composition Root, ADR-001); kein Singleton. `ui` und `application` importieren nie aus `infrastructure`. Ausnahme bis #55: `ui/PhotoAlbumApp` verdrahtet noch selbst.
+- Alle Objekte werden in `Main` erzeugt und übergeben (Composition Root, ADR-001); kein Singleton. `ui` und `application` importieren nie aus `infrastructure` (`LayerDependencyTest`).
+- Beim Start ruft `Main` einmal `CleanUpCopiesUseCase` auf (ADR-002); er entfernt Bildkopien, die zu keinem Foto gehören.
 - Keine neuen Dependencies oder Plugins ohne ADR; alle Versionen fest (ADR-004).
 
 ## Verboten
@@ -26,10 +27,11 @@ Photo Album: Java-21-Desktop-App mit JavaFX und lokaler Datenhaltung. Anforderun
 - Löschen oder Abschwächen bestehender Tests (auch kein `@Disabled`, keine gelockerten Assertions, damit etwas grün wird).
 - Secrets, absolute Pfade, `System.exit` und `Thread.sleep` in Produktionscode.
 - **Projektspezifisch:**
-  1. **Originaldateien der Nutzerin nie verändern, verschieben oder löschen** (A-02). Kein `Files.delete`, `Files.move` oder Schreibzugriff auf einen Pfad, den die Nutzerin ausgewählt hat. „Foto entfernen“ nimmt das Foto nur aus dem Album (FA-10); gelöscht werden nur die eigenen Kopien im Anwendungsordner (A-07, A-12).
+  1. **Originaldateien der Nutzer:in nie verändern, verschieben oder löschen** (A-02). Kein `Files.delete`, `Files.move` oder Schreibzugriff auf einen Pfad, den die Nutzer:in ausgewählt hat. „Foto entfernen“ nimmt das Foto nur aus dem Album (FA-10); gelöscht werden nur die eigenen Kopien im Anwendungsordner (A-07, A-12).
   2. **Nichts entscheiden, was nicht festgelegt ist.** Was nicht in REQUIREMENTS.md, ARCHITECTURE.md oder einem ADR steht, wird nicht im Code entschieden, sondern als Frage im Issue oder PR gestellt.
   3. **IDs und Akzeptanzkriterien nie ändern, um Code passend zu machen.** Keine FA-, AK-, AE- oder A-Nummer umnummerieren oder löschen, keinen Grenzwert ändern; bei Widerspruch zwischen Code und AK gilt das AK.
   4. **Format und Duplikat nur aus dem Dateiinhalt bestimmen, nie aus Dateiname oder Endung.** `Photo.hash()` ist der SHA-256 über den Inhalt (A-05, AK-03.4), das `ImageFormat` kommt aus der Dateisignatur (AK-02.4). Nie `Photo.hash()` oder das Format aus dem Dateinamen ableiten.
+  5. **Die KI-Funktion „Beschreibung vorschlagen“ ist nur entworfen** (Won't, ARCHITECTURE.md Abschnitt 11): keine Klassen dafür anlegen, auch nicht `SuggestDescriptionUseCase`, `DescriptionSuggester` oder `LlmDescriptionSuggester` aus dem Klassendiagramm.
 
 ## Kennzeichnung von KI-PRs
 - Jeder PR mit KI-Anteil bekommt das Label `ai-assisted`; im PR-Text steht, welches Werkzeug was gemacht hat und was ein Mensch geändert oder geprüft hat.
