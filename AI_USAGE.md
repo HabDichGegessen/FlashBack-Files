@@ -49,3 +49,14 @@ Dokumentation unseres KI-Einsatzes nach Projektbeschreibung, Abschnitt 13.
 | 3 | Regel | Alle Grenzwerte als Konstanten in `Album` und `Photo` zeigen, nicht nur `MAX_DESCRIPTION_LENGTH`. | übernommen | Zeigt NFA-03 (jeder Grenzwert an genau einer Stelle) direkt im Klassendiagramm. |
 | 4 | Kopplung | Erzeugen und Prüfen des `Photo` aus `AddPhotoUseCase` in eine eigene Klasse (z. B. `PhotoFactory`) auslagern, weil der Use Case 5 Abhängigkeiten hat. | verworfen | `AddPhotoUseCase` koordiniert nur; jede Prüfung liegt schon in `Photo` und `Album`, jede Speicherung hinter einem Port (ARCHITECTURE.md, Abschnitt 4). Eine eigene Klasse brächte eine Klasse mehr, ohne eine Regel zu verlagern; eine Factory haben wir in Abschnitt 7 und ADR-001 bewusst verworfen. |
 | 5 | Konsistenz | In Abschnitt 2 den Port `DescriptionSuggester` (nur Entwurf) ergänzen und `SuggestDescriptionUseCase` bei `PhotoStorage` nennen. | verworfen | Abschnitt 2 beschreibt die Ports, die gebaut werden. Die KI-Komponente ist nur entworfen (Won't) und steht vollständig in Abschnitt 11 und im Klassendiagramm; eine Zeile in Abschnitt 2 würde einen Port neben die gebauten stellen, den es im Code nicht geben wird. |
+
+## Fall 4 · Block 5 · Testfälle aus Akzeptanzkriterien
+
+| Feld | Inhalt |
+|---|---|
+| Aufgabe/Ziel | Aus den Grenzwerten, der Prüfreihenfolge A-13 und den AK zu Album-/Fotoregeln sinnvolle JUnit-Tests ableiten. |
+| Werkzeug | GitHub Copilot (Coding-Agent-Unterstützung in dieser Arbeitssitzung); als Kontext dienten die Anforderungen, die vorhandenen Domänen-/Use-Case-Klassen und ihre Tests. |
+| Ergebnis | Ergänzt wurden Tests für Albumname-Grenzen, Fototext-Grenzen, doppelte Albumnamen, persistente Duplikaterkennung nach Neustart, Löschen selektiver Bildkopien und Dateieingabe-Prüfungen mit den realen Adaptern. Die Zuordnung steht in `TESTING.md`, Abschnitt 3. |
+| Kritische Bewertung | Jeder Test wurde gegen die AK-ID und den betroffenen Vertrag geprüft. Bei Fehlerfällen prüfen die Tests zusätzlich `Result`/Exception, Albumzustand und – soweit betroffen – das Fehlen einer Bildkopie. Die vier zusätzlichen Eingabevorschläge `.jpg` mit PNG-Inhalt, 0 Byte, `../` und Steuerzeichen wurden nicht als Anforderungen angenommen, weil die Teamdateien dafür keine Freigabe enthalten. |
+| Verworfenes Beispiel | Ein naheliegender Test für AK-02.8 prüft nur `assertFalse(result.isOk())`. Er wurde verworfen: Auch eine Meldung „Datei zu groß“ würde ihn bestehen lassen, obwohl A-13 bei einer 60-MB-PDF zuerst das Format beanstandet. `AddPhotoUseCaseTest.reportsFormatBeforeSize` prüft stattdessen `Reason.FORMAT_NOT_SUPPORTED` und den unveränderten Albumstand. |
+| Entscheidung | Die übernommenen Tests benennen die AK-ID und prüfen die fachlich entscheidende Ausgabe. Die verworfene Variante bleibt hier als Beispiel für eine zu schwache Assertion dokumentiert. |
