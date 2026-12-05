@@ -14,6 +14,6 @@ Relevante Änderungen am Photo Album, nach Keep a Changelog. Ein Release wird er
 
 ### Bekannte Einschränkungen
 - Performance-Messung NFA-01 ist noch auf dem in A-14 festgelegten MacBook durchzuführen.
-- Usability-Test NFA-05 mit fünf Personen ist noch durchzuführen.
+- Usability-Test NFA-05 wurde laut manueller Rückmeldung bestanden; Einzelzeiten wurden nicht dokumentiert.
 - Die vier markierten Vorschläge für zusätzliche Dateieingabe-Tests sind noch nicht vom Team bestätigt.
 - Die KI-Funktion ist nur entworfen und nicht implementiert.
