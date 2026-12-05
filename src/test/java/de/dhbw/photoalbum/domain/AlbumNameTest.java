@@ -1,6 +1,7 @@
 package de.dhbw.photoalbum.domain;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
@@ -18,6 +19,22 @@ class AlbumNameTest {
     }
 
     @Test
+    @Tag("grenze")
+    @DisplayName("A-04: ein Zeichen ist die kürzeste gültige Namenslänge")
+    void acceptsOneCharacter() {
+        assertEquals("x", new AlbumName("x").value());
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("A-04: 49 Zeichen sind gültig")
+    void acceptsFortyNineCharacters() {
+        String fortyNine = "a".repeat(49);
+        assertEquals(fortyNine, new AlbumName(fortyNine).value());
+    }
+
+    @Test
+    @Tag("grenze")
     @DisplayName("AK-06.3: genau 50 Zeichen sind erlaubt")
     void acceptsFiftyCharacters() {
         String fifty = "a".repeat(50);
@@ -25,6 +42,7 @@ class AlbumNameTest {
     }
 
     @Test
+    @Tag("fehler")
     @DisplayName("AK-06.4 / AK-08.3: 51 Zeichen werden abgelehnt")
     void rejectsFiftyOneCharacters() {
         var e = assertThrows(InvalidAlbumNameException.class, () -> new AlbumName("a".repeat(51)));
@@ -46,6 +64,7 @@ class AlbumNameTest {
     }
 
     @Test
+    @Tag("grenze")
     @DisplayName("A-04: ein Emoji zählt als ein Zeichen")
     void countsEmojiAsOneCharacter() {
         String family = "👨‍👩‍👧"; // 👨‍👩‍👧
