@@ -74,6 +74,18 @@ Die App speichert Alben und Bildkopien in einem lokalen, nicht synchronisierten 
 
 Darin liegen `albums/` (eine JSON-Datei je Album) und `photos/` (die Bildkopien). Wer neu anfangen will, löscht den Ordner bei geschlossener App.
 
+## Versionen
+
+Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): `MAJOR.MINOR.PATCH`. `PATCH` steigt bei Fehlerbehebungen, `MINOR` bei neuen Funktionen, `MAJOR` bei Änderungen, die bestehende Daten oder Abläufe brechen. Solange die Version mit `0.` beginnt, ist die App in Entwicklung und kann sich noch grundlegend ändern.
+
+- Jedes Release bekommt einen Tag `vMAJOR.MINOR.PATCH` auf `main` und ein GitHub Release mit dem Text aus dem Changelog.
+- Was sich je Version geändert hat und welche Einschränkungen bekannt sind, steht in [`CHANGELOG.md`](CHANGELOG.md) (Format „Keep a Changelog“).
+- Die Tags `block-1`, `block-2`, … markieren nur das Ende eines Blocks und sind keine Releases.
+
+| Version | Inhalt |
+|---|---|
+| `v0.1.0` | erster lauffähiger Kern: Alben und Fotos verwalten (FA-01 bis FA-10) |
+
 ## Git Hooks einrichten
 
 Damit nicht versehentlich direkt auf `main` committet oder gepusht wird, nutzen wir eigene Git Hooks.
