@@ -44,30 +44,31 @@ Quelle: Block 6, Folie 11 (wörtlich).
 | ID | was ändert sich | Status | Quelle |
 |---|---|---|---|
 | 1.2 Systemgrenze | Schnittstelle „App ↔ eigene Ablage“ („eine eigene Kopie jeder Bilddatei je Album“) und Begründung „Eigene Kopie je Album“: Jede Bilddatei liegt nur einmal in der Ablage. Das Kontextdiagramm (`docs/design/kontextdiagramm.svg`, Beschriftung „Kopie je Album“) ist ebenfalls betroffen. | geändert | CR-1.1 |
-| 2.1 Use-Case-Diagramm | neue Use Cases UC-08 bis UC-11 (3.2); das Diagramm (`docs/design/use-case-diagramm.svg`) und der Satz „UC-01 bis UC-07“ sind betroffen | geändert | CR-1.1 bis CR-1.4 |
-| UC-04 Album löschen | Fotos, die auch in einem anderen Album liegen, bleiben dort erhalten; offen, siehe F-02 | geändert | CR-1.2 |
-| UC-06 Foto entfernen | das Foto bleibt in anderen Alben unverändert; offen, siehe F-01 | geändert | CR-1.2 |
-| AE-03 | „löscht die enthaltenen Fotos mit“ gilt nicht mehr für Fotos, die auch in einem anderen Album liegen; für Fotos nur in diesem Album offen, siehe F-02 | geändert | CR-1.2 |
-| A-05 | „Dasselbe Foto darf in verschiedenen Alben liegen“ heißt künftig: ein gemeinsames Foto mit einer Datei, einem Titel und einer Beschreibung, nicht eine eigene Kopie je Album. Ob dieselbe Datei beim erneuten Hinzufügen zum vorhandenen Foto wird, ist offen, siehe F-03 | geändert | CR-1.1 |
+| 2.1 Use-Case-Diagramm | neue Use Cases UC-08, UC-10 und UC-11 (3.2); das Diagramm (`docs/design/use-case-diagramm.svg`) und der Satz „UC-01 bis UC-07“ sind betroffen | geändert | CR-1.1 bis CR-1.4 |
+| UC-04 Album löschen | Fotos, die auch in einem anderen Album liegen, bleiben dort erhalten; Fotos, die danach in keinem Album mehr liegen, werden mitgelöscht (A-17) | geändert | CR-1.2 · A-17 |
+| UC-06 Foto entfernen | das Foto bleibt in anderen Alben unverändert; liegt es danach in keinem Album mehr, wird es endgültig gelöscht (A-17) | geändert | CR-1.2 · A-17 |
+| AE-03 | „löscht die enthaltenen Fotos mit“ gilt nur noch für Fotos, die danach in keinem Album mehr liegen (A-17); Fotos, die auch in einem anderen Album liegen, bleiben dort | geändert | CR-1.2 · A-17 |
+| A-05 | „Dasselbe Foto darf in verschiedenen Alben liegen“ heißt künftig: ein gemeinsames Foto mit einer Datei, einem Titel und einer Beschreibung, nicht eine eigene Kopie je Album. Wird dieselbe Datei über „Foto hinzufügen“ in ein weiteres Album gelegt, wird das vorhandene Foto aufgenommen (A-18) | geändert | CR-1.1 · A-18 |
 | A-07 | Die eigene Kopie je Album entfällt; die Datei wird nur einmal gespeichert | entfällt | CR-1.1 |
 | A-12 | Spalte „betrifft“ verweist auf A-07, das entfällt | geändert | CR-1.1 |
 | FA-05 | Wortlaut bleibt; Titel und Beschreibung gelten künftig in allen Alben, in denen das Foto liegt (AK-05.7) | geändert | CR-1.1 |
-| FA-09 | „zusammen mit den enthaltenen Fotos zu löschen“: Fotos, die auch in einem anderen Album liegen, bleiben dort unverändert; für Fotos nur in diesem Album offen, siehe F-02 | geändert | CR-1.2 |
-| FA-10 | wird ergänzt: Andere Alben, in denen das Foto liegt, bleiben unverändert. Was mit einem Foto geschieht, das danach in keinem Album mehr liegt, ist offen, siehe F-01 | geändert | CR-1.2 |
+| FA-09 | neuer Wortlaut: „Das System muss der Nutzer:in die Möglichkeit bieten, ein Album nach einer Bestätigungsabfrage zu löschen. Fotos, die danach in keinem Album mehr liegen, muss das System dabei endgültig löschen; Fotos, die auch in einem anderen Album liegen, müssen dort unverändert bleiben.“ | geändert | CR-1.2 · A-17 |
+| FA-10 | neuer Wortlaut: „Das System muss der Nutzer:in die Möglichkeit bieten, ein Foto nach einer Bestätigungsabfrage aus dem geöffneten Album zu entfernen. Liegt das Foto danach in keinem Album mehr, muss das System es endgültig löschen; andere Alben, in denen das Foto liegt, müssen unverändert bleiben.“ | geändert | CR-1.2 · A-17 |
 | NFA-03 | Die Aufzählung der Grenzwerte wird um die Anzahl der Tags je Foto (5) und die Länge eines Tags (1–20 Zeichen) erweitert | geändert | CR-1.3 |
-| NFA-04 | gilt zusätzlich für das endgültige Löschen eines Fotos (FA-12). Ob das Entfernen aus dem letzten Album Bilddaten löscht, ist offen, siehe F-01 | geändert | CR-1.2 |
+| NFA-04 | Wortlaut bleibt: Bilddaten, die nur zu dem gelöschten Album oder entfernten Foto gehören, werden gelöscht; das sind nach A-17 die Fotos, die danach in keinem Album mehr liegen. Bilddaten eines Fotos, das noch in einem anderen Album liegt, bleiben | geändert (Bedeutung) | CR-1.2 · A-17 |
 | KS-01 | Die Aufzählung „Bilddaten, Metadaten, Titel oder Beschreibungen“ wird um Tags ergänzt, damit Tags wie Titel und Beschreibung erfasst sind | geändert | CR-1.3 |
 | Abschnitt 8 Traceability | neue Zeilen für FA-11 bis FA-15 | geändert | CR-1.1 bis CR-1.4 |
-| UC-08 bis UC-11 | neue Use Cases (3.2) | neu | CR-1.1 bis CR-1.4 |
-| FA-11 bis FA-15 | neue funktionale Anforderungen (3.3) | neu | CR-1.1 bis CR-1.4 |
-| AK-05.7, AK-09.5, AK-10.5, AK-11.x, AK-13.x, AK-14.x, AK-15.x | neue Akzeptanzkriterien (3.4) | neu | CR-1.1 bis CR-1.4 |
+| A-17 bis A-21 | Teamentscheidungen zu CR-1 (Abschnitt 4) | neu | CR-1.2 bis CR-1.4 |
+| UC-08, UC-10, UC-11 | neue Use Cases (3.2); UC-09 entfällt (A-17) | neu | CR-1.1 bis CR-1.4 |
+| FA-11, FA-13 bis FA-15 | neue funktionale Anforderungen (3.3); FA-12 entfällt (A-17) | neu | CR-1.1 bis CR-1.4 |
+| AK-03.5, AK-05.7, AK-09.5, AK-09.6, AK-10.5, AK-10.6, AK-11.x, AK-13.x, AK-14.x, AK-15.x | neue Akzeptanzkriterien (3.4) | neu | CR-1.1 bis CR-1.4 · A-17 bis A-21 |
 
 ### 3.2 Neue Use Cases
 
 | ID | Use Case | Ziel der Nutzer:in | FA | Quelle |
 |---|---|---|---|---|
 | UC-08 | Foto in weiteres Album aufnehmen | ein vorhandenes Foto zusätzlich in einem anderen Album wiederfinden | FA-11 | CR-1.1 |
-| UC-09 | Foto endgültig löschen | ein Foto, das in keinem Album mehr liegt, vollständig loswerden | FA-12 | CR-1.2 |
+| UC-09 | ~~Foto endgültig löschen~~ – entfällt: Ein Foto, das in keinem Album mehr liegt, wird beim Entfernen bzw. Album-Löschen mit der bestehenden Rückfrage gelöscht (A-17, UC-04, UC-06) | – | – | CR-1.2 · A-17 |
 | UC-10 | Fotos taggen | einem Foto Tags zuweisen und wieder entfernen | FA-13 · FA-14 | CR-1.3 |
 | UC-11 | Fotos nach Tag filtern | in einem Album nur die Fotos mit einem Tag sehen | FA-15 | CR-1.4 |
 
@@ -78,14 +79,20 @@ Nach der SOPHIST-Satzschablone, nächste freie Nummer nach FA-10.
 | ID | Anforderung | Verbindlichkeit | Kategorie | Herkunft | Stakeholder |
 |---|---|---|---|---|---|
 | FA-11 | Das System muss der Nutzer:in die Möglichkeit bieten, ein Foto, das bereits in einem Album liegt, zusätzlich in ein weiteres Album aufzunehmen, ohne die Bilddatei ein zweites Mal zu speichern. Für das weitere Album gelten FA-03 und FA-04. | muss | Use Case | UC-08 · CR-1.1 | S2 · S1 |
-| FA-12 | Das System muss der Nutzer:in die Möglichkeit bieten, ein Foto, das in keinem Album mehr liegt, nach einer Bestätigungsabfrage endgültig zu löschen. | muss | Use Case | UC-09 · CR-1.2 | S2 · S1 · S4 |
-| FA-13 | Das System muss der Nutzer:in die Möglichkeit bieten, einem Foto bis zu 5 Tags mit je 1–20 Zeichen zuzuweisen. Ein Tag darf je Foto nur einmal vorkommen; Groß- und Kleinschreibung werden dabei nicht unterschieden. Verstößt eine Zuweisung dagegen, muss das System sie ablehnen, den Grund anzeigen und das Foto unverändert lassen. | muss | Geschäftsregel | UC-10 · CR-1.3 | S2 · S1 |
+| FA-12 | entfällt; geht nach A-17 in FA-09 und FA-10 auf (neuer Wortlaut in 3.1). Die Nummer wird nicht neu vergeben. | – | – | CR-1.2 · A-17 | – |
+| FA-13 | Das System muss der Nutzer:in die Möglichkeit bieten, einem Foto bis zu 5 Tags mit je 1–20 Zeichen zuzuweisen. Ein Tag darf je Foto nur einmal vorkommen; Groß- und Kleinschreibung werden dabei nicht unterschieden. Leerzeichen am Anfang und Ende werden entfernt; ein Emoji zählt als ein Zeichen (A-19). Verstößt eine Zuweisung dagegen, muss das System sie ablehnen, den Grund anzeigen und das Foto unverändert lassen. | muss | Geschäftsregel | UC-10 · CR-1.3 · A-19 | S2 · S1 |
 | FA-14 | Das System muss der Nutzer:in die Möglichkeit bieten, einen Tag von einem Foto zu entfernen. | muss | Use Case | UC-10 · CR-1.3 | S2 · S1 |
-| FA-15 | Das System muss der Nutzer:in die Möglichkeit bieten, die Fotos des geöffneten Albums nach einem Tag zu filtern; dabei muss das System die Anzahl der Fotos im geöffneten Album anzeigen, die den Tag tragen. | muss | Use Case | UC-11 · CR-1.4 | S2 · S1 |
+| FA-15 | Das System muss der Nutzer:in die Möglichkeit bieten, die Fotos des geöffneten Albums nach einem Tag zu filtern; dabei muss das System die Anzahl der Fotos im geöffneten Album anzeigen, die den Tag tragen. Der Tag wird aus den Tags der Fotos des geöffneten Albums gewählt, Groß- und Kleinschreibung werden nicht unterschieden; die Auswahl „Alle“ hebt den Filter auf (A-20, A-21). | muss | Use Case | UC-11 · CR-1.4 · A-20 · A-21 | S2 · S1 |
 
 ### 3.4 Neue Akzeptanzkriterien
 
-Format wie in REQUIREMENTS.md, Abschnitt 6. AK, die von einer offenen Frage abhängen, sind nur vermerkt.
+Format wie in REQUIREMENTS.md, Abschnitt 6. Die Teamentscheidungen A-17 bis A-21 (Abschnitt 4) sind eingearbeitet.
+
+**FA-03 · Dieselbe Datei in einem weiteren Album (A-18)**
+
+| ID | Art | Given | When | Then |
+|---|---|---|---|---|
+| AK-03.5 | Normal | Foto X mit Titel „Strand“ liegt in Album A; Album B ist geöffnet | Nutzer:in fügt über „Foto hinzufügen“ eine Datei mit demselben Inhalt wie Foto X hinzu | Album B enthält Foto X mit Titel „Strand“; in der Ablage liegt die Bilddatei von Foto X genau einmal |
 
 **FA-05 · Titel und Beschreibung gehören zum Foto (CR-1.1)**
 
@@ -98,16 +105,14 @@ Format wie in REQUIREMENTS.md, Abschnitt 6. AK, die von einer offenen Frage abh�
 | ID | Art | Given | When | Then |
 |---|---|---|---|---|
 | AK-09.5 | Normal | Foto X mit Titel „Strand“ liegt in Album A und Album B | Nutzer:in wählt bei Album A „Löschen“ und bestätigt die Rückfrage | Album A ist gelöscht; Album B enthält Foto X weiter mit Titel „Strand“ |
-
-Fotos, die nur in Album A liegen: offen, siehe F-02.
+| AK-09.6 | Normal | Album A enthält Foto X und Foto Y; Foto X liegt auch in Album B, Foto Y nur in Album A | Nutzer:in wählt bei Album A „Löschen“ und bestätigt die Rückfrage | Album A ist gelöscht; Foto Y ist endgültig gelöscht, in der Ablage liegen keine Bilddaten von Foto Y mehr; Album B enthält Foto X unverändert |
 
 **FA-10 · Foto entfernen (CR-1.2)**
 
 | ID | Art | Given | When | Then |
 |---|---|---|---|---|
 | AK-10.5 | Normal | Foto X mit Titel „Strand“ liegt in Album A und Album B; Album A ist geöffnet | Nutzer:in entfernt Foto X und bestätigt die Rückfrage | Album A enthält Foto X nicht mehr; Album B enthält Foto X weiter mit Titel „Strand“ |
-
-Foto liegt danach in keinem Album mehr: offen, siehe F-01.
+| AK-10.6 | Normal | Foto X liegt nur in Album A; Album A ist geöffnet | Nutzer:in entfernt Foto X und bestätigt die Rückfrage | Album A enthält Foto X nicht mehr; Foto X ist endgültig gelöscht, in der Ablage liegen keine Bilddaten von Foto X mehr |
 
 **FA-11 · Foto in weiteres Album aufnehmen**
 
@@ -119,11 +124,11 @@ Foto liegt danach in keinem Album mehr: offen, siehe F-01.
 | AK-11.4 | Fehler | Foto X liegt in Album A und Album B | Nutzer:in nimmt Foto X erneut in Album B auf | abgelehnt; Hinweis, dass das Foto schon im Album ist; Anzahl in Album B unverändert |
 | AK-11.5 | Normal | Foto X mit Titel „Strand“ und Beschreibung „Sommer“ liegt in Album A | Nutzer:in nimmt Foto X in Album B auf | Foto X hat in Album B den Titel „Strand“ und die Beschreibung „Sommer“ |
 
-Dieselbe Datei über „Foto hinzufügen“ in ein weiteres Album: offen, siehe F-03.
+Dieselbe Datei über „Foto hinzufügen“ in ein weiteres Album: AK-03.5 (A-18).
 
-**FA-12 · Foto endgültig löschen**
+**FA-12 · entfällt (A-17)**
 
-AK-12.x: offen, siehe F-01 und F-04.
+Keine eigenen AK; das endgültige Löschen eines Fotos ohne Album prüfen AK-09.6 und AK-10.6.
 
 **FA-13 · Tags zuweisen**
 
@@ -138,8 +143,11 @@ AK-12.x: offen, siehe F-01 und F-04.
 | AK-13.7 | Fehler | Foto A ohne Tags | Nutzer:in weist einen leeren Tag (0 Zeichen) zu | abgelehnt; Hinweis, dass der Tag nicht leer sein darf; Foto A hat weiter keine Tags |
 | AK-13.8 | Fehler | Foto A mit dem Tag „Strand“ | Nutzer:in weist den Tag „strand“ zu | abgelehnt; Hinweis, dass das Foto den Tag schon hat; Foto A hat weiter nur den Tag „Strand“ |
 | AK-13.9 | Normal | Foto A mit dem Tag „Strand“; Foto B ohne Tags | Nutzer:in weist Foto B den Tag „Strand“ zu | Foto B hat den Tag „Strand“; Foto A ist unverändert |
-
-Tag nur aus Leerzeichen: offen, siehe F-05. Emoji in Tags: offen, siehe F-06.
+| AK-13.10 | Normal | Foto A ohne Tags | Nutzer:in weist den Tag „ Strand “ (mit Leerzeichen am Rand) zu | Foto A hat den Tag „Strand“ |
+| AK-13.11 | Fehler | Foto A ohne Tags | Nutzer:in weist einen Tag zu, der nur aus Leerzeichen besteht | abgelehnt; Hinweis, dass der Tag nicht leer sein darf; Foto A hat weiter keine Tags |
+| AK-13.12 | Grenze | Foto A ohne Tags | Nutzer:in weist einen Tag aus genau 20 Emojis zu | Foto A hat diesen Tag |
+| AK-13.13 | Grenze | Foto A ohne Tags | Nutzer:in weist einen Tag aus 21 Emojis zu | abgelehnt; Hinweis, dass der Tag zu lang ist; Foto A hat weiter keine Tags |
+| AK-13.14 | Normal | Foto X ohne Tags liegt in Album A und Album B | Nutzer:in weist Foto X in Album A den Tag „Strand“ zu | Foto X hat auch in Album B den Tag „Strand“ |
 
 **FA-14 · Tag entfernen**
 
@@ -157,17 +165,20 @@ Fehlerfall: CR-1.3 nennt keinen fachlichen Ablehnungsgrund; ein gescheitertes Sp
 |---|---|---|---|---|
 | AK-15.1 | Normal | Album A mit 3 Fotos ist geöffnet; 2 davon haben den Tag „Strand“ | Nutzer:in filtert nach „Strand“ | die 2 Fotos mit dem Tag werden angezeigt; Anzahl der Treffer: 2 |
 | AK-15.2 | Grenze | Album A mit 3 Fotos ist geöffnet; alle 3 haben den Tag „Strand“ | Nutzer:in filtert nach „Strand“ | alle 3 Fotos werden angezeigt; Anzahl der Treffer: 3 |
-| AK-15.3 | Grenze | Album A mit 2 Fotos ist geöffnet, eines davon mit dem Tag „Strand“; Album B enthält ein weiteres Foto mit dem Tag „Strand“ | Nutzer:in filtert in Album A nach „Strand“ | nur das Foto aus Album A wird angezeigt; Anzahl der Treffer: 1 |
+| AK-15.3 | Normal | Album A mit 2 Fotos ist geöffnet, eines davon mit dem Tag „Strand“; Album B enthält ein weiteres Foto mit dem Tag „Strand“ | Nutzer:in filtert in Album A nach „Strand“ | nur das Foto aus Album A wird angezeigt; Anzahl der Treffer: 1 |
+| AK-15.4 | Normal | Album A mit 3 Fotos ist geöffnet; Foto 1 hat den Tag „Strand“, Foto 2 den Tag „strand“, Foto 3 keinen Tag | Nutzer:in filtert nach „Strand“ | Foto 1 und Foto 2 werden angezeigt; Anzahl der Treffer: 2 |
+| AK-15.5 | Normal | Album A mit 3 Fotos ist geöffnet; Foto 1 hat den Tag „Strand“, Foto 2 den Tag „Berg“, Foto 3 keinen Tag; Album B enthält ein Foto mit dem Tag „Ski“ | Nutzer:in öffnet die Auswahl des Filters | zur Auswahl stehen „Alle“, „Berg“ und „Strand“, nicht „Ski“ |
+| AK-15.6 | Normal | Album A mit 3 Fotos ist geöffnet und nach „Strand“ gefiltert, 1 Treffer | Nutzer:in wählt im Filter „Alle“ | alle 3 Fotos werden angezeigt |
 
-Filter mit anderer Groß-/Kleinschreibung: offen, siehe F-07. Kein Treffer und Filter aufheben: offen, siehe F-08.
+Weil der Tag aus den vorhandenen Tags des Albums gewählt wird, gibt es keinen Filter ohne Treffer (A-21).
 
 ### 3.5 Geprüft, laut CR-1 unverändert
 
 - **AE-01, FA-04, AK-04.1–04.3:** bleiben; laut CR-1 zählt ein Foto in jedem Album, in dem es liegt.
-- **FA-03, AK-03.1–03.4:** bleiben; laut CR-1 gilt die Duplikatregel je Album. Für AK-03.3 siehe F-03.
+- **FA-03, AK-03.1–03.4:** bleiben; laut CR-1 gilt die Duplikatregel je Album. AK-03.3 bleibt gültig: Nach A-18 wird das vorhandene Foto aufgenommen (AK-03.5).
 - **AK-05.1–05.6:** bleiben; FA-05 steht in 3.1, neu ist AK-05.7.
-- **AK-09.1:** Der Wortlaut bleibt (CR-1: alle bisherigen AK bleiben gültig). „samt seinen 3 Fotos gelöscht“ passt aber nur, wenn die Fotos in keinem anderen Album liegen. Sonst gilt AK-09.5; siehe F-02.
-- **AK-09.3, 09.4, 10.3, 10.4:** Der Wortlaut bleibt. Ob beim Löschen bzw. Entfernen überhaupt Bilddaten gelöscht werden, hängt von F-01 und F-02 ab.
+- **AK-09.1:** Der Wortlaut bleibt (CR-1: alle bisherigen AK bleiben gültig). „samt seinen 3 Fotos gelöscht“ gilt nach A-17 für Fotos, die in keinem anderen Album liegen; liegen sie auch in einem anderen Album, gilt AK-09.5.
+- **AK-09.3, 09.4, 10.3, 10.4:** Der Wortlaut bleibt und ist nach A-17 weiter prüfbar: Fotos, die danach in keinem Album mehr liegen, werden mit ihren Bilddaten gelöscht.
 - **FA-01, FA-02, AK-01.x, AK-02.x, A-13:** bleiben; das Hinzufügen einer Datei ändert sich nicht.
 - **FA-06, FA-08, A-04, A-06:** bleiben; Albumnamen sind nicht betroffen.
 - **FA-07, A-08, A-16, AK-07.x:** bleiben; das Filtern ist eine eigene Anforderung (FA-15).
@@ -177,18 +188,17 @@ Filter mit anderer Groß-/Kleinschreibung: offen, siehe F-07. Kein Treffer und F
 - **A-01, A-02, A-03, A-15, AE-02, AE-04, AE-05:** bleiben.
 - **KS-02, KS-03, AK-KS-01.1:** bleiben.
 
-## 4. Offene Fragen an den Auftraggeber
+## 4. Teamentscheidungen zu CR-1
 
-| ID | Frage | betrifft |
-|---|---|---|
-| F-01 | Ein Foto wird aus dem letzten Album entfernt, in dem es liegt. Wird es dann sofort (nach Rückfrage) endgültig gelöscht, oder bleibt es ohne Album bestehen, bis die Nutzer:in es endgültig löscht? Bleibt es bestehen, werden beim Entfernen keine Bilddaten mehr gelöscht. Dann ließen sich AK-10.3 und AK-10.4 nicht mehr wie formuliert prüfen, obwohl laut CR-1 alle bisherigen AK gültig bleiben. | FA-10 · FA-12 · NFA-04 · UC-06 · UC-09 · AK-10.3 · AK-10.4 · AK-12.x |
-| F-02 | Ein Album wird gelöscht. Werden Fotos, die nur in diesem Album liegen, mitgelöscht (wie bisher AE-03), oder bleiben sie ohne Album bestehen? | AE-03 · FA-09 · NFA-04 · UC-04 · AK-09.1 · AK-09.3 · AK-09.4 |
-| F-03 | Die Nutzer:in fügt über „Foto hinzufügen“ eine Datei zu Album B hinzu, die schon als Foto in Album A liegt (gleicher Inhalt, A-05). Entsteht dann ein neues Foto mit eigenem Titel und eigener Beschreibung, oder wird das vorhandene Foto in Album B aufgenommen? | A-05 · FA-03 · FA-11 · UC-05 · UC-08 · AK-03.3 |
-| F-04 | Wo sieht die Nutzer:in Fotos, die in keinem Album liegen, um sie endgültig zu löschen? | FA-12 · UC-09 · AK-12.x |
-| F-05 | Werden bei einem Tag Leerzeichen am Anfang und Ende entfernt, wie beim Albumnamen (A-04)? Gilt ein Tag nur aus Leerzeichen dann als leer? | FA-13 · NFA-03 · AK-13.x |
-| F-06 | Zählt ein Emoji in einem Tag als ein Zeichen, wie beim Albumnamen (A-04) und bei Titel und Beschreibung (A-15)? | FA-13 · NFA-03 · AK-13.x |
-| F-07 | Wird beim Filtern Groß- und Kleinschreibung unterschieden? Findet z. B. der Filter „strand“ ein Foto mit dem Tag „Strand“? | FA-15 · UC-11 · AK-15.x |
-| F-08 | Gibt die Nutzer:in den Tag zum Filtern frei ein oder wählt sie ihn aus den vorhandenen Tags? Was zeigt die Albumansicht bei 0 Treffern, und wie wird der Filter wieder aufgehoben? | FA-15 · UC-11 · AK-15.x |
+Der Auftraggeber kann nicht mehr gefragt werden, und REQUIREMENTS.md 3.3 nennt keine offenen Fragen. Die Punkte, die CR-1 offen lässt, legt deshalb das Team selbst fest, als Annahmen mit der nächsten freien Nummer nach A-16 (Review zu #149). In der ersten Fassung standen sie als Fragen F-01 bis F-08.
+
+| ID | Entscheidung | Begründung | betrifft |
+|---|---|---|---|
+| A-17 | Liegt ein Foto nach dem Entfernen aus einem Album oder nach dem Löschen eines Albums in keinem Album mehr, wird es mit der bestehenden Rückfrage endgültig gelöscht, samt seinen Bilddaten. Eine eigene Aktion „Foto endgültig löschen“ und eine Ansicht für Fotos ohne Album gibt es nicht. (früher F-01, F-02, F-04) | CR-1: alle bisherigen AK bleiben gültig; so bleiben AK-09.1, 09.3, 09.4, 10.3 und 10.4 wörtlich prüfbar. CR-1.2 Satz 2 („nach Bestätigung endgültig gelöscht“) ist durch die bestehende Rückfrage erfüllt. | AE-03 · FA-09 · FA-10 · NFA-04 · UC-04 · UC-06 · FA-12 und UC-09 entfallen · AK-09.6 · AK-10.6 |
+| A-18 | Fügt die Nutzer:in über „Foto hinzufügen“ eine Datei zu einem Album hinzu, die schon als Foto in einem anderen Album liegt (gleicher Inhalt, A-05), wird das vorhandene Foto aufgenommen, wie bei FA-11. (früher F-03) | Die Datei liegt so nur einmal vor (CR-1.1); AK-03.3 bleibt gültig. | A-05 · FA-03 · FA-11 · UC-05 · AK-03.3 · AK-03.5 |
+| A-19 | Bei einem Tag werden Leerzeichen am Anfang und Ende entfernt; ein Tag nur aus Leerzeichen gilt als leer. Ein Emoji zählt als ein Zeichen. (früher F-05, F-06) | einheitlich mit Albumname (A-04) sowie Titel und Beschreibung (A-15) | FA-13 · NFA-03 · AK-13.10 bis 13.13 |
+| A-20 | Beim Filtern nach Tag werden Groß- und Kleinschreibung nicht unterschieden. (früher F-07) | passt zur Eindeutigkeitsregel aus CR-1.3 („ohne Unterschied bei Groß-/Kleinschreibung“) | FA-15 · UC-11 · AK-15.4 |
+| A-21 | Der Tag zum Filtern wird aus den vorhandenen Tags der Fotos des geöffneten Albums gewählt; die Auswahl „Alle“ hebt den Filter auf. Einen Filter ohne Treffer gibt es dadurch nicht. (früher F-08) | keine Tippfehler beim Filtern; CR-1.4 verlangt nur das Filtern und die Trefferzahl | FA-15 · UC-11 · AK-15.5 · AK-15.6 |
 
 ## 5. Architektur und Datenmodell
 
@@ -199,21 +209,21 @@ Grundlage: [ARCHITECTURE.md](ARCHITECTURE.md), [ADR-005](docs/adr/ADR-005-foto-e
 | Klasse | Schicht | was ändert sich | Quelle | hängt ab von |
 |---|---|---|---|---|
 | `Album` | Domäne | Komposition wird Verweis: hält `PhotoId` und `ContentHash` statt `Photo`; `restore`, `photos()`, `removePhoto` ändern sich, `describePhoto` entfällt (1.2). 100 Fotos und Duplikatregel bleiben hier | CR-1.1 · AE-01 · A-05 | – |
-| `Photo` | Domäne | eigenes Objekt mit eigener Speicherung; `describe` wird öffentlich; neu: Tags hinzufügen und entfernen, Konstante für höchstens 5 Tags (NFA-03) | CR-1.1 · CR-1.3 · FA-13 · FA-14 | F-05, F-06 |
+| `Photo` | Domäne | eigenes Objekt mit eigener Speicherung; `describe` wird öffentlich; neu: Tags hinzufügen und entfernen, Konstante für höchstens 5 Tags (NFA-03) | CR-1.1 · CR-1.3 · FA-13 · FA-14 · A-19 | – |
 | `AlbumRepository` | Anwendung (Port) | Methoden bleiben; im gespeicherten Album stehen nur noch Verweise | CR-1.1 | – |
 | `PhotoStorage` | Anwendung (Port) | Methoden bleiben; Bedeutung neu: eine Kopie je Foto statt je Album (Javadoc verweist auf A-07) | CR-1.1 · A-07 | – |
 | `ImageInspector` | Anwendung (Port) | unverändert | – | – |
-| `AddPhotoUseCase` | Anwendung | speichert zusätzlich das Foto über den neuen Port `PhotoRepository`; schreibt künftig Bildkopie, Fotodatei und Albumdatei (Reihenfolge für NFA-02 neu festzulegen) | CR-1.1 · NFA-02 | F-03: bei gleichem Inhalt vorhandenes Foto aufnehmen oder neues Foto anlegen |
-| `RemovePhotoUseCase` | Anwendung | löscht die Kopie nicht mehr, solange das Foto noch in einem anderen Album liegt | CR-1.2 · FA-10 | F-01: Foto im letzten Album – mitlöschen oder ohne Album behalten |
-| `DeleteAlbumUseCase` | Anwendung | prüft für jedes Foto, ob es noch in einem anderen Album liegt; nur dann bleibt es erhalten | CR-1.2 · FA-09 · AE-03 | F-02: Fotos nur in diesem Album – mitlöschen oder ohne Album behalten |
+| `AddPhotoUseCase` | Anwendung | speichert zusätzlich das Foto über den neuen Port `PhotoRepository`; schreibt künftig Bildkopie, Fotodatei und Albumdatei (Reihenfolge für NFA-02 neu festzulegen). Bei gleichem Inhalt nimmt er das vorhandene Foto auf (A-18), statt ein neues anzulegen; dafür sucht er im `PhotoRepository` nach dem Hash. Gibt es mehrere Fotos mit diesem Hash, nimmt er das mit der kleinsten `PhotoId` (5.3) | CR-1.1 · NFA-02 · A-18 | – |
+| `RemovePhotoUseCase` | Anwendung | entfernt den Verweis aus dem Album; liegt das Foto danach in keinem Album mehr, löscht er Fotodatei und Bildkopie (A-17), sonst bleiben beide | CR-1.2 · FA-10 · A-17 | – |
+| `DeleteAlbumUseCase` | Anwendung | prüft für jedes Foto, ob es noch in einem anderen Album liegt; wenn ja, bleibt es dort, sonst löscht er Fotodatei und Bildkopie (A-17) | CR-1.2 · FA-09 · AE-03 · A-17 | – |
 | `DescribePhotoUseCase` | Anwendung | lädt und speichert das Foto statt des Albums | CR-1.1 · FA-05 | – |
-| `ShowAlbumUseCase` | Anwendung | lädt die Fotos eines Albums über die Verweise; eventuell Filter nach Tag | FA-07 · FA-15 | F-07, F-08 |
-| `CleanUpCopiesUseCase` | Anwendung | behält die Kopien aller gespeicherten Fotos statt der Fotos aller Alben; ob Fotos ohne Album entfernt werden, ist offen | NFA-04 · ADR-005 | F-01, F-02 |
-| `Reason`, `ErrorTranslator` | Anwendung | neue Gründe und Exceptions für Tags (zu viele, zu lang, leer, schon vorhanden) | FA-13 | F-05, F-06 |
+| `ShowAlbumUseCase` | Anwendung | lädt die Fotos eines Albums über die Verweise; eventuell Filter nach Tag, ohne Unterschied bei Groß-/Kleinschreibung, mit den Tags des Albums als Auswahl (A-20, A-21) | FA-07 · FA-15 | – |
+| `CleanUpCopiesUseCase` | Anwendung | behält Fotodateien und Bildkopien nur für Fotos, die in mindestens einem Album liegen. Verwaiste Dateien unter `photo-data/` und `photos/` entfernt er beim Start; NFA-04 gilt auch für Titel, Beschreibung und Tags (A-17) | NFA-04 · ADR-005 · A-17 | – |
+| `Reason`, `ErrorTranslator` | Anwendung | neue Gründe und Exceptions für Tags (zu viele, zu lang, leer, schon vorhanden) | FA-13 · A-19 | – |
 | `AlbumJson`, `FileAlbumRepository` | Infrastruktur | Format Version 2 und Migration (5.3). Eine Albumdatei mit unbekannter `formatVersion` darf nicht als defekt übersprungen werden: `findAll` überspringt heute defekte Dateien, der Abgleich beim Start hielte deren Kopien dann für übrig und löschte sie | CR-1.1 · NFA-04 | – |
 | `FilePhotoStorage` | Infrastruktur | nur Javadoc („jede Kopie gehört zu genau einem Foto in genau einem Album“) | CR-1.1 | – |
-| `PhotoAlbumApp`, `AlbumView`, `PhotoDescriptionDialog` | Oberfläche | Tags zuweisen und entfernen, nach Tag filtern, Foto in weiteres Album aufnehmen, Foto endgültig löschen | FA-11 bis FA-15 | F-04, F-08 |
-| `Main` | Composition Root | ruft beim Start einmal die Migration (5.3) und danach `CleanUpCopiesUseCase` auf. Hinweis: Im Code verdrahtet zurzeit noch `PhotoAlbumApp` (in `ui`) alle Objekte, und `CleanUpCopiesUseCase` wird beim Start nicht aufgerufen; das Verschieben nach `Main` ist #55. Die Migration braucht dieselbe Stelle | ADR-001 · ADR-005 | – |
+| `PhotoAlbumApp`, `AlbumView`, `PhotoDescriptionDialog` | Oberfläche | Tags zuweisen und entfernen, nach Tag filtern (Auswahl aus den Tags des Albums, „Alle“ hebt den Filter auf), Foto in weiteres Album aufnehmen. Eine eigene Ansicht für Fotos ohne Album gibt es nicht (A-17) | FA-11 · FA-13 bis FA-15 · A-21 | – |
+| `Main` | Composition Root | verdrahtet seit #55 alle Objekte und ruft beim Start `CleanUpCopiesUseCase` auf. Neu: Davor ruft `Main` einmal die Migration auf (5.3) | ADR-001 · ADR-005 | – |
 
 ### 5.2 Neue Klassen
 
@@ -221,14 +231,13 @@ Die Namen sind ein Vorschlag.
 
 | Klasse | Schicht | Aufgabe | Quelle | hängt ab von |
 |---|---|---|---|---|
-| `Tag` | Domäne | Wertobjekt: 1–20 Zeichen, Konstante `MAX_LENGTH`; Vergleich ohne Unterschied bei Groß-/Kleinschreibung | CR-1.3 · FA-13 · NFA-03 | F-05, F-06 |
+| `Tag` | Domäne | Wertobjekt: 1–20 Zeichen, Konstante `MAX_LENGTH`; Vergleich ohne Unterschied bei Groß-/Kleinschreibung | CR-1.3 · FA-13 · NFA-03 · A-19 | – |
 | `PhotoRepository` | Anwendung (Port) | Fotos speichern, finden, löschen | ADR-005 | – |
 | `FilePhotoRepository`, `PhotoJson` | Infrastruktur | eine JSON-Datei je Foto (5.3) | ADR-005 | – |
 | `InMemoryPhotoRepository` | Test | Ersatz für den Port in Tests (wie `InMemoryAlbumRepository`, ADR-001) | ADR-001 | – |
 | `AddPhotoToAlbumUseCase` | Anwendung | UC-08 Foto in weiteres Album aufnehmen | FA-11 | – |
-| `DeletePhotoPermanentlyUseCase` | Anwendung | UC-09 Foto endgültig löschen: Fotodatei und Bildkopie | FA-12 | F-01, F-04 |
-| `AssignTagUseCase`, `RemoveTagUseCase` | Anwendung | UC-10 Tags zuweisen und entfernen | FA-13 · FA-14 | F-05, F-06 |
-| Filtern nach Tag | Anwendung | UC-11; eigener Use Case oder Methode in `ShowAlbumUseCase` | FA-15 | F-07, F-08 |
+| `AssignTagUseCase`, `RemoveTagUseCase` | Anwendung | UC-10 Tags zuweisen und entfernen | FA-13 · FA-14 · A-19 | – |
+| Filtern nach Tag | Anwendung | UC-11; eigener Use Case oder Methode in `ShowAlbumUseCase` | FA-15 · A-20 · A-21 | – |
 
 ### 5.3 Datenmodell
 
@@ -262,7 +271,7 @@ Die Namen sind ein Vorschlag.
 | Fotodaten | eine JSON-Datei je Foto unter `photo-data/` (Ordnername ist ein Vorschlag); nicht unter `photos/`, weil `deleteCopiesExcept` dort jede Datei löscht, die nicht `<photoId>.<jpg\|png>` heißt |
 | Bildkopien | unverändert, eine je Foto, benannt nach der `PhotoId` |
 | Migration | einmal beim Start, vor dem Abgleich: aus jedem eingebetteten Foto wird eine Fotodatei mit derselben `PhotoId`, danach wird die Albumdatei als Version 2 geschrieben; beides über eine temporäre Datei (NFA-02). Die Bildkopien bleiben, wo sie sind. Eine unterbrochene Migration läuft beim nächsten Start erneut mit demselben Ergebnis |
-| gleicher Inhalt in mehreren Alben | wird bei der Migration nicht zusammengelegt, weil die Fotos verschiedene Titel haben können; siehe F-03 |
+| gleicher Inhalt in mehreren Alben | wird bei der Migration nicht zusammengelegt, weil die Fotos verschiedene Titel haben können. Nach der Migration kann es deshalb mehrere Fotos mit gleichem Inhalt geben. Fügt die Nutzer:in diese Datei erneut über „Foto hinzufügen“ hinzu (A-18), nimmt `AddPhotoUseCase` das Foto mit der kleinsten `PhotoId` (als Text verglichen) auf, damit das Ergebnis nicht von der Reihenfolge der Dateien abhängt. |
 | unbekannte `formatVersion` | die Datei wird nicht übersprungen; der Abgleich beim Start löscht dann nichts |
 
 ### 5.4 ADRs
@@ -271,7 +280,7 @@ Die Namen sind ein Vorschlag.
 |---|---|
 | [ADR-001](docs/adr/ADR-001-repository.md) Speicher hinter Interfaces | gültig; der neue Port `PhotoRepository` folgt demselben Prinzip |
 | [ADR-002](docs/adr/ADR-002-kopie-je-album.md) Kopie je Album | **ungültig**, Status „ersetzt durch ADR-005“; CR-1.1 verlangt, die Datei nur einmal zu speichern. Betrifft auch `CleanUpCopiesUseCase` |
-| [ADR-003](docs/adr/ADR-003-fehlerbehandlung.md) Fehlerbehandlung | gültig; `Result.warning` weiter für nicht gelöschte Kopien, ob es beim Entfernen noch vorkommt, hängt von F-01 ab |
+| [ADR-003](docs/adr/ADR-003-fehlerbehandlung.md) Fehlerbehandlung | gültig; `Result.warning` weiter für nicht gelöschte Kopien, wenn ein Foto ohne weiteres Album beim Entfernen oder Album-Löschen gelöscht wird (A-17) |
 | [ADR-004](docs/adr/ADR-004-build-werkzeug.md) Build | gültig, nicht betroffen |
 | [ADR-005](docs/adr/ADR-005-foto-eigenes-objekt.md) Foto als eigenes Objekt | neu; verworfen u. a.: Foto weiter in `album.json` einbetten und in allen Alben nachziehen |
 
@@ -285,22 +294,22 @@ Nur aufgeführt, noch nicht geändert.
 | ARCHITECTURE.md, Abschnitt 2 | Ports und Adapter (`PhotoRepository`, `PhotoStorage` ohne A-07), Datenablage und JSON-Beispiel, Begründung der Bildkopien (ADR-002, A-07) |
 | ARCHITECTURE.md, Abschnitt 3 | Regel „Album löschen löscht seine Fotos mit“ (AE-03, Komposition); neue Tag-Regeln |
 | ARCHITECTURE.md, Abschnitt 5 | Klassendiagramm-Tabelle: `Album 1 ◆— 0..100 Photo`, `Album.describePhoto`, `PhotoStorage` (A-07) |
-| ARCHITECTURE.md, Abschnitte 6.1 und 6.2 | Reihenfolge beim Hinzufügen (drei Dateien), Ablauf „Album löschen“ (F-02) |
+| ARCHITECTURE.md, Abschnitte 6.1 und 6.2 | Reihenfolge beim Hinzufügen (drei Dateien), Ablauf „Album löschen“ (A-17) |
 | ARCHITECTURE.md, Abschnitte 8, 9, 10 | ADR-Tabelle, Konsistenzprüfung zu ADR-002, Schwäche „jedes Foto liegt mindestens doppelt“ |
 | `docs/design/klassendiagramm.svg`, `crc-karten.svg`, `komponentenuebersicht.svg` | `Album`, `Photo`, neue Klassen und Port |
 | `docs/design/sequenz-foto-hinzufuegen.svg`, `sequenz-album-loeschen.svg` | Abläufe wie in ARCHITECTURE.md 6.1 und 6.2 |
 | AGENTS.md | Abgleich beim Start (ADR-002), Konstante für Tags |
 
-### 5.6 Abhängig von offenen Fragen
+### 5.6 Folgen der Teamentscheidungen
 
-| F-ID | betroffene Klassen | je nach Antwort |
+Die Punkte, die CR-1 offen lässt, hat das Team in Abschnitt 4 festgelegt (A-17 bis A-21). Für die Architektur folgt daraus:
+
+| ID | betroffene Klassen | Folge |
 |---|---|---|
-| F-01 | `RemovePhotoUseCase`, `DeletePhotoPermanentlyUseCase`, `CleanUpCopiesUseCase` | Foto wird mitgelöscht: `RemovePhotoUseCase` löscht Fotodatei und Kopie, sobald es in keinem Album mehr liegt. Foto bleibt: `RemovePhotoUseCase` löscht keine Bilddaten mehr, gelöscht wird nur über `DeletePhotoPermanentlyUseCase` |
-| F-02 | `DeleteAlbumUseCase`, `CleanUpCopiesUseCase` | Fotos nur in diesem Album werden mitgelöscht (wie bisher AE-03) oder bleiben ohne Album bestehen |
-| F-03 | `AddPhotoUseCase`, `Album`, `PhotoRepository` | gleicher Inhalt in anderem Album: vorhandenes Foto aufnehmen (Suche nach Hash im `PhotoRepository` nötig) oder neues Foto mit eigener Kopie |
-| F-04 | `PhotoAlbumApp`, `AlbumView`, eventuell neue Ansicht, `DeletePhotoPermanentlyUseCase` | wo Fotos ohne Album angezeigt werden |
-| F-05, F-06 | `Tag` | Trim und Zählweise der Zeichen |
-| F-07, F-08 | `Tag`, `ShowAlbumUseCase` bzw. Filter-Use-Case, `AlbumView` | Vergleich beim Filtern, Eingabe, Anzeige bei 0 Treffern, Filter aufheben |
+| A-17 | `RemovePhotoUseCase`, `DeleteAlbumUseCase`, `CleanUpCopiesUseCase` | Ein Foto ohne Album wird mit Fotodatei und Bildkopie gelöscht; `DeletePhotoPermanentlyUseCase` und eine Ansicht für Fotos ohne Album entfallen. Der Abgleich beim Start entfernt verwaiste Dateien unter `photo-data/` und `photos/` |
+| A-18 | `AddPhotoUseCase`, `PhotoRepository` | gleicher Inhalt: vorhandenes Foto aufnehmen, Suche nach Hash im `PhotoRepository`; bei mehreren Treffern nach der Migration das Foto mit der kleinsten `PhotoId` |
+| A-19 | `Tag` | Leerzeichen am Rand entfernen, ein Emoji zählt als ein Zeichen (wie `AlbumName`, `Characters`) |
+| A-20, A-21 | `Tag`, `ShowAlbumUseCase` bzw. Filter-Use-Case, `AlbumView` | Vergleich ohne Groß-/Kleinschreibung; Auswahl aus den Tags des Albums, „Alle“ hebt den Filter auf |
 
 ## 6. Tests, Risiken, Aufwand und Reihenfolge
 
