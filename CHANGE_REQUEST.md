@@ -57,7 +57,7 @@ Quelle: Block 6, Folie 11 (wörtlich).
 | NFA-03 | Die Aufzählung der Grenzwerte wird um die Anzahl der Tags je Foto (5) und die Länge eines Tags (1–20 Zeichen) erweitert | geändert | CR-1.3 |
 | NFA-04 | Wortlaut bleibt: Bilddaten, die nur zu dem gelöschten Album oder entfernten Foto gehören, werden gelöscht; das sind nach A-17 die Fotos, die danach in keinem Album mehr liegen. Bilddaten eines Fotos, das noch in einem anderen Album liegt, bleiben | geändert (Bedeutung) | CR-1.2 · A-17 |
 | KS-01 | Die Aufzählung „Bilddaten, Metadaten, Titel oder Beschreibungen“ wird um Tags ergänzt, damit Tags wie Titel und Beschreibung erfasst sind | geändert | CR-1.3 |
-| Abschnitt 8 Traceability | neue Zeilen für FA-11 bis FA-15 | geändert | CR-1.1 bis CR-1.4 |
+| Abschnitt 8 Traceability | neue Zeilen für FA-11, FA-13 bis FA-15 | geändert | CR-1.1 bis CR-1.4 |
 | A-17 bis A-22 | Teamentscheidungen zu CR-1 (Abschnitt 4) | neu | CR-1.2 bis CR-1.4 |
 | UC-08, UC-10, UC-11 | neue Use Cases (3.2); UC-09 entfällt (A-17) | neu | CR-1.1 bis CR-1.4 |
 | FA-11, FA-13 bis FA-15 | neue funktionale Anforderungen (3.3); FA-12 entfällt (A-17) | neu | CR-1.1 bis CR-1.4 |
@@ -201,7 +201,7 @@ Der Auftraggeber kann nicht mehr gefragt werden, und REQUIREMENTS.md 3.3 nennt k
 | A-19 | Bei einem Tag werden Leerzeichen am Anfang und Ende entfernt; ein Tag nur aus Leerzeichen gilt als leer. Ein Emoji zählt als ein Zeichen. (früher F-05, F-06) | einheitlich mit Albumname (A-04) sowie Titel und Beschreibung (A-15) | FA-13 · NFA-03 · AK-13.10 bis 13.13 |
 | A-20 | Beim Filtern nach Tag werden Groß- und Kleinschreibung nicht unterschieden. (früher F-07) | passt zur Eindeutigkeitsregel aus CR-1.3 („ohne Unterschied bei Groß-/Kleinschreibung“) | FA-15 · UC-11 · AK-15.4 |
 | A-21 | Der Tag zum Filtern wird aus den vorhandenen Tags der Fotos des geöffneten Albums gewählt; die Auswahl „Alle“ hebt den Filter auf. Einen Filter ohne Treffer gibt es dadurch nicht. (früher F-08) | keine Tippfehler beim Filtern; CR-1.4 verlangt nur das Filtern und die Trefferzahl | FA-15 · UC-11 · AK-15.5 · AK-15.6 |
-| A-22 | Für Tags gilt außerdem: (a) Beim Zuweisen wird erst geprüft, ob das Foto den Tag schon hat, dann die Anzahl; angezeigt wird nur der erste Grund. (b) Einen Tag zu entfernen, den das Foto nicht hat, ändert nichts und ist kein Fehler. (c) `Photo.restore` mit Tags prüft dieselben Tag-Regeln wie das Zuweisen (beantwortet P-02). | festgestellt im Review zu #169: (a) wie A-13 beim Hinzufügen nur ein Grund, der genauere zuerst; (b) das Ziel „Foto hat den Tag nicht“ ist schon erreicht; (c) ein gespeichertes Foto kann keine ungültigen Tags haben | FA-13 · FA-14 · AK-13.15 · AK-14.4 · P-02 · R-02 |
+| A-22 | Für Tags gilt außerdem: (a) Beim Zuweisen wird erst geprüft, ob das Foto den Tag schon hat, dann die Anzahl; angezeigt wird nur der erste Grund. (b) Einen Tag zu entfernen, den das Foto nicht hat, ändert nichts und ist kein Fehler. | festgestellt im Review zu #169: (a) wie A-13 beim Hinzufügen nur ein Grund, der genauere zuerst; (b) das Ziel „Foto hat den Tag nicht“ ist schon erreicht | FA-13 · FA-14 · AK-13.15 · AK-14.4 |
 
 ## 5. Architektur und Datenmodell
 
