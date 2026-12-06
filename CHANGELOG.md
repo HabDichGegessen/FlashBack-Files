@@ -9,6 +9,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 - Teststrategie und Traceability für die Akzeptanzkriterien sowie Domänen-, Use-Case-, Integrations- und Dateieingabe-Tests (#64, #67–#72, #152).
 - Evaluation Set für den Entwurf der Funktion „Beschreibung vorschlagen“ (#75).
+- Messung von NFA-01 auf dem Referenzgerät (A-14): Ein Album mit 100 Fotos nach A-10 ist in allen fünf Messungen nach höchstens 1,7 Sekunden vollständig angezeigt (Grenze 3 Sekunden, #73).
 
 ### Changed
 
@@ -16,7 +17,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ### Known limitations
 
-- Die Ladezeit für ein Album mit 100 Fotos (NFA-01, höchstens 3 Sekunden) ist noch nicht gemessen (#73). Fotos werden ohne Vorschaubilder geladen, und für den Duplikat-Vergleich wird jede Bilddatei ganz gelesen.
+- Fotos werden ohne Vorschaubilder geladen, und für den Duplikat-Vergleich wird jede Bilddatei ganz gelesen.
 - Usability-Test (NFA-05) steht noch aus (#74).
 - Die KI-Funktion „Beschreibung vorschlagen“ ist nur entworfen, nicht implementiert.
 

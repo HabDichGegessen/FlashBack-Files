@@ -190,15 +190,32 @@ Ziel: Ein Album mit 100 JPEG-Fotos nach A-10 (je etwa 4 MB) ist in jeder von fü
 
 Referenzgerät: MacBook Pro 14" (2021, MacBookPro18,3), Apple M1 Pro (8 Kerne), 16 GB RAM, macOS 27.0.1. Jeder Durchlauf erfordert einen frisch gestarteten App-Prozess.
 
-| Durchlauf | Dauer (ms) | ≤ 3000 ms? |
-|---|---:|---|
-| 1 | ausstehend | ausstehend |
-| 2 | ausstehend | ausstehend |
-| 3 | ausstehend | ausstehend |
-| 4 | ausstehend | ausstehend |
-| 5 | ausstehend | ausstehend |
+**Messung vom 06.12.2026** auf dem Referenzgerät (MacBookPro18,3, macOS 27.0.1, Akkubetrieb), Oracle JDK 25.0.1, JavaFX 21.0.13.1, Stand `main` bei `e0167d3`.
 
-**Ergebnis/Bewertung:** Noch nicht gemessen. Diese Arbeitsumgebung ist Windows; sie ersetzt das in A-14 festgelegte MacBook nicht. Das Ergebnis wird nach Ausführung auf dem Referenzgerät ergänzt. Zusätzliches Verhalten bei 1000 Fotos oder vielen Alben ist außerhalb der NFA und wird getrennt notiert.
+- **Testdaten:** `performance/Nfa01Fixture` (unter `src/test`) erzeugt 100 JPEG-Fotos mit 4032 × 3024 Pixeln (12 Megapixel), im Schnitt 4,01 MB (A-10), jedes mit anderem Inhalt, und fügt sie über `AddPhotoUseCase` einem Album hinzu, also mit Prüfung und Bildkopie wie in der App.
+- **Ablauf:** `performance/Nfa01Run` startet die App über `Main` in einem neuen Prozess, wartet, bis die Albenübersicht da ist, und drückt dann „Öffnen“. Gemessen wird die Dauer, die die App selbst als `A-14 end … durationMs` protokolliert. Danach zählt das Programm die angezeigten Fotos und die Kacheln mit Hinweis statt Foto; nur `photosShown=100 hints=0` gilt als vollständig angezeigt.
+- **Nachmessen:** Datenordner hängt an `user.home` (A-12), deshalb mit einem leeren Testordner starten, damit vorhandene Alben unberührt bleiben. Klassenpfad aus `./mvnw test-compile dependency:build-classpath -Dmdep.outputFile=cp.txt -Dmdep.includeScope=test`, dann einmal `java -Duser.home=<Testordner> -cp "target/classes:target/test-classes:$(cat cp.txt)" de.dhbw.photoalbum.performance.Nfa01Fixture` und fünfmal dasselbe mit `Nfa01Run`.
+
+| Durchlauf | Dauer (ms) | angezeigte Fotos | ≤ 3000 ms? |
+|---|---:|---:|---|
+| 1 | 1379 | 100 | ja |
+| 2 | 1443 | 100 | ja |
+| 3 | 1647 | 100 | ja |
+| 4 | 1520 | 100 | ja |
+| 5 | 1377 | 100 | ja |
+| **Durchschnitt** | **1473** | | |
+
+**Ergebnis/Bewertung: NFA-01 erfüllt.** Alle fünf Messungen liegen unter 3 Sekunden, die längste mit 1647 ms bei 55 % der Grenze (A-09). Vor den fünf gewerteten Messungen lief ein Probedurchlauf zum Prüfen des Ablaufs (1471 ms); er ist nicht gewertet.
+
+**Einschränkungen der Messung:**
+
+- Der Klick wird mit `Button.fire()` ausgelöst. Das ruft denselben Handler auf wie ein Mausklick, und dort setzt die App den ersten Zeitstempel; die Messstrecke nach A-14 ist also dieselbe.
+- `A-14 end` ist eine Näherung für „das letzte Foto ist gezeichnet“: geloggt wird nach dem Layout des Pulses, der auf das Einfügen des letzten Fotos folgt (`AlbumView.logWhenDrawn`). JavaFX meldet nicht, wann ein Frame tatsächlich auf dem Bildschirm ist.
+- Die Bilddateien lagen im Dateicache des Betriebssystems, weil sie kurz vorher geschrieben und gelesen wurden. Ein Kaltstart nach einem Neustart des Rechners ist nicht gemessen.
+- Gemessen mit JDK 25, weil auf dem Referenzgerät kein JDK 21 installiert ist; kompiliert ist die App für Java 21 (`maven.compiler.release`). Der Rechner lief im Akkubetrieb.
+- Die Testfotos sind künstlich (Farbverlauf mit Rauschen). Dekodiert wird wie bei echten Fotos; Größe und Auflösung entsprechen A-10.
+
+Zusätzliches Verhalten bei 1000 Fotos oder vielen Alben ist außerhalb der NFA und wird getrennt notiert. Nach Änderungen am Laden der Fotos ist die Messung zu wiederholen.
 
 ## 8. Usability-Test (NFA-05)
 
