@@ -10,9 +10,8 @@ import java.util.Locale;
  * <p>Heißt nicht {@code Tag} wie in CHANGE_REQUEST.md 5.2 vorgeschlagen, weil die Tests JUnits {@code @Tag}
  * importieren und sich die Namen im Paket {@code domain} sonst überdecken.
  *
- * <p>Teamentscheidung zu F-05 und F-06 (CHANGE_REQUEST.md, der Auftraggeber kann nicht mehr gefragt werden):
- * wie beim Albumnamen (A-04) werden Leerzeichen am Rand entfernt, ein Tag nur aus Leerzeichen ist leer, und wie
- * bei Titel und Beschreibung (A-15) zählt ein Emoji als ein Zeichen ({@link Characters}).
+ * <p>A-19 (CHANGE_REQUEST.md Abschnitt 4): Leerzeichen am Rand werden entfernt, ein Tag nur aus Leerzeichen ist
+ * leer, ein Emoji zählt als ein Zeichen ({@link Characters}); einheitlich mit A-04 und A-15.
  */
 public record PhotoTag(String value) {
 
@@ -21,10 +20,11 @@ public record PhotoTag(String value) {
     public PhotoTag {
         String trimmed = value == null ? "" : value.strip();
         if (trimmed.isEmpty()) {
-            throw new InvalidTagException(InvalidTagException.Reason.EMPTY, value);
+            throw new EmptyTagException();
         }
-        if (Characters.count(trimmed) > MAX_LENGTH) {
-            throw new InvalidTagException(InvalidTagException.Reason.TOO_LONG, value);
+        int length = Characters.count(trimmed);
+        if (length > MAX_LENGTH) {
+            throw new TagTooLongException(length, MAX_LENGTH);
         }
         value = trimmed;
     }

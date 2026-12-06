@@ -59,7 +59,10 @@ public final class Photo {
         return photo;
     }
 
-    /** Wie {@link #restore(PhotoId, ContentHash, ImageFormat, long, String, String)}, zusätzlich mit Tags (P-02). */
+    /**
+     * Wie {@link #restore(PhotoId, ContentHash, ImageFormat, long, String, String)}, zusätzlich mit Tags und denselben
+     * Tag-Regeln (P-02, Teamentscheidung, als A-22 vorgeschlagen in #169).
+     */
     public static Photo restore(PhotoId id, ContentHash hash, ImageFormat format, long sizeBytes,
                                 String title, String description, List<String> tags) {
         Photo photo = restore(id, hash, format, sizeBytes, title, description);
@@ -87,8 +90,8 @@ public final class Photo {
     }
 
     /**
-     * FA-13: weist einen Tag zu. Prüfreihenfolge wie beim Hinzufügen eines Fotos (A-13): erst Duplikat, dann
-     * Anzahl. Bei einem Fehler bleibt das Foto unverändert (AK-13.3, AK-13.8).
+     * FA-13: weist einen Tag zu. Erst Duplikat, dann Anzahl (Teamentscheidung, als A-22 vorgeschlagen in #169;
+     * analog zu A-13). Bei einem Fehler bleibt das Foto unverändert (AK-13.3, AK-13.8).
      */
     void assignTag(PhotoTag tag) {
         Objects.requireNonNull(tag, "tag");
@@ -103,7 +106,8 @@ public final class Photo {
 
     /**
      * FA-14: entfernt einen Tag, ohne Unterschied bei Groß- und Kleinschreibung. Hat das Foto den Tag nicht,
-     * ändert sich nichts; CR-1.3 nennt dafür keinen Ablehnungsgrund (CHANGE_REQUEST.md 3.4, FA-14).
+     * ändert sich nichts (Teamentscheidung, als A-22 vorgeschlagen in #169;
+     * CR-1.3 nennt dafür keinen Ablehnungsgrund).
      */
     void removeTag(PhotoTag tag) {
         tags.remove(Objects.requireNonNull(tag, "tag"));

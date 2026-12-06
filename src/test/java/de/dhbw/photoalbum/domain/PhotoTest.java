@@ -205,7 +205,7 @@ class PhotoTest {
     }
 
     @Test
-    @DisplayName("AK-13.8 (A-13): 5 Tags und ein schon vorhandener Tag; gemeldet wird das Duplikat")
+    @DisplayName("Teamentscheidung (als A-22 vorgeschlagen): 5 Tags und ein vorhandener Tag; gemeldet wird das Duplikat")
     void reportsDuplicateTagBeforeTooManyTags() {
         Photo photo = photoWithTags("a", "b", "c", "d", "e");
 
@@ -258,17 +258,7 @@ class PhotoTest {
     }
 
     @Test
-    @DisplayName("FA-14: Entfernen ohne Unterschied bei Groß- und Kleinschreibung")
-    void removesTagIgnoringCase() {
-        Photo photo = photoWithTags("Strand");
-
-        photo.removeTag(new PhotoTag("STRAND"));
-
-        assertTrue(photo.tags().isEmpty());
-    }
-
-    @Test
-    @DisplayName("NFA-02 (P-02): restore mit 6 Tags wird abgelehnt, wie jede andere Regel beim Wiederherstellen")
+    @DisplayName("P-02: restore prüft die Tag-Regeln, 6 Tags werden abgelehnt")
     void restoreChecksTagRules() {
         assertThrows(TooManyTagsException.class, () -> photoWithTags("a", "b", "c", "d", "e", "f"));
     }

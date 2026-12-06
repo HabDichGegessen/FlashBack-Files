@@ -21,9 +21,9 @@ public enum Reason {
     ALBUM_FULL("Das Album enthält bereits %d Fotos. Entferne zuerst ein Foto.", Album.MAX_PHOTOS),
     TITLE_TOO_LONG("Der Titel darf höchstens %d Zeichen lang sein.", Photo.MAX_TITLE_LENGTH),
     DESCRIPTION_TOO_LONG("Die Beschreibung darf höchstens %d Zeichen lang sein.", Photo.MAX_DESCRIPTION_LENGTH),
-    /** AK-13.7. */
+    /** AK-13.7, AK-13.11. */
     TAG_EMPTY("Der Tag darf nicht leer sein."),
-    /** AK-13.6. */
+    /** AK-13.6, AK-13.13. */
     TAG_TOO_LONG("Ein Tag darf höchstens %d Zeichen lang sein.", PhotoTag.MAX_LENGTH),
     /** AK-13.3. */
     TOO_MANY_TAGS("Ein Foto darf höchstens %d Tags haben.", Photo.MAX_TAGS),

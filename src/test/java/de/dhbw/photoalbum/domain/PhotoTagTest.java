@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-/** Regeln für einen einzelnen Tag (CR-1.3, FA-13, NFA-03). Anzahl und Duplikat je Foto stehen in {@code PhotoTest}. */
+/** Regeln für einen einzelnen Tag (CR-1.3, FA-13, NFA-03, A-19). Anzahl und Duplikat je Foto stehen in {@code PhotoTest}. */
 class PhotoTagTest {
 
     /** Familien-Emoji: ein sichtbares Zeichen, aber 8 UTF-16-Einheiten (A-15). */
@@ -33,17 +33,48 @@ class PhotoTagTest {
     @Tag("fehler")
     @DisplayName("AK-13.6: Tag mit 21 Zeichen wird abgelehnt")
     void rejectsTooLong() {
-        InvalidTagException e = assertThrows(InvalidTagException.class,
-                () -> new PhotoTag("t".repeat(PhotoTag.MAX_LENGTH + 1)));
-        assertEquals(InvalidTagException.Reason.TOO_LONG, e.reason());
+        assertThrows(TagTooLongException.class, () -> new PhotoTag("t".repeat(PhotoTag.MAX_LENGTH + 1)));
     }
 
     @Test
     @Tag("fehler")
     @DisplayName("AK-13.7: leerer Tag (0 Zeichen) wird abgelehnt")
     void rejectsEmpty() {
-        InvalidTagException e = assertThrows(InvalidTagException.class, () -> new PhotoTag(""));
-        assertEquals(InvalidTagException.Reason.EMPTY, e.reason());
+        assertThrows(EmptyTagException.class, () -> new PhotoTag(""));
+    }
+
+    @Test
+    @DisplayName("AK-13.10 (A-19): „ Strand “ wird zu „Strand“")
+    void stripsWhitespace() {
+        assertEquals("Strand", new PhotoTag(" Strand ").value());
+    }
+
+    @Test
+    @Tag("fehler")
+    @DisplayName("AK-13.11 (A-19): Tag nur aus Leerzeichen gilt als leer und wird abgelehnt")
+    void rejectsBlank() {
+        assertThrows(EmptyTagException.class, () -> new PhotoTag("   "));
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-13.12 (A-19): Tag aus genau 20 Emojis ist gültig")
+    void acceptsMaxEmojis() {
+        String tag = EMOJI.repeat(PhotoTag.MAX_LENGTH);
+        assertEquals(tag, new PhotoTag(tag).value());
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-13.13 (A-19): Tag aus 21 Emojis wird abgelehnt")
+    void rejectsTooManyEmojis() {
+        assertThrows(TagTooLongException.class, () -> new PhotoTag(EMOJI.repeat(PhotoTag.MAX_LENGTH + 1)));
+    }
+
+    @Test
+    @DisplayName("null wird wie ein leerer Tag abgelehnt")
+    void rejectsNull() {
+        assertThrows(EmptyTagException.class, () -> new PhotoTag(null));
     }
 
     @Test
@@ -53,20 +84,5 @@ class PhotoTagTest {
         assertEquals(new PhotoTag("Strand").hashCode(), new PhotoTag("STRAND").hashCode());
         assertEquals("Strand", new PhotoTag("Strand").value());
         assertNotEquals(new PhotoTag("Strand"), new PhotoTag("Sommer"));
-    }
-
-    @Test
-    @DisplayName("Teamentscheidung F-05 (wie A-04): Leerzeichen am Rand werden entfernt, nur Leerzeichen gilt als leer")
-    void stripsWhitespace() {
-        assertEquals("Strand", new PhotoTag("  Strand ").value());
-        InvalidTagException e = assertThrows(InvalidTagException.class, () -> new PhotoTag("   "));
-        assertEquals(InvalidTagException.Reason.EMPTY, e.reason());
-    }
-
-    @Test
-    @DisplayName("Teamentscheidung F-06 (wie A-15): 20 Emojis sind gültig, 21 werden abgelehnt")
-    void countsEmojiAsOneCharacter() {
-        assertEquals(EMOJI.repeat(PhotoTag.MAX_LENGTH), new PhotoTag(EMOJI.repeat(PhotoTag.MAX_LENGTH)).value());
-        assertThrows(InvalidTagException.class, () -> new PhotoTag(EMOJI.repeat(PhotoTag.MAX_LENGTH + 1)));
     }
 }

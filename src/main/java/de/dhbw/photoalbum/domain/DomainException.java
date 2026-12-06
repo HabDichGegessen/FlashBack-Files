@@ -8,7 +8,7 @@ package de.dhbw.photoalbum.domain;
 public abstract sealed class DomainException extends RuntimeException
         permits InvalidAlbumNameException, AlbumFullException, DuplicatePhotoException,
         UnsupportedImageFormatException, ImageTooLargeException, TitleTooLongException,
-        DescriptionTooLongException, PhotoNotFoundException, InvalidTagException,
+        DescriptionTooLongException, PhotoNotFoundException, EmptyTagException, TagTooLongException,
         TooManyTagsException, DuplicateTagException {
 
     protected DomainException(String message) {
