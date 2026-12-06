@@ -4,9 +4,12 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static de.dhbw.photoalbum.domain.TestPhotos.hash;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PhotoTest {
 
@@ -148,5 +151,125 @@ class PhotoTest {
         photo.describe("", "d".repeat(499));
 
         assertEquals(499, photo.description().length());
+    }
+
+    // ---- Tags (CR-1.3, FA-13, FA-14) ----
+
+    private static Photo photoWithTags(String... tags) {
+        return Photo.restore(PhotoId.newId(), hash(4), ImageFormat.JPEG, 1_000, "", "", List.of(tags));
+    }
+
+    private static List<String> tagsOf(Photo photo) {
+        return photo.tags().stream().map(PhotoTag::value).toList();
+    }
+
+    @Test
+    @DisplayName("AK-13.1: Foto ohne Tags bekommt den Tag „Strand“")
+    void assignsTag() {
+        Photo photo = photoWithTags();
+
+        photo.assignTag(new PhotoTag("Strand"));
+
+        assertEquals(List.of("Strand"), tagsOf(photo));
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-13.2: Foto mit 4 Tags bekommt einen fünften")
+    void acceptsFifthTag() {
+        Photo photo = photoWithTags("a", "b", "c", "d");
+
+        photo.assignTag(new PhotoTag("e"));
+
+        assertEquals(Photo.MAX_TAGS, photo.tags().size());
+    }
+
+    @Test
+    @Tag("fehler")
+    @DisplayName("AK-13.3: sechster Tag wird abgelehnt, das Foto behält seine 5 Tags")
+    void rejectsSixthTag() {
+        Photo photo = photoWithTags("a", "b", "c", "d", "e");
+
+        assertThrows(TooManyTagsException.class, () -> photo.assignTag(new PhotoTag("f")));
+        assertEquals(List.of("a", "b", "c", "d", "e"), tagsOf(photo));
+    }
+
+    @Test
+    @Tag("fehler")
+    @DisplayName("AK-13.8: „strand“ wird abgelehnt, wenn das Foto „Strand“ schon hat")
+    void rejectsTagThatDiffersOnlyInCase() {
+        Photo photo = photoWithTags("Strand");
+
+        assertThrows(DuplicateTagException.class, () -> photo.assignTag(new PhotoTag("strand")));
+        assertEquals(List.of("Strand"), tagsOf(photo));
+    }
+
+    @Test
+    @DisplayName("AK-13.8 (A-13): 5 Tags und ein schon vorhandener Tag; gemeldet wird das Duplikat")
+    void reportsDuplicateTagBeforeTooManyTags() {
+        Photo photo = photoWithTags("a", "b", "c", "d", "e");
+
+        assertThrows(DuplicateTagException.class, () -> photo.assignTag(new PhotoTag("A")));
+    }
+
+    @Test
+    @DisplayName("AK-13.9: derselbe Tag an Foto B lässt Foto A unverändert")
+    void sameTagOnOtherPhoto() {
+        Photo a = photoWithTags("Strand");
+        Photo b = photoWithTags();
+
+        b.assignTag(new PhotoTag("Strand"));
+
+        assertEquals(List.of("Strand"), tagsOf(b));
+        assertEquals(List.of("Strand"), tagsOf(a));
+    }
+
+    @Test
+    @DisplayName("AK-14.1: „Strand“ wird entfernt, „Sommer“ bleibt")
+    void removesTag() {
+        Photo photo = photoWithTags("Strand", "Sommer");
+
+        photo.removeTag(new PhotoTag("Strand"));
+
+        assertEquals(List.of("Sommer"), tagsOf(photo));
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-14.2: einziger Tag wird entfernt, das Foto hat keine Tags")
+    void removesLastTag() {
+        Photo photo = photoWithTags("Strand");
+
+        photo.removeTag(new PhotoTag("Strand"));
+
+        assertTrue(photo.tags().isEmpty());
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-14.3: bei 5 Tags einen entfernen und einen neuen zuweisen; wieder 5 Tags")
+    void removeThenAssignAtLimit() {
+        Photo photo = photoWithTags("a", "b", "c", "d", "e");
+
+        photo.removeTag(new PhotoTag("c"));
+        photo.assignTag(new PhotoTag("neu"));
+
+        assertEquals(List.of("a", "b", "d", "e", "neu"), tagsOf(photo));
+    }
+
+    @Test
+    @DisplayName("FA-14: Entfernen ohne Unterschied bei Groß- und Kleinschreibung")
+    void removesTagIgnoringCase() {
+        Photo photo = photoWithTags("Strand");
+
+        photo.removeTag(new PhotoTag("STRAND"));
+
+        assertTrue(photo.tags().isEmpty());
+    }
+
+    @Test
+    @DisplayName("NFA-02 (P-02): restore mit 6 Tags wird abgelehnt, wie jede andere Regel beim Wiederherstellen")
+    void restoreChecksTagRules() {
+        assertThrows(TooManyTagsException.class, () -> photoWithTags("a", "b", "c", "d", "e", "f"));
     }
 }

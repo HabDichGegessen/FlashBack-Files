@@ -5,6 +5,7 @@ import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.Photo;
+import de.dhbw.photoalbum.domain.PhotoTag;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -79,7 +80,8 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
 
     private static Album copy(Album album) {
         List<Photo> photos = album.photos().stream()
-                .map(p -> Photo.restore(p.id(), p.hash(), p.format(), p.sizeBytes(), p.title(), p.description()))
+                .map(p -> Photo.restore(p.id(), p.hash(), p.format(), p.sizeBytes(), p.title(), p.description(),
+                        p.tags().stream().map(PhotoTag::value).toList()))
                 .toList();
         return Album.restore(album.id(), album.name(), photos);
     }

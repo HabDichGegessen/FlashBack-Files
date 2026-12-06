@@ -1,15 +1,17 @@
 package de.dhbw.photoalbum.domain;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 /**
  * Ein Foto in einem Album. Kennt seinen Inhalts-Hash, nicht die Pixel und nicht den Dateipfad
  * (Abstraktion, Block 3 Folie 11). Prüft Format und Größe (A-03, A-01) sowie Titel und Beschreibung
- * (AE-02, AE-04, AE-05, A-15).
+ * (AE-02, AE-04, AE-05, A-15) und seine Tags (FA-13, FA-14).
  *
- * <p>Titel und Beschreibung werden nur über {@link Album#describePhoto} geändert, damit das Album
+ * <p>Titel, Beschreibung und Tags werden nur über das {@link Album} geändert, damit das Album
  * die einzige Tür zu seinen Fotos bleibt.
  */
 public final class Photo {
@@ -19,6 +21,8 @@ public final class Photo {
     public static final int MAX_TITLE_LENGTH = 100;
     public static final int MAX_DESCRIPTION_LENGTH = 500;
     public static final Set<ImageFormat> ALLOWED_FORMATS = EnumSet.of(ImageFormat.JPEG, ImageFormat.PNG);
+    /** FA-13, NFA-03: höchstens 5 Tags je Foto. */
+    public static final int MAX_TAGS = 5;
 
     private final PhotoId id;
     private final ContentHash hash;
@@ -26,6 +30,7 @@ public final class Photo {
     private final long sizeBytes;
     private String title;
     private String description;
+    private final List<PhotoTag> tags = new ArrayList<>();
 
     public Photo(PhotoId id, ContentHash hash, ImageFormat format, long sizeBytes) {
         this.id = Objects.requireNonNull(id, "id");
@@ -54,6 +59,14 @@ public final class Photo {
         return photo;
     }
 
+    /** Wie {@link #restore(PhotoId, ContentHash, ImageFormat, long, String, String)}, zusätzlich mit Tags (P-02). */
+    public static Photo restore(PhotoId id, ContentHash hash, ImageFormat format, long sizeBytes,
+                                String title, String description, List<String> tags) {
+        Photo photo = restore(id, hash, format, sizeBytes, title, description);
+        Objects.requireNonNull(tags, "tags").forEach(tag -> photo.assignTag(new PhotoTag(tag)));
+        return photo;
+    }
+
     /**
      * AE-02, AE-04, AE-05, A-15: Titel höchstens 100, Beschreibung höchstens 500 Zeichen, beide optional; ein Emoji
      * zählt als ein Zeichen. Erst beide Werte prüfen, dann zuweisen: kein halb geänderter Zustand (NFA-02).
@@ -71,6 +84,34 @@ public final class Photo {
         }
         this.title = t;
         this.description = d;
+    }
+
+    /**
+     * FA-13: weist einen Tag zu. Prüfreihenfolge wie beim Hinzufügen eines Fotos (A-13): erst Duplikat, dann
+     * Anzahl. Bei einem Fehler bleibt das Foto unverändert (AK-13.3, AK-13.8).
+     */
+    void assignTag(PhotoTag tag) {
+        Objects.requireNonNull(tag, "tag");
+        if (tags.contains(tag)) {
+            throw new DuplicateTagException(tag);
+        }
+        if (tags.size() >= MAX_TAGS) {
+            throw new TooManyTagsException(MAX_TAGS);
+        }
+        tags.add(tag);
+    }
+
+    /**
+     * FA-14: entfernt einen Tag, ohne Unterschied bei Groß- und Kleinschreibung. Hat das Foto den Tag nicht,
+     * ändert sich nichts; CR-1.3 nennt dafür keinen Ablehnungsgrund (CHANGE_REQUEST.md 3.4, FA-14).
+     */
+    void removeTag(PhotoTag tag) {
+        tags.remove(Objects.requireNonNull(tag, "tag"));
+    }
+
+    /** Tags in der Reihenfolge, in der sie zugewiesen wurden; unveränderliche Kopie. */
+    public List<PhotoTag> tags() {
+        return List.copyOf(tags);
     }
 
     public PhotoId id() {
