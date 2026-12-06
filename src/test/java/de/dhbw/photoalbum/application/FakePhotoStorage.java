@@ -20,6 +20,7 @@ public final class FakePhotoStorage implements PhotoStorage {
     private final Set<PhotoId> unreadableCopies = new HashSet<>();
     private final Set<PhotoId> undeletableCopies = new HashSet<>();
     private boolean failOnStore;
+    private boolean failOnAnyDelete;
     private boolean failOnCleanUp;
 
     public void failOnStore() {
@@ -29,6 +30,11 @@ public final class FakePhotoStorage implements PhotoStorage {
     /** Die Kopie dieses Fotos lässt sich mit {@link #deleteCopy} nicht löschen (AK-09.3, AK-10.3). */
     public void failOnDeleteOf(PhotoId photoId) {
         undeletableCopies.add(photoId);
+    }
+
+    /** Keine Kopie lässt sich mit {@link #deleteCopy} löschen, auch eine, deren {@code PhotoId} der Test nicht kennt. */
+    public void failOnAnyDelete() {
+        this.failOnAnyDelete = true;
     }
 
     /** Die Kopie lässt sich wieder löschen, z. B. nach einem Neustart (AK-09.4, AK-10.4). */
@@ -72,7 +78,7 @@ public final class FakePhotoStorage implements PhotoStorage {
 
     @Override
     public void deleteCopy(Photo photo) {
-        if (undeletableCopies.contains(photo.id())) {
+        if (failOnAnyDelete || undeletableCopies.contains(photo.id())) {
             throw new StorageException("simulated: copy cannot be deleted", null);
         }
         storedCopies.remove(photo.id());
