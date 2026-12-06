@@ -3,7 +3,6 @@ package de.dhbw.photoalbum.application.usecase;
 import de.dhbw.photoalbum.application.port.AlbumRepository;
 import de.dhbw.photoalbum.application.port.PhotoStorage;
 import de.dhbw.photoalbum.application.port.StorageException;
-import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.Photo;
 
