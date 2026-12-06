@@ -13,7 +13,6 @@ import de.dhbw.photoalbum.domain.PhotoId;
 
 import java.nio.file.Path;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * UC-05 Foto hinzufügen (FA-01 bis FA-04). Koordiniert nur: Regeln prüft die Domäne, Technik steckt hinter den
@@ -33,17 +32,10 @@ public final class AddPhotoUseCase {
     }
 
     public Result<PhotoId> execute(AlbumId albumId, Path file) {
-        Optional<Album> found;
-        try {
-            found = albums.findById(albumId);
-        } catch (StorageException e) {
-            // ADR-003: auch ein Lesefehler kommt als Result zur Oberfläche, nicht als Exception.
-            return Result.error(Reason.LOAD_FAILED);
-        }
-        if (found.isEmpty()) {
-            return Result.error(Reason.ALBUM_NOT_FOUND);
-        }
-        Album album = found.get();
+        return AlbumAccess.withAlbum(albums, albumId, album -> add(album, file));
+    }
+
+    private Result<PhotoId> add(Album album, Path file) {
         try {
             // Prüfung 1 (A-13): nicht lesbare Datei wird abgelehnt, bevor ein Photo entsteht.
             if (!inspector.isReadable(file)) {
@@ -68,13 +60,11 @@ public final class AddPhotoUseCase {
         } catch (StorageException e) {
             return Result.error(Reason.SAVE_FAILED);
         }
-        try {
-            albums.save(album);
-        } catch (StorageException e) {
+        Result<PhotoId> saved = AlbumAccess.save(albums, album, photo.id());
+        if (!saved.isOk()) {
             removeCopyQuietly(photo);
-            return Result.error(Reason.SAVE_FAILED);
         }
-        return Result.ok(photo.id());
+        return saved;
     }
 
     /** Lässt sich die Kopie nicht löschen, entfernt sie der Abgleich beim nächsten Start (ADR-002). */
