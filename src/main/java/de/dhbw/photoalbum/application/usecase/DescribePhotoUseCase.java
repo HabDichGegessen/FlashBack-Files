@@ -1,14 +1,12 @@
 package de.dhbw.photoalbum.application.usecase;
 
 import de.dhbw.photoalbum.application.port.AlbumRepository;
-import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.DomainException;
 import de.dhbw.photoalbum.domain.PhotoId;
 
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * UC-07 Foto beschreiben (FA-05). Koordiniert nur: Die Längen (AE-02, AE-04) und dass beides leer sein darf (AE-05)
@@ -27,28 +25,15 @@ public final class DescribePhotoUseCase {
     public Result<Void> execute(AlbumId albumId, PhotoId photoId, String title, String description) {
         Objects.requireNonNull(albumId, "albumId");
         Objects.requireNonNull(photoId, "photoId");
-        Optional<Album> found;
-        try {
-            found = albums.findById(albumId);
-        } catch (StorageException e) {
-            return Result.error(Reason.LOAD_FAILED);
-        }
-        if (found.isEmpty()) {
-            return Result.error(Reason.ALBUM_NOT_FOUND);
-        }
-        Album album = found.get();
+        return AlbumAccess.withAlbum(albums, albumId, album -> describe(album, photoId, title, description));
+    }
 
+    private Result<Void> describe(Album album, PhotoId photoId, String title, String description) {
         try {
             album.describePhoto(photoId, title, description);
         } catch (DomainException e) {
             return Result.error(ErrorTranslator.toReason(e));
         }
-
-        try {
-            albums.save(album);
-        } catch (StorageException e) {
-            return Result.error(Reason.SAVE_FAILED);
-        }
-        return Result.ok(null);
+        return AlbumAccess.save(albums, album, null);
     }
 }
