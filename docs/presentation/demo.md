@@ -31,9 +31,9 @@ Karte #101 (B7-07). Ein Ablauf von „Album anlegen“ bis „Duplikat abgelehnt
 | 5 | 0:55 | *nach #88:* beim Strandfoto den Tag `Meer` zuweisen, dann nach `Meer` filtern | „Neu durch den Change Request: Tags und Filter, mit Trefferzahl.“ (FA-13, FA-15) |
 | 6 | 1:10 | „← Alben“ | „Die Übersicht zeigt das Album mit 3 Fotos. Alles ist lokal gespeichert und übersteht einen Neustart.“ (FA-07, NFA-02) |
 
-Ende bei etwa 1:15, Puffer 15 Sekunden.
+Geplant war etwa 1:15. Geübt: 1:28 und 1:20 ohne Schritt 5 (siehe unten), also knapp unter 90 Sekunden.
 
-Schritt 5 kommt erst dazu, wenn #88 (Oberfläche für den Change Request) auf `main` ist. Bis dahin entfällt er, die Demo dauert dann etwa 1:00. Vor der Präsentation mit dem Stand des Tags `final` noch einmal durchklicken und die Meldungstexte in dieser Tabelle mit der App abgleichen.
+Schritt 5 kommt erst dazu, wenn #88 (Oberfläche für den Change Request) auf `main` ist. **Achtung:** Mit Schritt 5 wird die Demo zu lang. Dann in Schritt 2 nur `strand.jpg` und `stadt.png` hinzufügen und in Schritt 3 nur den Titel eingeben, und danach noch einmal mit Stoppuhr üben. Vor der Präsentation mit dem Stand des Tags `final` noch einmal durchklicken und die Meldungstexte in dieser Tabelle mit der App abgleichen.
 
 ## Üben
 
@@ -42,5 +42,5 @@ Schritt 5 kommt erst dazu, wenn #88 (Oberfläche für den Change Request) auf `m
 
 | Durchlauf | Datum | Dauer | Was hakte |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
+| 1 | 06.12.2026 | 1:28 | nichts; Meldung beim Duplikat wie im Skript |
+| 2 | 06.12.2026 | 1:20 | nichts |
