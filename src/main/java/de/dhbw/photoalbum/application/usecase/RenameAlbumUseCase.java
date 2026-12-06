@@ -46,11 +46,6 @@ public final class RenameAlbumUseCase {
             // In diesem Block kann nur findAll scheitern.
             return Result.error(Reason.LOAD_FAILED);
         }
-        try {
-            albums.save(album);
-        } catch (StorageException e) {
-            return Result.error(Reason.SAVE_FAILED);
-        }
-        return Result.ok(null);
+        return AlbumAccess.save(albums, album, null);
     }
 }
