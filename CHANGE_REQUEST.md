@@ -58,7 +58,7 @@ Quelle: Block 6, Folie 11 (wörtlich).
 | NFA-04 | Wortlaut bleibt: Bilddaten, die nur zu dem gelöschten Album oder entfernten Foto gehören, werden gelöscht; das sind nach A-17 die Fotos, die danach in keinem Album mehr liegen. Bilddaten eines Fotos, das noch in einem anderen Album liegt, bleiben | geändert (Bedeutung) | CR-1.2 · A-17 |
 | KS-01 | Die Aufzählung „Bilddaten, Metadaten, Titel oder Beschreibungen“ wird um Tags ergänzt, damit Tags wie Titel und Beschreibung erfasst sind | geändert | CR-1.3 |
 | Abschnitt 8 Traceability | neue Zeilen für FA-11 bis FA-15 | geändert | CR-1.1 bis CR-1.4 |
-| A-17 bis A-21 | Teamentscheidungen zu CR-1 (Abschnitt 4) | neu | CR-1.2 bis CR-1.4 |
+| A-17 bis A-22 | Teamentscheidungen zu CR-1 (Abschnitt 4) | neu | CR-1.2 bis CR-1.4 |
 | UC-08, UC-10, UC-11 | neue Use Cases (3.2); UC-09 entfällt (A-17) | neu | CR-1.1 bis CR-1.4 |
 | FA-11, FA-13 bis FA-15 | neue funktionale Anforderungen (3.3); FA-12 entfällt (A-17) | neu | CR-1.1 bis CR-1.4 |
 | AK-03.5, AK-05.7, AK-09.5, AK-09.6, AK-10.5, AK-10.6, AK-11.x, AK-13.x, AK-14.x, AK-15.x | neue Akzeptanzkriterien (3.4) | neu | CR-1.1 bis CR-1.4 · A-17 bis A-21 |
@@ -86,7 +86,7 @@ Nach der SOPHIST-Satzschablone, nächste freie Nummer nach FA-10.
 
 ### 3.4 Neue Akzeptanzkriterien
 
-Format wie in REQUIREMENTS.md, Abschnitt 6. Die Teamentscheidungen A-17 bis A-21 (Abschnitt 4) sind eingearbeitet.
+Format wie in REQUIREMENTS.md, Abschnitt 6. Die Teamentscheidungen A-17 bis A-22 (Abschnitt 4) sind eingearbeitet.
 
 **FA-03 · Dieselbe Datei in einem weiteren Album (A-18)**
 
@@ -148,6 +148,7 @@ Keine eigenen AK; das endgültige Löschen eines Fotos ohne Album prüfen AK-09.
 | AK-13.12 | Grenze | Foto A ohne Tags | Nutzer:in weist einen Tag aus genau 20 Emojis zu | Foto A hat diesen Tag |
 | AK-13.13 | Grenze | Foto A ohne Tags | Nutzer:in weist einen Tag aus 21 Emojis zu | abgelehnt; Hinweis, dass der Tag zu lang ist; Foto A hat weiter keine Tags |
 | AK-13.14 | Normal | Foto X ohne Tags liegt in Album A und Album B | Nutzer:in weist Foto X in Album A den Tag „Strand“ zu | Foto X hat auch in Album B den Tag „Strand“ |
+| AK-13.15 | Fehler | Foto A mit 5 Tags, darunter „Strand“ | Nutzer:in weist den Tag „strand“ zu | abgelehnt; Hinweis, dass das Foto den Tag schon hat (nicht, dass es zu viele Tags hat, A-22); Foto A hat weiter dieselben 5 Tags |
 
 **FA-14 · Tag entfernen**
 
@@ -156,6 +157,7 @@ Keine eigenen AK; das endgültige Löschen eines Fotos ohne Album prüfen AK-09.
 | AK-14.1 | Normal | Foto A mit den Tags „Strand“ und „Sommer“ | Nutzer:in entfernt den Tag „Strand“ | Foto A hat nur noch den Tag „Sommer“ |
 | AK-14.2 | Grenze | Foto A mit dem einzigen Tag „Strand“ | Nutzer:in entfernt den Tag „Strand“ | Foto A hat keine Tags |
 | AK-14.3 | Grenze | Foto A mit 5 Tags | Nutzer:in entfernt einen Tag und weist danach einen neuen Tag zu | Foto A hat wieder 5 Tags, darunter den neuen |
+| AK-14.4 | Normal | Foto A mit dem Tag „Strand“ | Nutzer:in entfernt den Tag „Berg“, den Foto A nicht hat | keine Meldung; Foto A hat weiter nur den Tag „Strand“ (A-22) |
 
 Fehlerfall: CR-1.3 nennt keinen fachlichen Ablehnungsgrund; ein gescheitertes Speichern ist durch NFA-02 abgedeckt.
 
@@ -199,6 +201,7 @@ Der Auftraggeber kann nicht mehr gefragt werden, und REQUIREMENTS.md 3.3 nennt k
 | A-19 | Bei einem Tag werden Leerzeichen am Anfang und Ende entfernt; ein Tag nur aus Leerzeichen gilt als leer. Ein Emoji zählt als ein Zeichen. (früher F-05, F-06) | einheitlich mit Albumname (A-04) sowie Titel und Beschreibung (A-15) | FA-13 · NFA-03 · AK-13.10 bis 13.13 |
 | A-20 | Beim Filtern nach Tag werden Groß- und Kleinschreibung nicht unterschieden. (früher F-07) | passt zur Eindeutigkeitsregel aus CR-1.3 („ohne Unterschied bei Groß-/Kleinschreibung“) | FA-15 · UC-11 · AK-15.4 |
 | A-21 | Der Tag zum Filtern wird aus den vorhandenen Tags der Fotos des geöffneten Albums gewählt; die Auswahl „Alle“ hebt den Filter auf. Einen Filter ohne Treffer gibt es dadurch nicht. (früher F-08) | keine Tippfehler beim Filtern; CR-1.4 verlangt nur das Filtern und die Trefferzahl | FA-15 · UC-11 · AK-15.5 · AK-15.6 |
+| A-22 | Für Tags gilt außerdem: (a) Beim Zuweisen wird erst geprüft, ob das Foto den Tag schon hat, dann die Anzahl; angezeigt wird nur der erste Grund. (b) Einen Tag zu entfernen, den das Foto nicht hat, ändert nichts und ist kein Fehler. (c) `Photo.restore` mit Tags prüft dieselben Tag-Regeln wie das Zuweisen (beantwortet P-02). | festgestellt im Review zu #169: (a) wie A-13 beim Hinzufügen nur ein Grund, der genauere zuerst; (b) das Ziel „Foto hat den Tag nicht“ ist schon erreicht; (c) ein gespeichertes Foto kann keine ungültigen Tags haben | FA-13 · FA-14 · AK-13.15 · AK-14.4 · P-02 · R-02 |
 
 ## 5. Architektur und Datenmodell
 
@@ -231,7 +234,7 @@ Die Namen sind ein Vorschlag.
 
 | Klasse | Schicht | Aufgabe | Quelle | hängt ab von |
 |---|---|---|---|---|
-| `Tag` | Domäne | Wertobjekt: 1–20 Zeichen, Konstante `MAX_LENGTH`; Vergleich ohne Unterschied bei Groß-/Kleinschreibung | CR-1.3 · FA-13 · NFA-03 · A-19 | – |
+| `Tag` (umgesetzt als `PhotoTag` in #169, weil `Tag` sich in den Tests mit JUnits `@Tag` überdecken würde) | Domäne | Wertobjekt: 1–20 Zeichen, Konstante `MAX_LENGTH`; Vergleich ohne Unterschied bei Groß-/Kleinschreibung | CR-1.3 · FA-13 · NFA-03 · A-19 | – |
 | `PhotoRepository` | Anwendung (Port) | Fotos speichern, finden, löschen | ADR-005 | – |
 | `FilePhotoRepository`, `PhotoJson` | Infrastruktur | eine JSON-Datei je Foto (5.3) | ADR-005 | – |
 | `InMemoryPhotoRepository` | Test | Ersatz für den Port in Tests (wie `InMemoryAlbumRepository`, ADR-001) | ADR-001 | – |
@@ -302,7 +305,7 @@ Nur aufgeführt, noch nicht geändert.
 
 ### 5.6 Folgen der Teamentscheidungen
 
-Die Punkte, die CR-1 offen lässt, hat das Team in Abschnitt 4 festgelegt (A-17 bis A-21). Für die Architektur folgt daraus:
+Die Punkte, die CR-1 offen lässt, hat das Team in Abschnitt 4 festgelegt (A-17 bis A-22). Für die Architektur folgt daraus:
 
 | ID | betroffene Klassen | Folge |
 |---|---|---|
@@ -315,7 +318,7 @@ Die Punkte, die CR-1 offen lässt, hat das Team in Abschnitt 4 festgelegt (A-17 
 
 CR-1 ist perfektive Wartung (Folie 9): neue Funktionen auf Wunsch des Auftraggebers. Abgesichert wird sie durch neue Tests je AK (6.2) und die bestehende Testsuite als Regression (6.1).
 
-Grundlage: alle Tests in `src/test` auf `main`, die Teamentscheidungen A-17 bis A-21 (Abschnitt 4), Abschnitt 5 und [ADR-005](docs/adr/ADR-005-foto-eigenes-objekt.md). Tests, Code und Karten sind noch nicht geändert.
+Grundlage: alle Tests in `src/test` auf `main`, die Teamentscheidungen A-17 bis A-22 (Abschnitt 4), Abschnitt 5 und [ADR-005](docs/adr/ADR-005-foto-eigenes-objekt.md). Tests, Code und Karten sind noch nicht geändert.
 
 ### 6.1 Tests, die rot werden
 
@@ -372,16 +375,17 @@ Testname oder `@DisplayName` nennt die AK-ID (AGENTS.md). Die Klassennamen folge
 | AK-11.2, AK-11.3 | `AddPhotoToAlbumUseCaseTest`, `AlbumTest` | 100. Foto angenommen, 101. abgelehnt (`Album.MAX_PHOTOS`) |
 | AK-11.4 | `AddPhotoToAlbumUseCaseTest`, `AlbumTest` | Foto schon im Album: abgelehnt, Anzahl unverändert |
 | AK-11.5 | `AddPhotoToAlbumUseCaseTest` | Titel und Beschreibung in Album B dieselben |
-| AK-13.1 bis AK-13.13 | `TagTest` (Länge, leer), `PhotoTest` (Anzahl, Duplikat ohne Groß-/Kleinschreibung), `AssignTagUseCaseTest` (Ablauf, Meldung aus `Result`, Foto unverändert bei Fehler) | Normal-, Grenz- und Fehlerfälle wie in 3.4, auch Leerzeichen am Rand und Emojis (A-19) |
+| AK-13.1 bis AK-13.13, AK-13.15 | `TagTest` (Länge, leer), `PhotoTest` (Anzahl, Duplikat ohne Groß-/Kleinschreibung), `AssignTagUseCaseTest` (Ablauf, Meldung aus `Result`, Foto unverändert bei Fehler) | Normal-, Grenz- und Fehlerfälle wie in 3.4, auch Leerzeichen am Rand und Emojis (A-19) |
 | AK-13.14 | `AssignTagUseCaseTest` | Tag in Album A zugewiesen, hängt auch in Album B am Foto |
-| AK-14.1 bis AK-14.3 | `PhotoTest`, `RemoveTagUseCaseTest` | Tag entfernt, letzter Tag entfernt, wieder 5 Tags nach Entfernen und Zuweisen |
+| AK-14.1 bis AK-14.4 | `PhotoTest`, `RemoveTagUseCaseTest` | Tag entfernt, letzter Tag entfernt, wieder 5 Tags nach Entfernen und Zuweisen, fehlender Tag ändert nichts (A-22) |
 | AK-15.1 bis AK-15.6 | Test zum Filtern nach Tag (`ShowAlbumUseCaseTest` oder eigener Use Case, 5.2) | Treffer und Anzahl nur im geöffneten Album; ohne Groß-/Kleinschreibung; Auswahl aus den Tags des Albums; „Alle“ hebt den Filter auf (A-20, A-21) |
 
 **Je neuer Klasse und Festlegung (5.2, 5.3)**
 
 | Test | geprüft wird | Quelle |
 |---|---|---|
-| `TagTest` | 1 bzw. 20 Zeichen erlaubt, 0 und 21 abgelehnt; Konstante `Tag.MAX_LENGTH`; Vergleich ohne Groß-/Kleinschreibung | FA-13, NFA-03 |
+| `TagTest` (`PhotoTagTest`) | 1 bzw. 20 Zeichen erlaubt, 0 und 21 abgelehnt; Konstante `MAX_LENGTH`; Vergleich ohne Groß-/Kleinschreibung | FA-13, NFA-03 |
+| `PhotoTest` | `Photo.restore` mit 6 Tags wird abgelehnt | A-22 (c), P-02 |
 | `PhotoTest` | Konstante für höchstens 5 Tags; Titel mit 101 Zeichen (ersetzt `AlbumTest#tooLongTitleKeepsOldTitle`) | NFA-03, AK-05.3 |
 | `FilePhotoRepositoryTest` | eine Datei je Foto unter `photo-data/<photoId>.json`; Neustart; Speichern über eine temporäre Datei, bei Fehler alter Stand; nichts unter `photos/` | ADR-005, NFA-02 |
 | `AddPhotoUseCaseTest` | Speichern der Fotodatei scheitert: Album unverändert, keine Bildkopie übrig | NFA-02 |
@@ -441,7 +445,7 @@ Schätzung, im Team beim Review abzustimmen.
 - Aufteilen in #86 a (`Tag`, Tags, Tag-Use-Cases), #86 b1 (Refactoring: `PhotoRepository` ohne Verhaltensänderung) und #86 b2 (`Album` mit Verweisen, Use Cases nach A-17 und A-18), damit jeder PR unter 400 Zeilen bleibt und Struktur und Verhalten getrennt geändert werden (R-05, Folie 10).
 - Ergänzen: Port `PhotoRepository` mit `InMemoryPhotoRepository`; neue Gründe in `Reason`; Konstanten nach NFA-03; `CleanUpCopiesUseCase` behält die Kopien aller gespeicherten Fotos (ADR-005).
 - Ergänzen: `AlbumJson` nur so weit anpassen, dass der Build grün bleibt, oder mit #87 abstimmen (R-08).
-- Teamentscheidungen A-17 bis A-21 umsetzen; Entwurfsfragen P-01 bis P-03 vorher im Team klären.
+- Teamentscheidungen A-17 bis A-22 umsetzen; Entwurfsfragen P-01 und P-03 vorher im Team klären.
 
 **#87 B6-09 Dateiformat und Migration**
 - **Abweichung zu ADR-005:** Die Karte sagt „Migration alter Dateien beim Laden“, ADR-005 sagt „Beim Start migriert die App einmal, bevor sie die Kopien abgleicht“. Vorschlag nach ADR-005: Migration einmal beim Start in `Main`, vor `CleanUpCopiesUseCase`; nicht beim Laden in `FileAlbumRepository`. Im Team bestätigen und die Karte anpassen.
@@ -462,6 +466,6 @@ Fragen an das Team, nicht an den Auftraggeber; weder in ARCHITECTURE.md noch in 
 | ID | Frage | betroffene Klassen | betroffene Tests |
 |---|---|---|---|
 | P-01 | Welche Signatur hat `Album.addPhoto`, wenn `Album` nur Verweise hält (weiter `Photo` oder `PhotoId` und `ContentHash`)? | `Album`, `AddPhotoUseCase`, `AddPhotoToAlbumUseCase` | `AlbumTest` (6 Tests, 6.1), `TestPhotos.albumWith`, `FileAlbumRepositoryTest#saveOverwritesPreviousState` |
-| P-02 | Bekommt `Photo.restore` einen Parameter für Tags? | `Photo`, `PhotoJson`, `InMemoryPhotoRepository` | `PhotoTest` (3 Tests, 6.1), `InMemoryAlbumRepository.copy` |
+| P-02 | Bekommt `Photo.restore` einen Parameter für Tags? **Entschieden:** ja, und `restore` prüft dieselben Tag-Regeln (A-22 c). | `Photo`, `PhotoJson`, `InMemoryPhotoRepository` | `PhotoTest` (3 Tests, 6.1), `InMemoryAlbumRepository.copy` |
 | P-03 | Behält `DescribePhotoUseCase.execute` die `albumId`, obwohl Titel und Beschreibung am Foto geändert werden? | `DescribePhotoUseCase`, `PhotoDescriptionDialog` | `DescribePhotoUseCaseTest#unknownAlbum` und übrige Aufrufe |
 | P-04 | Name und Schicht der Klasse für die Migration (in 5.2 nicht genannt) | `Main`, `FileAlbumRepository`, neue Klasse | Test der Migration, Integrationstest (6.2) |
