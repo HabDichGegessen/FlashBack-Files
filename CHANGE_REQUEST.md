@@ -230,11 +230,11 @@ Grundlage: [ARCHITECTURE.md](ARCHITECTURE.md), [ADR-005](docs/adr/ADR-005-foto-e
 
 ### 5.2 Neue Klassen
 
-Die Namen sind ein Vorschlag.
+Die Namen sind ein Vorschlag. Das Wertobjekt für Tags heißt `PhotoTag` (umgesetzt in #169).
 
 | Klasse | Schicht | Aufgabe | Quelle | hängt ab von |
 |---|---|---|---|---|
-| `Tag` (umgesetzt als `PhotoTag` in #169, weil `Tag` sich in den Tests mit JUnits `@Tag` überdecken würde) | Domäne | Wertobjekt: 1–20 Zeichen, Konstante `MAX_LENGTH`; Vergleich ohne Unterschied bei Groß-/Kleinschreibung | CR-1.3 · FA-13 · NFA-03 · A-19 | – |
+| `PhotoTag` (zuerst als `Tag` vorgeschlagen; umbenannt in #169, weil sich `Tag` in den Tests mit JUnits `@Tag` überdecken würde) | Domäne | Wertobjekt: 1–20 Zeichen, Konstante `MAX_LENGTH`; Vergleich ohne Unterschied bei Groß-/Kleinschreibung | CR-1.3 · FA-13 · NFA-03 · A-19 | – |
 | `PhotoRepository` | Anwendung (Port) | Fotos speichern, finden, löschen | ADR-005 | – |
 | `FilePhotoRepository`, `PhotoJson` | Infrastruktur | eine JSON-Datei je Foto (5.3) | ADR-005 | – |
 | `InMemoryPhotoRepository` | Test | Ersatz für den Port in Tests (wie `InMemoryAlbumRepository`, ADR-001) | ADR-001 | – |
@@ -293,7 +293,7 @@ Nur aufgeführt, noch nicht geändert.
 
 | Dokument | was ist betroffen |
 |---|---|
-| ARCHITECTURE.md, Abschnitt 1 | Komponentenübersicht: Anzahl Use Cases und Ports, Domäne um `Tag`, Entwurfsziel NFA-04 („eigene Kopie je Album“) |
+| ARCHITECTURE.md, Abschnitt 1 | Komponentenübersicht: Anzahl Use Cases und Ports, Domäne um `PhotoTag`, Entwurfsziel NFA-04 („eigene Kopie je Album“) |
 | ARCHITECTURE.md, Abschnitt 2 | Ports und Adapter (`PhotoRepository`, `PhotoStorage` ohne A-07), Datenablage und JSON-Beispiel, Begründung der Bildkopien (ADR-002, A-07) |
 | ARCHITECTURE.md, Abschnitt 3 | Regel „Album löschen löscht seine Fotos mit“ (AE-03, Komposition); neue Tag-Regeln |
 | ARCHITECTURE.md, Abschnitt 5 | Klassendiagramm-Tabelle: `Album 1 ◆— 0..100 Photo`, `Album.describePhoto`, `PhotoStorage` (A-07) |
@@ -311,8 +311,8 @@ Die Punkte, die CR-1 offen lässt, hat das Team in Abschnitt 4 festgelegt (A-17 
 |---|---|---|
 | A-17 | `RemovePhotoUseCase`, `DeleteAlbumUseCase`, `CleanUpCopiesUseCase` | Ein Foto ohne Album wird mit Fotodatei und Bildkopie gelöscht; `DeletePhotoPermanentlyUseCase` und eine Ansicht für Fotos ohne Album entfallen. Der Abgleich beim Start entfernt verwaiste Dateien unter `photo-data/` und `photos/` |
 | A-18 | `AddPhotoUseCase`, `PhotoRepository` | gleicher Inhalt: vorhandenes Foto aufnehmen, Suche nach Hash im `PhotoRepository`; bei mehreren Treffern nach der Migration das Foto mit der kleinsten `PhotoId` |
-| A-19 | `Tag` | Leerzeichen am Rand entfernen, ein Emoji zählt als ein Zeichen (wie `AlbumName`, `Characters`) |
-| A-20, A-21 | `Tag`, `ShowAlbumUseCase` bzw. Filter-Use-Case, `AlbumView` | Vergleich ohne Groß-/Kleinschreibung; Auswahl aus den Tags des Albums, „Alle“ hebt den Filter auf |
+| A-19 | `PhotoTag` | Leerzeichen am Rand entfernen, ein Emoji zählt als ein Zeichen (wie `AlbumName`, `Characters`) |
+| A-20, A-21 | `PhotoTag`, `ShowAlbumUseCase` bzw. Filter-Use-Case, `AlbumView` | Vergleich ohne Groß-/Kleinschreibung; Auswahl aus den Tags des Albums, „Alle“ hebt den Filter auf |
 
 ## 6. Tests, Risiken, Aufwand und Reihenfolge
 
@@ -347,13 +347,13 @@ Kompiliert eine einzige Testdatei nicht, ist `./mvnw verify` für alle Tests rot
 | `FileAlbumRepositoryTest#savedAlbumSurvivesRestart` | V: `assertSameAlbum` vergleicht Format, Größe, Titel und Beschreibung im Album | anpassen (nur `id` und `hash`); der Rest in `FilePhotoRepositoryTest` |
 | `FileAlbumRepositoryTest#writesDocumentedFields` | V: erwartet `format`, `sizeBytes`, `title`, `description` in der Albumdatei | ersetzen durch die Felder von Version 2 (5.3) |
 | `FileAlbumRepositoryTest#saveOverwritesPreviousState` | P: `album.addPhoto(Photo)` | P-01 |
-| `PhotoTest#rejectsTitleWithTooManyEmojis`, `#rejectsDescriptionWithTooManyEmojis`, `#acceptsEmptyTitleAndDescription` | P: `Photo.restore` | P-02 |
 | `AlbumTest#addsPhotoAtTheEnd`, `#rejectsDuplicateContent`, `#allowsSameContentInOtherAlbum`, `#acceptsHundredthPhoto`, `#rejectsHundredAndFirstPhoto`, `#reportsDuplicateBeforeFullAlbum` | P: `album.addPhoto(Photo)` | P-01 |
 | Testhelfer `InMemoryAlbumRepository.copy` | K: `Photo.restore` für jedes `album.photos()` | anpassen |
 | Testhelfer `TestPhotos.albumWith` (in allen `AlbumTest`-Tests und in `AddPhotoUseCaseTest`) | P: `album.addPhoto(Photo)` | P-01 |
-| `Block5IntegrationTest`, `FileInputSecurityTest` (aus #153, Block-5-Tests) | K: nutzen `Album.restore` und `Photo.restore` | Helfer bzw. Aufrufe anpassen, Prüfungen bleiben |
+| `AlbumPersistenceIntegrationTest#albumAndCopiesSurviveRestart`, `#deletingAlbumRemovesOnlyItsCopies` (#69, NFA-04) | V: lesen nach dem Neustart `Photo::title` aus dem Album über `FileAlbumRepository`; nach ADR-005 liegt der Titel in der Fotodatei. Dazu K: neue Konstruktoren von `AddPhotoUseCase`, `DescribePhotoUseCase`, `DeleteAlbumUseCase` | anpassen und auf `FilePhotoRepository` erweitern. Das ist der einzige echte Neustart-Test, beim Anpassen darf keine Prüfung verloren gehen (R-06) |
+| `FileInputSecurityTest` (aus #153) | K: nutzt `Album.restore` und `Photo.restore` | Aufrufe anpassen, Prüfungen bleiben |
 
-Bleiben grün: `AlbumNameTest`, `CreateAlbumUseCaseTest`, `FileImageInspectorTest`, `DomainIndependenceTest`, `FilePhotoStorageTest`, `DataDirectoryTest`, `LayerDependencyTest` (die letzten beiden seit #55). In `FilePhotoStorageTest#storesCopyUnderPhotoId` nennt der `@DisplayName` „A-07“, das entfällt; den Namen anpassen, die Prüfung bleibt. Testhelfer `FakePhotoStorage` und `FakeImageInspector` bleiben unverändert, weil `PhotoStorage` und `ImageInspector` ihre Methoden behalten.
+Bleiben grün: `AlbumNameTest`, `CreateAlbumUseCaseTest`, `FileImageInspectorTest`, `DomainIndependenceTest`, `FilePhotoStorageTest`, `DataDirectoryTest`, `LayerDependencyTest` (die letzten beiden seit #55). Ebenso `PhotoTest#rejectsTitleWithTooManyEmojis`, `#rejectsDescriptionWithTooManyEmojis` und `#acceptsEmptyTitleAndDescription`, weil die bisherige `Photo.restore`-Variante ohne Tags bleibt (P-02). In `FilePhotoStorageTest#storesCopyUnderPhotoId` nennt der `@DisplayName` „A-07“, das entfällt; den Namen anpassen, die Prüfung bleibt. Testhelfer `FakePhotoStorage` und `FakeImageInspector` bleiben unverändert, weil `PhotoStorage` und `ImageInspector` ihre Methoden behalten.
 
 Angepasste Tests behalten ihre AK-ID; keine Prüfung wird gelöscht oder abgeschwächt (AGENTS.md). Jede Anpassung wird im PR begründet (#86).
 
@@ -375,7 +375,7 @@ Testname oder `@DisplayName` nennt die AK-ID (AGENTS.md). Die Klassennamen folge
 | AK-11.2, AK-11.3 | `AddPhotoToAlbumUseCaseTest`, `AlbumTest` | 100. Foto angenommen, 101. abgelehnt (`Album.MAX_PHOTOS`) |
 | AK-11.4 | `AddPhotoToAlbumUseCaseTest`, `AlbumTest` | Foto schon im Album: abgelehnt, Anzahl unverändert |
 | AK-11.5 | `AddPhotoToAlbumUseCaseTest` | Titel und Beschreibung in Album B dieselben |
-| AK-13.1 bis AK-13.13, AK-13.15 | `TagTest` (Länge, leer), `PhotoTest` (Anzahl, Duplikat ohne Groß-/Kleinschreibung), `AssignTagUseCaseTest` (Ablauf, Meldung aus `Result`, Foto unverändert bei Fehler) | Normal-, Grenz- und Fehlerfälle wie in 3.4, auch Leerzeichen am Rand und Emojis (A-19) |
+| AK-13.1 bis AK-13.13, AK-13.15 | `PhotoTagTest` (Länge, leer), `PhotoTest` (Anzahl, Duplikat ohne Groß-/Kleinschreibung), `AssignTagUseCaseTest` (Ablauf, Meldung aus `Result`, Foto unverändert bei Fehler) | Normal-, Grenz- und Fehlerfälle wie in 3.4, auch Leerzeichen am Rand und Emojis (A-19) |
 | AK-13.14 | `AssignTagUseCaseTest` | Tag in Album A zugewiesen, hängt auch in Album B am Foto |
 | AK-14.1 bis AK-14.4 | `PhotoTest`, `RemoveTagUseCaseTest` | Tag entfernt, letzter Tag entfernt, wieder 5 Tags nach Entfernen und Zuweisen, fehlender Tag ändert nichts (A-22) |
 | AK-15.1 bis AK-15.6 | Test zum Filtern nach Tag (`ShowAlbumUseCaseTest` oder eigener Use Case, 5.2) | Treffer und Anzahl nur im geöffneten Album; ohne Groß-/Kleinschreibung; Auswahl aus den Tags des Albums; „Alle“ hebt den Filter auf (A-20, A-21) |
@@ -384,8 +384,8 @@ Testname oder `@DisplayName` nennt die AK-ID (AGENTS.md). Die Klassennamen folge
 
 | Test | geprüft wird | Quelle |
 |---|---|---|
-| `TagTest` (`PhotoTagTest`) | 1 bzw. 20 Zeichen erlaubt, 0 und 21 abgelehnt; Konstante `MAX_LENGTH`; Vergleich ohne Groß-/Kleinschreibung | FA-13, NFA-03 |
-| `PhotoTest` | `Photo.restore` mit 6 Tags wird abgelehnt | A-22 (c), P-02 |
+| `PhotoTagTest` | 1 bzw. 20 Zeichen erlaubt, 0 und 21 abgelehnt; Konstante `MAX_LENGTH`; Vergleich ohne Groß-/Kleinschreibung | FA-13, NFA-03 |
+| `PhotoTest` | `Photo.restore` mit 6 Tags wird abgelehnt | P-02 |
 | `PhotoTest` | Konstante für höchstens 5 Tags; Titel mit 101 Zeichen (ersetzt `AlbumTest#tooLongTitleKeepsOldTitle`) | NFA-03, AK-05.3 |
 | `FilePhotoRepositoryTest` | eine Datei je Foto unter `photo-data/<photoId>.json`; Neustart; Speichern über eine temporäre Datei, bei Fehler alter Stand; nichts unter `photos/` | ADR-005, NFA-02 |
 | `AddPhotoUseCaseTest` | Speichern der Fotodatei scheitert: Album unverändert, keine Bildkopie übrig | NFA-02 |
@@ -394,7 +394,7 @@ Testname oder `@DisplayName` nennt die AK-ID (AGENTS.md). Die Klassennamen folge
 | Test der Migration | Version 1 wird Version 2 mit derselben `PhotoId`; unterbrochene Migration ergibt beim nächsten Lauf dasselbe; unbekannte `formatVersion` wird nicht übersprungen, Abgleich löscht dann nichts; Bildkopien bleiben | ADR-005, 5.3 |
 | Integrationstest mit alter Beispieldatei | Albumdatei Version 1 und Bildkopien; nach Migration und Abgleich sind alle Fotos mit Titel und Beschreibung lesbar, keine Kopie gelöscht | #87, NFA-04 |
 
-**Mindestzahl der Tests für die neuen Entscheidungen (Folie 8):** Je Entscheidung ein Test für ja und einer für nein, also Anzahl Entscheidungen + 1. Für `Tag` (leer, zu lang) und `Photo.addTag` (höchstens 5 Tags, Duplikat ohne Groß-/Kleinschreibung) sind das mindestens 3 bzw. 3 Tests; die AK in 3.4 decken das ab.
+**Mindestzahl der Tests für die neuen Entscheidungen (Folie 8):** Je Entscheidung ein Test für ja und einer für nein, also Anzahl Entscheidungen + 1. Für `PhotoTag` (leer, zu lang) und `Photo.assignTag` (höchstens 5 Tags, Duplikat ohne Groß-/Kleinschreibung) sind das mindestens 3 bzw. 3 Tests; die AK in 3.4 decken das ab.
 
 ### 6.3 Risiken
 
@@ -403,7 +403,7 @@ Gegenmaßnahmen, die nicht in ADR-005 stehen, sind Vorschläge und im Team abzus
 | Nr. | Risiko | Gegenmaßnahme | Bezug |
 |---|---|---|---|
 | R-01 | Migration und Abgleich beim Start löschen Kopien: läuft der Abgleich vor oder ohne vollständige Migration, hält er Kopien migrierter Fotos für übrig | Reihenfolge nach ADR-005 (Migration vor dem Abgleich); Vorschlag: Abgleich nur, wenn die Migration fehlerfrei war; Integrationstest mit alter Beispieldatei (6.2) | ADR-005, NFA-04 |
-| R-02 | Eine defekte Albumdatei wird von `findAll` übersprungen (`FileAlbumRepositoryTest#findAllSkipsBrokenFile`), und `CleanUpCopiesUseCase` löscht beim nächsten Start alle Bildkopien dieses Albums, ohne dass sich das rückgängig machen lässt. Das betrifft schon den heutigen Stand, unabhängig von der unbekannten `formatVersion` (5.1); künftig auch defekte Fotodateien | als eigenes Fehler-Issue vor v1.0.0 beheben (Karte #77): der Abgleich löscht nichts, wenn eine Datei nicht gelesen werden kann; Test dazu | NFA-04, 5.1, #77 |
+| R-02 | Eine defekte Albumdatei wird von `findAll` übersprungen (`FileAlbumRepositoryTest#findAllSkipsBrokenFile`), und `CleanUpCopiesUseCase` löscht beim nächsten Start alle Bildkopien dieses Albums, ohne dass sich das rückgängig machen lässt. Das betrifft schon den heutigen Stand, unabhängig von der unbekannten `formatVersion` (5.1); künftig auch defekte Fotodateien | Fehler-Issue #172: der Abgleich löscht nichts, wenn eine Datei nicht gelesen werden kann; Test dazu. Vor dem Tag v1.0.0 beheben oder in CHANGELOG.md unter „Known limitations“ aufnehmen (#77 ist geschlossen) | NFA-04, 5.1, #172 |
 | R-03 | NFA-02 bei drei Dateien: Absturz zwischen Bildkopie, Fotodatei und Albumdatei hinterlässt Reste oder ein Album verweist auf ein fehlendes Foto | Reihenfolge in ARCHITECTURE.md 6.1 festlegen (ADR-005); bei Fehler zurücklöschen wie bisher (ADR-003); Fehlerfall je Datei testen | NFA-02, ADR-003 |
 | R-05 | `Album` zu ändern bricht die Kompilierung fast aller Tests (6.1); #86 überschreitet 400 Zeilen | #86 in drei Teile aufteilen, Refactoring und fachliche Änderung getrennt (6.5, 6.6) | #86, Folie 10 |
 | R-06 | CR-1: alle bisherigen AK bleiben gültig; Tests werden beim Anpassen abgeschwächt | AK-ID behalten, keine Prüfung löschen; Anpassung im PR begründen; Review liest die Tests | AGENTS.md, CR-1 |
@@ -417,7 +417,7 @@ R-04 (offene Fragen an den Auftraggeber) und R-07 (Verdrahtung in `Main`, #55) a
 
 | Teil | Inhalt | Stunden |
 |---|---|---|
-| #86 a | `Tag`, Tags am `Photo`, Konstanten, `Reason` und `ErrorTranslator`, `AssignTagUseCase`, `RemoveTagUseCase`, Tests | 6 |
+| #86 a | `PhotoTag`, Tags am `Photo`, Konstanten, `Reason` und `ErrorTranslator`, `AssignTagUseCase`, `RemoveTagUseCase`, Tests | 6 |
 | #86 b1 | Refactoring ohne Verhaltensänderung: Port `PhotoRepository`, `InMemoryPhotoRepository`, Use Cases darauf umstellen | 5 |
 | #86 b2 | `Album` mit Verweisen, Änderungen an sechs Use Cases nach A-17 und A-18, `AddPhotoToAlbumUseCase`, Filtern, rote Tests anpassen (6.1) | 9 |
 | #87 | `FilePhotoRepository`, `PhotoJson`, `AlbumJson` Version 2, Migration, Aufruf in `Main`, Integrationstest, ARCHITECTURE.md Datenhaltung | 13 |
@@ -431,7 +431,7 @@ Schätzung, im Team beim Review abzustimmen.
 
 ### 6.5 Reihenfolge der Umsetzung
 
-1. **#86 a: `Tag` und Tags am `Photo`.** Begründung: hängt von keinem anderen Teil ab, keine roten Tests, erst Test, dann Code.
+1. **#86 a: `PhotoTag` und Tags am `Photo`.** Begründung: hängt von keinem anderen Teil ab, keine roten Tests, erst Test, dann Code.
 2. **#86 b1: Refactoring ohne Verhaltensänderung.** Port `PhotoRepository` und `InMemoryPhotoRepository` einführen, Use Cases darauf umstellen, alle Tests grün; Commit z. B. `refactor(application): introduce PhotoRepository (no behavior change)`. Begründung: Refactoring in sicheren Schritten (Folie 10), Struktur und Verhalten nicht gleichzeitig ändern (R-05).
 3. **#86 b2: fachliche Änderung.** `Album` hält nur noch Verweise, Use Cases nach A-17 und A-18; die roten Tests aus 6.1 werden hier angepasst. Begründung: Grundlage für #87 und #88.
 4. **#87: Dateiformat und Migration.** Begründung: hängt von #86 ab; ohne #87 gibt es kein Format Version 2, deshalb kein Release zwischen #86 und #87 (R-08).
@@ -442,7 +442,7 @@ Schätzung, im Team beim Review abzustimmen.
 
 **#86 B6-08 Domäne und Use Cases**
 - Liste der roten Tests aus 6.1 aufnehmen; jede Anpassung im PR begründen.
-- Aufteilen in #86 a (`Tag`, Tags, Tag-Use-Cases), #86 b1 (Refactoring: `PhotoRepository` ohne Verhaltensänderung) und #86 b2 (`Album` mit Verweisen, Use Cases nach A-17 und A-18), damit jeder PR unter 400 Zeilen bleibt und Struktur und Verhalten getrennt geändert werden (R-05, Folie 10).
+- Aufteilen in #86 a (`PhotoTag`, Tags, Tag-Use-Cases), #86 b1 (Refactoring: `PhotoRepository` ohne Verhaltensänderung) und #86 b2 (`Album` mit Verweisen, Use Cases nach A-17 und A-18), damit jeder PR unter 400 Zeilen bleibt und Struktur und Verhalten getrennt geändert werden (R-05, Folie 10).
 - Ergänzen: Port `PhotoRepository` mit `InMemoryPhotoRepository`; neue Gründe in `Reason`; Konstanten nach NFA-03; `CleanUpCopiesUseCase` behält die Kopien aller gespeicherten Fotos (ADR-005).
 - Ergänzen: `AlbumJson` nur so weit anpassen, dass der Build grün bleibt, oder mit #87 abstimmen (R-08).
 - Teamentscheidungen A-17 bis A-22 umsetzen; Entwurfsfragen P-01 und P-03 vorher im Team klären.
@@ -466,6 +466,6 @@ Fragen an das Team, nicht an den Auftraggeber; weder in ARCHITECTURE.md noch in 
 | ID | Frage | betroffene Klassen | betroffene Tests |
 |---|---|---|---|
 | P-01 | Welche Signatur hat `Album.addPhoto`, wenn `Album` nur Verweise hält (weiter `Photo` oder `PhotoId` und `ContentHash`)? | `Album`, `AddPhotoUseCase`, `AddPhotoToAlbumUseCase` | `AlbumTest` (6 Tests, 6.1), `TestPhotos.albumWith`, `FileAlbumRepositoryTest#saveOverwritesPreviousState` |
-| P-02 | Bekommt `Photo.restore` einen Parameter für Tags? **Entschieden:** ja, und `restore` prüft dieselben Tag-Regeln (A-22 c). | `Photo`, `PhotoJson`, `InMemoryPhotoRepository` | `PhotoTest` (3 Tests, 6.1), `InMemoryAlbumRepository.copy` |
+| P-02 | Bekommt `Photo.restore` einen Parameter für Tags? **Entschieden:** ja, als zusätzliche Variante mit Tags, die dieselben Tag-Regeln prüft wie das Zuweisen; die bisherige Variante ohne Tags bleibt (so umgesetzt in #169). | `Photo`, `PhotoJson`, `InMemoryPhotoRepository` | `PhotoTest#restoreChecksTagRules` (neu); die drei bisherigen `PhotoTest`-Tests bleiben grün (6.1) |
 | P-03 | Behält `DescribePhotoUseCase.execute` die `albumId`, obwohl Titel und Beschreibung am Foto geändert werden? | `DescribePhotoUseCase`, `PhotoDescriptionDialog` | `DescribePhotoUseCaseTest#unknownAlbum` und übrige Aufrufe |
 | P-04 | Name und Schicht der Klasse für die Migration (in 5.2 nicht genannt) | `Main`, `FileAlbumRepository`, neue Klasse | Test der Migration, Integrationstest (6.2) |
