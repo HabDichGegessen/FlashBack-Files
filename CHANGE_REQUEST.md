@@ -53,8 +53,8 @@ Quelle: Block 6, Folie 11 (wörtlich).
 | NFA-03 | Die Aufzählung der Grenzwerte wird um die Anzahl der Tags je Foto (5) und die Länge eines Tags (1–20 Zeichen) erweitert | geändert | CR-1.3 |
 | NFA-04 | Wortlaut bleibt: Bilddaten, die nur zu dem gelöschten Album oder entfernten Foto gehören, werden gelöscht; das sind nach A-17 die Fotos, die danach in keinem Album mehr liegen. Bilddaten eines Fotos, das noch in einem anderen Album liegt, bleiben | geändert (Bedeutung) | CR-1.2 · A-17 |
 | KS-01 | Die Aufzählung „Bilddaten, Metadaten, Titel oder Beschreibungen“ wird um Tags ergänzt, damit Tags wie Titel und Beschreibung erfasst sind | geändert | CR-1.3 |
-| Abschnitt 8 Traceability | neue Zeilen für FA-11 bis FA-15 | geändert | CR-1.1 bis CR-1.4 |
-| A-17 bis A-21 | Teamentscheidungen zu CR-1 (Abschnitt 4) | neu | CR-1.2 bis CR-1.4 |
+| Abschnitt 8 Traceability | neue Zeilen für FA-11, FA-13 bis FA-15 | geändert | CR-1.1 bis CR-1.4 |
+| A-17 bis A-22 | Teamentscheidungen zu CR-1 (Abschnitt 4) | neu | CR-1.2 bis CR-1.4 |
 | UC-08, UC-10, UC-11 | neue Use Cases (3.2); UC-09 entfällt (A-17) | neu | CR-1.1 bis CR-1.4 |
 | FA-11, FA-13 bis FA-15 | neue funktionale Anforderungen (3.3); FA-12 entfällt (A-17) | neu | CR-1.1 bis CR-1.4 |
 | AK-03.5, AK-05.7, AK-09.5, AK-09.6, AK-10.5, AK-10.6, AK-11.x, AK-13.x, AK-14.x, AK-15.x | neue Akzeptanzkriterien (3.4) | neu | CR-1.1 bis CR-1.4 · A-17 bis A-21 |
@@ -82,7 +82,7 @@ Nach der SOPHIST-Satzschablone, nächste freie Nummer nach FA-10.
 
 ### 3.4 Neue Akzeptanzkriterien
 
-Format wie in REQUIREMENTS.md, Abschnitt 6. Die Teamentscheidungen A-17 bis A-21 (Abschnitt 4) sind eingearbeitet.
+Format wie in REQUIREMENTS.md, Abschnitt 6. Die Teamentscheidungen A-17 bis A-22 (Abschnitt 4) sind eingearbeitet.
 
 **FA-03 · Dieselbe Datei in einem weiteren Album (A-18)**
 
@@ -144,6 +144,7 @@ Keine eigenen AK; das endgültige Löschen eines Fotos ohne Album prüfen AK-09.
 | AK-13.12 | Grenze | Foto A ohne Tags | Nutzer:in weist einen Tag aus genau 20 Emojis zu | Foto A hat diesen Tag |
 | AK-13.13 | Grenze | Foto A ohne Tags | Nutzer:in weist einen Tag aus 21 Emojis zu | abgelehnt; Hinweis, dass der Tag zu lang ist; Foto A hat weiter keine Tags |
 | AK-13.14 | Normal | Foto X ohne Tags liegt in Album A und Album B | Nutzer:in weist Foto X in Album A den Tag „Strand“ zu | Foto X hat auch in Album B den Tag „Strand“ |
+| AK-13.15 | Fehler | Foto A mit 5 Tags, darunter „Strand“ | Nutzer:in weist den Tag „strand“ zu | abgelehnt; Hinweis, dass das Foto den Tag schon hat (nicht, dass es zu viele Tags hat, A-22); Foto A hat weiter dieselben 5 Tags |
 
 **FA-14 · Tag entfernen**
 
@@ -152,6 +153,7 @@ Keine eigenen AK; das endgültige Löschen eines Fotos ohne Album prüfen AK-09.
 | AK-14.1 | Normal | Foto A mit den Tags „Strand“ und „Sommer“ | Nutzer:in entfernt den Tag „Strand“ | Foto A hat nur noch den Tag „Sommer“ |
 | AK-14.2 | Grenze | Foto A mit dem einzigen Tag „Strand“ | Nutzer:in entfernt den Tag „Strand“ | Foto A hat keine Tags |
 | AK-14.3 | Grenze | Foto A mit 5 Tags | Nutzer:in entfernt einen Tag und weist danach einen neuen Tag zu | Foto A hat wieder 5 Tags, darunter den neuen |
+| AK-14.4 | Normal | Foto A mit dem Tag „Strand“ | Nutzer:in entfernt den Tag „Berg“, den Foto A nicht hat | keine Meldung; Foto A hat weiter nur den Tag „Strand“ (A-22) |
 
 Fehlerfall: CR-1.3 nennt keinen fachlichen Ablehnungsgrund; ein gescheitertes Speichern ist durch NFA-02 abgedeckt.
 
@@ -195,3 +197,4 @@ Der Auftraggeber kann nicht mehr gefragt werden, und REQUIREMENTS.md 3.3 nennt k
 | A-19 | Bei einem Tag werden Leerzeichen am Anfang und Ende entfernt; ein Tag nur aus Leerzeichen gilt als leer. Ein Emoji zählt als ein Zeichen. (früher F-05, F-06) | einheitlich mit Albumname (A-04) sowie Titel und Beschreibung (A-15) | FA-13 · NFA-03 · AK-13.10 bis 13.13 |
 | A-20 | Beim Filtern nach Tag werden Groß- und Kleinschreibung nicht unterschieden. (früher F-07) | passt zur Eindeutigkeitsregel aus CR-1.3 („ohne Unterschied bei Groß-/Kleinschreibung“) | FA-15 · UC-11 · AK-15.4 |
 | A-21 | Der Tag zum Filtern wird aus den vorhandenen Tags der Fotos des geöffneten Albums gewählt; die Auswahl „Alle“ hebt den Filter auf. Einen Filter ohne Treffer gibt es dadurch nicht. (früher F-08) | keine Tippfehler beim Filtern; CR-1.4 verlangt nur das Filtern und die Trefferzahl | FA-15 · UC-11 · AK-15.5 · AK-15.6 |
+| A-22 | Für Tags gilt außerdem: (a) Beim Zuweisen wird erst geprüft, ob das Foto den Tag schon hat, dann die Anzahl; angezeigt wird nur der erste Grund. (b) Einen Tag zu entfernen, den das Foto nicht hat, ändert nichts und ist kein Fehler. | festgestellt im Review zu #169: (a) wie A-13 beim Hinzufügen nur ein Grund, der genauere zuerst; (b) das Ziel „Foto hat den Tag nicht“ ist schon erreicht | FA-13 · FA-14 · AK-13.15 · AK-14.4 |
