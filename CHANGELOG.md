@@ -13,6 +13,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Changed
 
 - Dependabot aktualisiert JavaFX auf 21.0.13.1, Surefire auf 3.6.1, JaCoCo auf 0.8.16 sowie `actions/checkout` auf v7, `setup-java` auf v6 und `upload-artifact` auf v7.
+- Die Use Cases laden und speichern ein Album über eine gemeinsame Stelle (`AlbumAccess`); das Verhalten ist unverändert (#85, docs/REFACTORING.md).
 
 ### Known limitations
 

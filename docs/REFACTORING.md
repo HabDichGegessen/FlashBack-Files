@@ -56,7 +56,17 @@ try {
 
 `CreateAlbumUseCase` und `RenameAlbumUseCase` lesen über `findAll`, weil sie die Namen aller Alben brauchen. Bei ihnen ist nur das Speichern doppelt.
 
-**Testabdeckung vorher:** Gemessen mit JaCoCo aus `./mvnw verify` (172 Tests). Im Paket `application.usecase` waren alle Zweige abgedeckt, nur 3 Zeilen liefen nie. Zwei davon sind der `catch (UnreadableFileException)` in `AddPhotoUseCase`, den der Umbau nicht berührt. Die dritte liegt genau in diesem Umbau: In `ShowAlbumUseCase.readPhoto` führte kein Test den Fall `LOAD_FAILED` (Zeile 67) aus. Für jeden anderen Lade- oder Speicherfehler prüfte je Use Case ein Test den `Reason`.
+**Testabdeckung vorher:** Gemessen mit JaCoCo aus `./mvnw clean verify` auf `main` (168 Tests). Im Paket `application.usecase` waren alle 32 Zweige abgedeckt, 5 von 238 Zeilen liefen nie:
+
+| Stelle | Vom Umbau berührt? |
+|---|---|
+| `AddPhotoUseCase` Z. 57–58: `catch (UnreadableFileException)` | nein |
+| `AddPhotoUseCase` Z. 84: Kopie lässt sich nach gescheitertem Speichern nicht löschen | ja, über `persist` |
+| `ShowAlbumUseCase` Z. 66–67: `readPhoto` meldet `LOAD_FAILED` | ja |
+
+Für jeden anderen Lade- oder Speicherfehler prüfte je Use Case ein Test den `Reason` (Tabelle in Abschnitt 5).
+
+**Hinweis zur Messung:** Ohne `clean` liegen in `target/` noch Klassen und Berichte aus anderen Branches. Surefire führt diese Tests dann mit aus, und die Zahlen stimmen nicht. Alle Werte hier stammen deshalb aus `./mvnw clean verify`.
 
 ## 2. Problem
 
@@ -71,3 +81,98 @@ Laden und Speichern eines Albums stehen an einer Stelle im Paket `application.us
 - In welcher Reihenfolge die Ports aufgerufen werden.
 - Das Verhalten bei Fehlern (NFA-02, NFA-04).
 - Die öffentliche Schnittstelle der Use Cases und `Main`.
+
+## 4. Schritte
+
+Jeder Schritt ist ein eigener Commit. Nach jedem Schritt lief `./mvnw clean verify` grün. Vor dem Commit haben wir jeweils den Diff gelesen (Folie 10, Schritt 4).
+
+| # | Commit | Was | Tests |
+|---|---|---|---|
+| 0a | `test(application): pin LOAD_FAILED of readPhoto before refactor` | Verhalten festhalten: neuer Test `ShowAlbumUseCaseTest.readPhotoReportsLoadFailure` für die Lücke Z. 66–67 | 169 grün |
+| 0b | `test(application): pin rollback when copy cannot be deleted` | Verhalten festhalten: neuer Test `AddPhotoUseCaseTest.saveFailureWithUndeletableCopy` für Z. 84. Dafür kann `FakePhotoStorage` mit `failOnAnyDelete()` jedes Löschen scheitern lassen, auch das einer Kopie, deren `PhotoId` erst im Use Case entsteht | 170 grün |
+| 1 | `refactor(usecase): extract AlbumAccess, use it in DescribePhoto` | `AlbumAccess` mit `withAlbum` (laden) und `save` (speichern) anlegen und zuerst nur in `DescribePhotoUseCase` nutzen | 170 grün |
+| 2 | `… in RemovePhoto` | Laden und Speichern; die Kopie wird weiter erst nach erfolgreichem Speichern gelöscht (AK-10.3) | 170 grün |
+| 3 | `… in DeleteAlbum` | nur Laden; `albums.delete` bekommt weiter die übergebene `albumId` | 170 grün |
+| 4 | `… in ShowAlbum` | `openAlbum` und `readPhoto` | 170 grün |
+| 5 | `… in AddPhoto` | Laden und Speichern; das Zurücknehmen der Kopie bei `SAVE_FAILED` bleibt in `persist` | 170 grün |
+| 6 | `… in CreateAlbum, RenameAlbum` | nur Speichern; beide lesen weiter über `findAll`, weil sie alle Namen brauchen | 170 grün |
+| 7 | `refactor(usecase): drop unused Album import in DeleteAlbum` | nach Schritt 3 übrig gebliebener Import | 170 grün |
+
+Beim Lesen der Diffs ist uns zweimal etwas aufgefallen:
+- **Schritt 3:** Der erste Entwurf übergab `album.id()` statt der übergebenen `albumId` an `albums.delete`. Fachlich ist das dieselbe Id. Für ein reines Refactoring haben wir trotzdem vor dem Commit wieder `albumId` durchgereicht.
+- **Schritt 7:** Der unbenutzte Import ist erst nach Schritt 3 aufgefallen. Er hat deshalb einen eigenen Commit.
+
+**Entwurf von `AlbumAccess`:**
+- **Sichtbarkeit:** nur im Paket sichtbar, mit statischen Methoden wie `ErrorTranslator`. `ui` sieht die Klasse nicht. `Main` und der Composition Root (ADR-001) bleiben unverändert, weil kein neues Objekt verdrahtet werden muss.
+- **`withAlbum(albums, albumId, action)`:** Nur `findById` steht im `try`. Ein Fehler in `action` wird deshalb nicht fälschlich zu `LOAD_FAILED`, genau wie vorher.
+- **`save(albums, album, value)`:** gibt `ok(value)` oder `error(SAVE_FAILED)` zurück. So passt die Methode für `Result<Void>` (`value = null`, wie bisher `Result.ok(null)`), `Result<AlbumId>` und `Result<PhotoId>`.
+
+**Bewusst nicht geändert:**
+- `LOAD_FAILED` nach `findAll` in `CreateAlbumUseCase`, `RenameAlbumUseCase` und `ShowAlbumUseCase.listAlbums`. Dort geht es um das Lesen aller Alben, nicht um ein Album.
+- `DELETE_FAILED` in `DeleteAlbumUseCase`.
+- Fehler beim Ablegen, Lesen und Löschen von Bildkopien.
+- `CleanUpCopiesUseCase`.
+
+## 5. Absicherung durch Tests
+
+**Bestehende Tests:** Für den Umbau wurde kein bestehender Test geändert oder gelöscht. Die betroffenen Fälle prüfte schon vorher je Use Case ein Test:
+
+| Use Case | `LOAD_FAILED` | `ALBUM_NOT_FOUND` | `SAVE_FAILED` |
+|---|---|---|---|
+| `AddPhotoUseCase` | `albumCannotBeRead` | `unknownAlbum` | `saveFailureLeavesNoTrace`, neu `saveFailureWithUndeletableCopy` |
+| `CreateAlbumUseCase` | (über `findAll`, unverändert) | – | `reportsSaveFailure` |
+| `DeleteAlbumUseCase` | `deletesNothingWhenAlbumCannotBeRead` | `unknownAlbumDeletesNothing` | – (speichert nicht) |
+| `DescribePhotoUseCase` | `albumCannotBeRead` | `unknownAlbum` | `keepsOldValuesWhenSaveFails` |
+| `RemovePhotoUseCase` | `changesNothingWhenAlbumCannotBeRead` | `unknownAlbumChangesNothing` | `keepsEverythingWhenSaveFails` |
+| `RenameAlbumUseCase` | (über `findAll`, unverändert) | `unknownAlbum` | `reportsSaveFailure` |
+| `ShowAlbumUseCase` | `openAlbumReportsLoadFailure`, neu `readPhotoReportsLoadFailure` | `openUnknownAlbum`, `readPhotoOfUnknownAlbum` | – |
+
+**Mutation von Hand:** Nach dem Umbau steckt die Übersetzung nur noch in `AlbumAccess`. Wir haben dort je einen Fehler eingebaut und `./mvnw test -Dtest='*UseCaseTest'` laufen lassen (83 Tests). Danach haben wir den Code zurückgesetzt.
+
+| Mutant in `AlbumAccess` | rote Tests |
+|---|---|
+| M1: `LOAD_FAILED` → `ALBUM_NOT_FOUND` | 6: `AddPhoto.albumCannotBeRead`, `DeleteAlbum.deletesNothingWhenAlbumCannotBeRead`, `DescribePhoto.albumCannotBeRead`, `RemovePhoto.changesNothingWhenAlbumCannotBeRead`, `ShowAlbum.openAlbumReportsLoadFailure`, `ShowAlbum.readPhotoReportsLoadFailure` |
+| M2: `ALBUM_NOT_FOUND` → `LOAD_FAILED` | 6: die `unknownAlbum…`-Tests von AddPhoto, DeleteAlbum, DescribePhoto, RemovePhoto und `ShowAlbum.openUnknownAlbum`, `ShowAlbum.readPhotoOfUnknownAlbum` |
+| M3: `error(SAVE_FAILED)` → `ok(value)` | 6: `AddPhoto.saveFailureLeavesNoTrace`, `AddPhoto.saveFailureWithUndeletableCopy`, `CreateAlbum.reportsSaveFailure`, `DescribePhoto.keepsOldValuesWhenSaveFails`, `RemovePhoto.keepsEverythingWhenSaveFails`, `RenameAlbum.reportsSaveFailure` |
+
+Alle drei Mutanten werden erkannt. Bei M1 ist der neue Test `readPhotoReportsLoadFailure` dabei. Vor Schritt 0a hätte kein Test angeschlagen, wenn nur `readPhoto` beim Lesefehler einen falschen Grund gemeldet hätte.
+
+## 6. Ergebnis
+
+Gemessen auf dem Branch nach Schritt 7, mit denselben Zählregeln wie in Abschnitt 1:
+
+| Use Case | Zeilen vorher → nachher | try-Blöcke um `findById`/`save` | längste Methode vorher → nachher |
+|---|---|---|---|
+| `AddPhotoUseCase` | 88 → 78 | 2 → 0 | `execute` 28 → `add` 17 |
+| `CreateAlbumUseCase` | 49 → 40 | 1 → 0 | `execute` 14 → 14 |
+| `DeleteAlbumUseCase` | 61 → 52 | 1 → 0 | `execute` 31 → `delete` 19 |
+| `DescribePhotoUseCase` | 54 → 39 | 2 → 0 | `execute` 27 → `describe` 8 |
+| `RemovePhotoUseCase` | 68 → 59 | 2 → 0 | `execute` 36 → `remove` 22 |
+| `RenameAlbumUseCase` | 56 → 51 | 1 → 0 | `execute` 29 → 24 |
+| `ShowAlbumUseCase` | 82 → 71 | 2 → 0 | `readPhoto` 22 → `listAlbums`/`readCopy` 11 |
+| **Summe Use Cases** | **458 → 390** | **11 → 0** | |
+| neu `AlbumAccess` | – → 48 | 2 (je einer für laden und speichern) | `withAlbum` 12 |
+
+**Paket `application.usecase` laut JaCoCo:**
+
+| Wert | vorher | nachher |
+|---|---|---|
+| Zeilen | 238 | 201 |
+| davon nie ausgeführt | 5 | 2 |
+| Zweige | 32, alle abgedeckt | 28, alle abgedeckt |
+| Tests | 168 | 170 (+2 aus Schritt 0) |
+
+- Die Zuordnung Speicherfehler → `Reason` steht an einer Stelle statt an elf.
+- Die Use Cases zeigen ihre eigentliche Aufgabe am Anfang der Methode, zum Beispiel `DescribePhotoUseCase.describe` mit 8 Zeilen.
+- Ein neuer Use Case aus dem Change Request lädt und speichert ein Album mit zwei Aufrufen.
+- Insgesamt kommen mit `AlbumAccess` 438 statt 458 Zeilen heraus, also nur 20 weniger. Der Gewinn liegt in der einen Stelle für die Regel und nicht in der Zeilenzahl.
+
+**Verhalten unverändert:**
+- Die öffentlichen Signaturen sind gleich.
+- Die Ports werden in derselben Reihenfolge aufgerufen.
+- `Main` und `ui` sind nicht geändert.
+- Alle 168 vorhandenen Tests laufen unverändert grün.
+
+**Offen, nicht Teil dieses Refactorings:**
+- `AddPhotoUseCase` Z. 57–58 (`catch (UnreadableFileException)`) führt weiterhin kein Test aus.
+- Ob es für den neuen Port `PhotoRepository` (ADR-005, #86) eine ähnliche Stelle geben soll, entscheidet #86. Hier ist das nicht festgelegt.
