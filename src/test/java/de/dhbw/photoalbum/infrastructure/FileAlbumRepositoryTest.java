@@ -210,6 +210,31 @@ class FileAlbumRepositoryTest {
     }
 
     @Test
+    @DisplayName("#172: defekte Albumdatei wird von hasUnreadableAlbums gemeldet")
+    void reportsBrokenAlbumFile() throws IOException {
+        repository.save(album("Alpen"));
+        Files.writeString(dir.resolve("albums").resolve(AlbumId.newId() + ".json"), "{ kein json",
+                StandardCharsets.UTF_8);
+
+        assertTrue(repository.hasUnreadableAlbums());
+    }
+
+    @Test
+    @DisplayName("#172: nur gültige Albumdateien – hasUnreadableAlbums ist false")
+    void reportsNothingWhenAllAlbumFilesAreValid() {
+        repository.save(album("Alpen"));
+        repository.save(album("Meer"));
+
+        assertFalse(repository.hasUnreadableAlbums());
+    }
+
+    @Test
+    @DisplayName("#172: ohne Albumordner – hasUnreadableAlbums ist false")
+    void reportsNothingWithoutAlbumsDirectory() {
+        assertFalse(repository.hasUnreadableAlbums());
+    }
+
+    @Test
     @DisplayName("defekte Albumdatei: findById ist leer, wie bei findAll")
     void findByIdTreatsBrokenFileAsMissing() throws IOException {
         AlbumId id = AlbumId.newId();

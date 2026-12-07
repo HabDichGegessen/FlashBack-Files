@@ -22,5 +22,12 @@ public interface AlbumRepository {
 
     List<Album> findAll();
 
+    /**
+     * Gibt es gespeicherte Albumdaten, die sich nicht als Album lesen lassen und die {@link #findAll()} deshalb
+     * übergeht? Der Abgleich beim Start löscht dann keine Kopie, weil sie zu einem solchen Album gehören könnte
+     * (NFA-04, #172).
+     */
+    boolean hasUnreadableAlbums();
+
     void delete(AlbumId id);
 }
