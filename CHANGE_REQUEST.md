@@ -235,7 +235,7 @@ Die Namen sind ein Vorschlag. Das Wertobjekt für Tags heißt `PhotoTag` (umgese
 | Klasse | Schicht | Aufgabe | Quelle | hängt ab von |
 |---|---|---|---|---|
 | `PhotoTag` (zuerst als `Tag` vorgeschlagen; umbenannt in #169, weil sich `Tag` in den Tests mit JUnits `@Tag` überdecken würde) | Domäne | Wertobjekt: 1–20 Zeichen, Konstante `MAX_LENGTH`; Vergleich ohne Unterschied bei Groß-/Kleinschreibung | CR-1.3 · FA-13 · NFA-03 · A-19 | – |
-| `PhotoRepository` | Anwendung (Port) | Fotos speichern, finden, löschen | ADR-005 | – |
+| `PhotoRepository` | Anwendung (Port) | Fotos speichern, finden (auch nach Hash, A-18), löschen; `deleteAllExcept` für den Abgleich beim Start (P-05; umgesetzt in #171) | ADR-005 | – |
 | `FilePhotoRepository`, `PhotoJson` | Infrastruktur | eine JSON-Datei je Foto (5.3) | ADR-005 | – |
 | `InMemoryPhotoRepository` | Test | Ersatz für den Port in Tests (wie `InMemoryAlbumRepository`, ADR-001) | ADR-001 | – |
 | `AddPhotoToAlbumUseCase` | Anwendung | UC-08 Foto in weiteres Album aufnehmen | FA-11 | – |
@@ -443,7 +443,7 @@ Schätzung, im Team beim Review abzustimmen.
 **#86 B6-08 Domäne und Use Cases**
 - Liste der roten Tests aus 6.1 aufnehmen; jede Anpassung im PR begründen.
 - Aufteilen in #86 a (`PhotoTag`, Tags, Tag-Use-Cases), #86 b1 (Refactoring: `PhotoRepository` ohne Verhaltensänderung) und #86 b2 (`Album` mit Verweisen, Use Cases nach A-17 und A-18), damit jeder PR unter 400 Zeilen bleibt und Struktur und Verhalten getrennt geändert werden (R-05, Folie 10).
-- Ergänzen: Port `PhotoRepository` mit `InMemoryPhotoRepository`; neue Gründe in `Reason`; Konstanten nach NFA-03; `CleanUpCopiesUseCase` behält die Kopien aller gespeicherten Fotos (ADR-005).
+- Ergänzen: Port `PhotoRepository` mit `InMemoryPhotoRepository`; neue Gründe in `Reason`; Konstanten nach NFA-03; `CleanUpCopiesUseCase` behält Fotodateien und Bildkopien nur für Fotos, auf die mindestens ein Album verweist, und liest dafür keine Fotodateien (5.1, P-05).
 - Ergänzen: `AlbumJson` nur so weit anpassen, dass der Build grün bleibt, oder mit #87 abstimmen (R-08).
 - Teamentscheidungen A-17 bis A-22 umsetzen; Entwurfsfragen P-01 und P-03 vorher im Team klären.
 
@@ -451,7 +451,7 @@ Schätzung, im Team beim Review abzustimmen.
 - **Abweichung zu ADR-005:** Die Karte sagt „Migration alter Dateien beim Laden“, ADR-005 sagt „Beim Start migriert die App einmal, bevor sie die Kopien abgleicht“. Vorschlag nach ADR-005: Migration einmal beim Start in `Main`, vor `CleanUpCopiesUseCase`; nicht beim Laden in `FileAlbumRepository`. Im Team bestätigen und die Karte anpassen.
 - Ergänzen: `FilePhotoRepository` und `PhotoJson` (Ordner `photo-data/`); unbekannte `formatVersion` wird nicht übersprungen; Test für eine unterbrochene Migration; Integrationstest mit alter Beispieldatei und Bildkopien (6.2).
 - Ergänzen: ARCHITECTURE.md Abschnitt 2 und Reihenfolge beim Hinzufügen in 6.1 (ADR-005).
-- Ergänzen: Migration vor `CleanUpCopiesUseCase` in `Main` (seit #55 Composition Root); `CleanUpCopiesUseCase` entfernt verwaiste Dateien unter `photo-data/` (A-17); Entwurfsfrage P-04.
+- Ergänzen: Migration vor `CleanUpCopiesUseCase` in `Main` (seit #55 Composition Root); `CleanUpCopiesUseCase` entfernt verwaiste Dateien unter `photo-data/` über `PhotoRepository.deleteAllExcept`, ohne Fotodateien zu lesen (A-17, P-05); Entwurfsfrage P-04.
 
 **#88 B6-10 Oberfläche**
 - Die Aktionen nennen: Tags zuweisen und entfernen, nach Tag filtern (Auswahl aus den Tags des Albums, „Alle“, Trefferzahl), Foto in weiteres Album aufnehmen. Keine Ansicht für Fotos ohne Album (A-17).
@@ -469,3 +469,4 @@ Fragen an das Team, nicht an den Auftraggeber; weder in ARCHITECTURE.md noch in 
 | P-02 | Bekommt `Photo.restore` einen Parameter für Tags? **Entschieden:** ja, als zusätzliche Variante mit Tags, die dieselben Tag-Regeln prüft wie das Zuweisen; die bisherige Variante ohne Tags bleibt (so umgesetzt in #169). | `Photo`, `PhotoJson`, `InMemoryPhotoRepository` | `PhotoTest#restoreChecksTagRules` (neu); die drei bisherigen `PhotoTest`-Tests bleiben grün (6.1) |
 | P-03 | Behält `DescribePhotoUseCase.execute` die `albumId`, obwohl Titel und Beschreibung am Foto geändert werden? | `DescribePhotoUseCase`, `PhotoDescriptionDialog` | `DescribePhotoUseCaseTest#unknownAlbum` und übrige Aufrufe |
 | P-04 | Name und Schicht der Klasse für die Migration (in 5.2 nicht genannt) | `Main`, `FileAlbumRepository`, neue Klasse | Test der Migration, Integrationstest (6.2) |
+| P-05 | Wie findet der Abgleich beim Start die Fotodateien, die zu keinem Album mehr gehören: alle Fotos über `findAll` lesen oder nur die Verweise der Alben nehmen? **Entschieden:** `PhotoRepository.deleteAllExcept(keep)` mit den `PhotoId`s, auf die mindestens ein Album verweist; Fotodateien werden dafür nicht gelesen. Grund: Eine defekte Fotodatei kann so nicht dazu führen, dass der Abgleich etwas Falsches löscht (R-02, #172). (Review zu #171, dort umgesetzt) | `PhotoRepository`, `InMemoryPhotoRepository`, `FilePhotoRepository`, `CleanUpCopiesUseCase` | `PhotoRepositoryContract` (deleteAllExcept), `InMemoryPhotoRepositoryTest`, `FilePhotoRepositoryTest` (#87) |
