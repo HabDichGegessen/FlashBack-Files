@@ -24,8 +24,9 @@ import java.util.stream.Stream;
  * Adapter für {@link PhotoRepository} (ADR-005, Prinzip wie ADR-001): eine Datei je Foto unter
  * {@code <Datenordner>/photo-data/<photoId>.json}, nicht unter {@code photos/}, weil dort
  * {@code deleteCopiesExcept} jede fremde Datei löscht. Geschrieben wird über eine temporäre Datei; bei einem Fehler
- * bleibt der alte Stand (NFA-02). Eine defekte Fotodatei gilt wie in {@link FileAlbumRepository} als nicht vorhanden.
- * Noch von keinem Use Case benutzt (#86, #87).
+ * bleibt der alte Stand (NFA-02). Eine defekte Fotodatei gilt wie in {@link FileAlbumRepository} als nicht vorhanden;
+ * ist es die des vorhandenen Fotos, findet A-18 es über {@link #findByHash} nicht, und „Foto hinzufügen“ legt ein neues
+ * Foto an. Verloren geht nichts, die Datei bleibt. Noch von keinem Use Case benutzt (#86, #87).
  */
 public final class FilePhotoRepository implements PhotoRepository {
 
