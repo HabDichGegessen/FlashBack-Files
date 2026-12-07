@@ -411,5 +411,5 @@ Ohne die Abfrage `hasUnreadableAlbums` in `PhotoAccess.deleteOrphans` blieben vo
 
 ### 11.3 Offen
 
-- **Albumdatei Version 1 ohne Migration:** `FileAlbumRepository` liest Version 1 weiter. Scheitert die Migration beim Start, läuft die App weiter. Wird ein noch nicht migriertes Album dann gespeichert (z. B. umbenannt), schreibt die App es als Version 2 ohne Fotodaten; Titel und Beschreibungen sind verloren, und die Migration findet beim nächsten Start nichts mehr. Das widerspricht CHANGE_REQUEST.md 5.3 („unterbrochene Migration läuft beim nächsten Start erneut mit demselben Ergebnis“). Ein Test dafür wäre heute rot; er kommt mit der Korrektur in einem eigenen Issue.
+- **Albumdatei Version 1 ohne Migration:** `FileAlbumRepository` liest Version 1 weiter. Scheitert die Migration beim Start, läuft die App weiter. Wird ein noch nicht migriertes Album dann gespeichert (z. B. umbenannt), schreibt die App es als Version 2 ohne Fotodaten; Titel und Beschreibungen sind verloren, und die Migration findet beim nächsten Start nichts mehr. Das widerspricht CHANGE_REQUEST.md 5.3 („unterbrochene Migration läuft beim nächsten Start erneut mit demselben Ergebnis“). Ein Test dafür wäre heute rot; Issue #186, Korrektur mit Tests in #187.
 - **AK-11.x und AK-15.x:** UC-08 und UC-11 sind noch nicht umgesetzt; ihre Tests folgen mit der Umsetzung.

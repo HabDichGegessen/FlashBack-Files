@@ -95,6 +95,9 @@ class DeleteAlbumUseCaseTest {
 
         assertTrue(useCase.execute(a.id()).isOk());
 
+        assertTrue(repository.findById(a.id()).isEmpty());
+        assertEquals(List.of(shared), repository.findById(b.id()).orElseThrow().photos().stream().map(PhotoRef::id)
+                .toList());
         assertEquals(Set.of(shared), storage.storedCopies());
         assertEquals(1, photoData.size());
         assertTrue(photoData.contains(shared));
