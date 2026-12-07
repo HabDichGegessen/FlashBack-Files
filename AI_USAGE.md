@@ -71,12 +71,13 @@ Dokumentation unseres KI-Einsatzes nach Projektbeschreibung, Abschnitt 13.
 | Verworfenes Beispiel | Ein naheliegender Test für AK-02.8 prüft nur `assertFalse(result.isOk())`. Er wurde verworfen: Auch eine Meldung „Datei zu groß“ würde ihn bestehen lassen, obwohl A-13 bei einer 60-MB-PDF zuerst das Format beanstandet. `AddPhotoUseCaseTest.reportsFormatBeforeSize` prüft stattdessen `Reason.FORMAT_NOT_SUPPORTED` und den unveränderten Albumstand. |
 | Entscheidung | Die Tests benennen die AK-ID und prüfen die fachlich entscheidende Ausgabe. Die verworfene Variante bleibt als Beispiel für eine zu schwache Assertion dokumentiert. #75 und #76 werden gemeinsam bearbeitet, weil das Evaluation Set die Testfälle für das spätere KI-Feature spezifiziert und Fall 4 die Herkunft und menschliche Prüfung der KI-unterstützten Testarbeit dokumentiert; beides sind zusammengehörige Block-5-Testdokumentation, keine Produktionsänderung. |
 
-## Fall 5 · Block 6 · Change Request in der UI (#88)
+## Fall 6 · Block 6 · Change Request in der UI (#88)
 
 | Feld | Inhalt |
 |---|---|
 | Aufgabe/Ziel | CR-1 in der JavaFX-Oberfläche bedienbar machen: Foto in ein weiteres Album aufnehmen, Tags zuweisen und entfernen sowie Fotos nach Tag filtern. |
 | Werkzeug/Modell | GitHub Copilot; Modell Auto-Auswahl, das konkrete Modell wurde nicht ausgewiesen. Prompt: [`prompts/block6-cr-ui.md`](prompts/block6-cr-ui.md). Als Kontext dienten `CHANGE_REQUEST.md`, `AGENTS.md` und die vorhandenen UI-, Use-Case- und Testklassen. |
 | Ergebnis | Ergänzt wurden die UI-Aktionen, Filterauswahl und Trefferzahl sowie die Composition-Root-Verdrahtung. Da der auf `main` erwartete UC-08-Use-Case fehlte, wurde er samt Tests ergänzt; `ShowAlbumUseCase` erhielt außerdem die Tagfilter-Abfrage. Die Album-Löschbestätigung erklärt jetzt, dass gemeinsam genutzte Fotos erhalten bleiben. |
-| Kritische Bewertung | Build und 275 automatisierte Tests liefen mit Java 21 erfolgreich. Der manuelle JavaFX-Klicktest und ein Screenshot wurden in dieser Umgebung nicht ausgeführt; die Abläufe müssen vor dem Merge von einem Menschen geprüft und im PR beschrieben werden. |
-| Entscheidung | Änderungen auf Branch `block6/cr-ui`; P2-Review und `ai-assisted`-Kennzeichnung bleiben für den PR erforderlich. |
+| Manuelles Prüfprotokoll | Laut P5 manuell durchgeklickt und bestanden: AK-11.1–11.5; AK-13.1–13.15; AK-14.1–14.4; AK-15.1–15.6. AK-10.3 war ebenfalls Teil der vorigen manuellen Prüfung; die Warnung verschwand dabei jedoch unbemerkt, was im Review auffiel. Den konkreten Warnungspfad nach dem Fix bitte erneut manuell bestätigen. |
+| Kritische Bewertung | Build und 279 automatisierte Tests liefen mit Java 21 erfolgreich. Das Review fand einen UI-Fehler, durch den Warnungen nach erfolgreicher Aktualisierung der Filteransicht verschwanden; der Ablauf wurde so geändert, dass eine erfolgreiche Filterung Meldungen nicht mehr überschreibt. Die Anzeige dieser Warnung muss nach dem Fix noch manuell bestätigt werden. |
+| Entscheidung | Dieser PR dokumentiert den Block-6-UI-Einsatz als Fall 6, da Fall 5 bereits in Emilys offenem PR #180 (#91) verwendet wird. Für den PR sind P2-Review und das Label `ai-assisted` erforderlich. |

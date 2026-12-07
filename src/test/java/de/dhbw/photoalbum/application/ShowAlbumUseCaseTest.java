@@ -244,21 +244,39 @@ class ShowAlbumUseCaseTest {
     }
 
     @Test
-    @DisplayName("AK-15.5: Filteroptionen können aus den Tags der Fotos des geöffneten Albums ermittelt werden")
-    void photosOfOnlyContainsTagsFromOpenedAlbum() {
+    @DisplayName("AK-15.5: tagsOf liefert nur einmalige Tags des geöffneten Albums")
+    void tagsOfReturnsUniqueTagsFromOpenedAlbum() {
         Photo beach = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,
                 "", "", List.of("Strand"));
-        Album album = saveAlbumWithPhotos(beach);
+        Photo lowercaseBeach = Photo.restore(TestPhotos.jpeg(4).id(), TestPhotos.hash(4), ImageFormat.JPEG, 1_000,
+                "", "", List.of("strand"));
+        Photo mountain = Photo.restore(TestPhotos.jpeg(3).id(), TestPhotos.hash(3), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Berg"));
+        Album album = saveAlbumWithPhotos(beach, lowercaseBeach, mountain);
         Photo other = Photo.restore(TestPhotos.jpeg(2).id(), TestPhotos.hash(2), ImageFormat.JPEG, 1_000,
                 "", "", List.of("Ski"));
         Album otherAlbum = Album.restore(AlbumId.newId(), new AlbumName("Album B"), List.of(other.ref()));
         repository.save(otherAlbum);
         photoData.save(other);
 
-        List<PhotoTag> tags = valueOf(useCase.photosOf(album.id())).stream()
-                .flatMap(photo -> photo.tags().stream()).distinct().toList();
+        List<PhotoTag> tags = valueOf(useCase.tagsOf(album.id()));
 
-        assertEquals(List.of(new PhotoTag("Strand")), tags);
+        assertEquals(List.of(new PhotoTag("Strand"), new PhotoTag("Berg")), tags);
+    }
+
+    @Test
+    @DisplayName("AK-15.5: tagsOf meldet LOAD_FAILED, wenn Fotodaten nicht gelesen werden können")
+    void tagsOfReportsLoadFailure() {
+        Album album = saveAlbumWithPhotos(TestPhotos.jpeg(1));
+        photoData.failOnRead();
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(useCase.tagsOf(album.id())));
+    }
+
+    @Test
+    @DisplayName("tagsOf: unbekanntes Album ergibt ALBUM_NOT_FOUND")
+    void tagsOfUnknownAlbum() {
+        assertEquals(Reason.ALBUM_NOT_FOUND, errorOf(useCase.tagsOf(AlbumId.newId())));
     }
 
     /** Repository, dessen Alben sich nicht lesen lassen. */

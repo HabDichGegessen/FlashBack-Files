@@ -50,6 +50,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -353,10 +354,13 @@ final class AlbumView extends BorderPane {
     }
 
     private void updateFilterOptions() {
+        Result<List<PhotoTag>> result = showAlbum.tagsOf(albumId);
+        if (!(result instanceof Result.Ok<List<PhotoTag>> ok)) {
+            showMessage(result);
+            return;
+        }
         FilterChoice selected = tagFilter.getValue();
-        List<FilterChoice> choices = allPhotos.stream()
-                .flatMap(photo -> photo.tags().stream())
-                .distinct()
+        List<FilterChoice> choices = ok.value().stream()
                 .sorted(Comparator.comparing(tag -> tag.value().toLowerCase(Locale.ROOT)))
                 .map(tag -> new FilterChoice(filterLabel(tag), tag))
                 .toList();
@@ -366,7 +370,9 @@ final class AlbumView extends BorderPane {
                 ? ALL_PHOTOS
                 : choices.stream().filter(choice -> choice.tag().equals(selected.tag())).findFirst()
                         .orElse(ALL_PHOTOS);
-        tagFilter.setValue(replacement);
+        if (!Objects.equals(tagFilter.getValue(), replacement)) {
+            tagFilter.setValue(replacement);
+        }
     }
 
     private static String filterLabel(PhotoTag tag) {
@@ -380,13 +386,11 @@ final class AlbumView extends BorderPane {
     private void applyFilter(boolean measured) {
         FilterChoice selected = tagFilter.getValue();
         if (selected == null || selected.tag() == null) {
-            message.setVisible(false);
             renderPhotos(allPhotos, measured);
             return;
         }
         Result<List<Photo>> result = showAlbum.photosWithTag(albumId, selected.tag());
         if (result instanceof Result.Ok<List<Photo>> ok) {
-            showMessage(result);
             renderPhotos(ok.value(), measured);
         } else {
             showMessage(result);

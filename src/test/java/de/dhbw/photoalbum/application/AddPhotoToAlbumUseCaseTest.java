@@ -140,4 +140,32 @@ class AddPhotoToAlbumUseCaseTest {
                 errorOf(useCase.execute(source.id(), target.id(), PhotoId.newId())));
         assertEquals(0, count(target));
     }
+
+    @Test
+    @Tag("fehler")
+    @DisplayName("ALBUM_NOT_FOUND: Zielalbum existiert nicht; Quellalbum bleibt unverändert")
+    void rejectsUnknownTargetAlbum() {
+        Photo photo = TestPhotos.jpeg(1000);
+        Album source = saveAlbum("Quelle", photo);
+        savePhoto(photo);
+
+        assertEquals(Reason.ALBUM_NOT_FOUND,
+                errorOf(useCase.execute(source.id(), AlbumId.newId(), photo.id())));
+        assertEquals(1, count(source));
+        assertEquals(1, photos.size());
+    }
+
+    @Test
+    @Tag("fehler")
+    @DisplayName("LOAD_FAILED: Quellalbum kann nicht geladen werden")
+    void reportsLoadFailure() {
+        Photo photo = TestPhotos.jpeg(1000);
+        Album source = saveAlbum("Quelle", photo);
+        Album target = saveAlbum("Ziel");
+        savePhoto(photo);
+        albums.failOnFindById();
+
+        assertEquals(Reason.LOAD_FAILED,
+                errorOf(useCase.execute(source.id(), target.id(), photo.id())));
+    }
 }
