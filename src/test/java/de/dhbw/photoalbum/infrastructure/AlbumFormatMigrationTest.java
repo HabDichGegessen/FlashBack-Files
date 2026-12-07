@@ -211,4 +211,13 @@ class AlbumFormatMigrationTest {
         assertArrayEquals(before, Files.readAllBytes(albumFile));
         assertFalse(Files.exists(photoData(STRAND).resolveSibling(STRAND + ".json.tmp")));
     }
+
+    @Test
+    @DisplayName("erster Start ohne Ordner albums/: nichts zu migrieren, nichts wird angelegt")
+    void worksWithoutAlbumsDirectory(@TempDir Path fresh) {
+        assertEquals(new AlbumFormatMigration.Outcome(0, List.of()), new AlbumFormatMigration(fresh).migrate());
+
+        assertFalse(Files.exists(fresh.resolve("albums")));
+        assertFalse(Files.exists(fresh.resolve("photo-data")));
+    }
 }
