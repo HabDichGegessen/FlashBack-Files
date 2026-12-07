@@ -5,6 +5,44 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-07
+
+Stand nach dem Change Request CR-1: Ein Foto kann in mehreren Alben liegen, seine Bilddatei ist dabei nur einmal gespeichert. Fotos lassen sich taggen und nach Tag filtern. Vorhandene Alben übernimmt die App beim ersten Start ohne Verlust; deshalb MINOR und nicht MAJOR.
+
+### Added
+
+- Foto in ein weiteres Album aufnehmen (FA-11, UC-08), ohne die Bilddatei ein zweites Mal zu speichern. Für das weitere Album gelten Duplikat-Verbot und Höchstzahl wie beim Hinzufügen (FA-03, FA-04).
+- Tags zuweisen (FA-13, UC-10): bis zu 5 Tags je Foto mit je 1–20 Zeichen, jeder Tag nur einmal je Foto ohne Unterschied bei Groß- und Kleinschreibung. Leerzeichen am Anfang und Ende werden entfernt, ein Emoji zählt als ein Zeichen (A-19); gemeldet wird nur der erste Grund (A-22).
+- Tag von einem Foto entfernen (FA-14, UC-10).
+- Fotos des geöffneten Albums nach Tag filtern, mit Anzahl der Treffer (FA-15, UC-11). Der Tag wird aus den vorhandenen Tags gewählt, Groß- und Kleinschreibung zählen nicht, „Alle“ hebt den Filter auf (A-20, A-21).
+- Migration beim Start: Albumdateien im alten Format werden auf Format Version 2 umgestellt; Titel und Beschreibungen bleiben erhalten (ADR-005, #87). Der Abgleich der Bildkopien läuft nur nach einer fehlerfreien Migration.
+- Impact-Analyse, Plan und Rückblick des Change Request (CHANGE_REQUEST.md, #82–#84, #92), Whitebox-Tests mit Coverage je Schicht (#80, #81), Regressionstests (#89) und AI_USAGE Fall 5 (#91).
+
+### Changed
+
+- Ein Foto ist ein eigenes Objekt mit eigener Datei, Alben verweisen nur darauf (ADR-005 ersetzt ADR-002). Titel, Beschreibung und Tags gelten in allen Alben, in denen das Foto liegt (FA-05, AK-05.7).
+- Foto hinzufügen: Liegt eine Datei mit demselben Inhalt schon als Foto in einem anderen Album, nimmt die App dieses Foto auf, statt eine zweite Kopie anzulegen (A-18).
+- Foto entfernen und Album löschen: Ein Foto, das danach in keinem Album mehr liegt, wird mit seiner Bildkopie endgültig gelöscht; in anderen Alben bleibt es unverändert (FA-09, FA-10, A-17). Die Rückfragen weisen darauf hin.
+- Die Use Cases laden und speichern ein Album über eine gemeinsame Stelle (`AlbumAccess`); das Verhalten ist unverändert (#85, docs/REFACTORING.md).
+- REQUIREMENTS.md (Version 2) und ARCHITECTURE.md auf dem Stand des Change Request (#90).
+
+### Fixed
+
+- Ist eine Albumdatei defekt, löscht der Abgleich beim Start keine Bildkopien mehr. Bisher hielt er die Kopien dieses Albums für übrig und entfernte sie (NFA-04, #172).
+
+### Known limitations
+
+- Ist eine Albumdatei defekt oder nach einer gescheiterten Migration noch im alten Format, fehlt das Album ohne eigenen Hinweis in der Übersicht, und die App löscht keine Fotos ohne Album; der Grund steht im Log. In dieser Zeit lässt sich ein Album mit demselben Namen anlegen, nach der Migration gibt es den Namen dann zweimal (ARCHITECTURE.md Abschnitt 10, TESTING.md 11.3).
+- Nach der Migration kann es mehrere Fotos mit gleichem Inhalt geben, weil vorher jedes Album eine eigene Kopie hatte; jedes behält seinen Titel. „Foto hinzufügen“ nimmt dann das Foto mit der kleinsten `PhotoId` (A-18).
+- Die Ladezeit (NFA-01) ist nur vor dem Change Request gemessen; seitdem liest ein Album bis zu 100 Fotodateien statt einer Albumdatei. Die Messung ist noch nicht wiederholt (R-09, #73).
+- Fotos werden ohne Vorschaubilder geladen, und für den Duplikat-Vergleich wird jede Bilddatei ganz gelesen.
+- Usability-Test (NFA-05) steht noch aus (#74).
+- Die KI-Funktion „Beschreibung vorschlagen“ ist nur entworfen, nicht implementiert.
+
+## [1.0.0] - 2026-12-07
+
+Alle Pflichtfunktionen (FA-01 bis FA-10), abgesichert durch Tests nach den Akzeptanzkriterien.
+
 ### Added
 
 - Teststrategie und Traceability für die Akzeptanzkriterien sowie Domänen-, Use-Case-, Integrations- und Dateieingabe-Tests (#64, #67–#72, #152).
@@ -14,11 +52,6 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 ### Changed
 
 - Dependabot aktualisiert JavaFX auf 21.0.13.1, Surefire auf 3.6.1, JaCoCo auf 0.8.16 sowie `actions/checkout` auf v7, `setup-java` auf v6 und `upload-artifact` auf v7.
-- Die Use Cases laden und speichern ein Album über eine gemeinsame Stelle (`AlbumAccess`); das Verhalten ist unverändert (#85, docs/REFACTORING.md).
-
-### Fixed
-
-- Ist eine Albumdatei defekt, löscht der Abgleich beim Start keine Bildkopien mehr. Bisher hielt er die Kopien dieses Albums für übrig und entfernte sie (NFA-04, #172).
 
 ### Known limitations
 
@@ -55,5 +88,7 @@ Erster lauffähiger Kern: Alben und Fotos lassen sich lokal verwalten. Alle zehn
 - Die KI-Funktion „Beschreibung vorschlagen“ ist nur entworfen, nicht gebaut (Won't, ARCHITECTURE.md Abschnitt 11).
 - Cloud, Login, Teilen von Alben oder Fotos, Chat und Bezahlen gehören nicht zum Auftrag und sind nicht enthalten.
 
-[Unreleased]: https://github.com/HabDichGegessen/SoftwareEngineering/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/HabDichGegessen/SoftwareEngineering/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/HabDichGegessen/SoftwareEngineering/compare/v1.0.0...v1.1.0
+[1.0.0]: https://github.com/HabDichGegessen/SoftwareEngineering/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/HabDichGegessen/SoftwareEngineering/releases/tag/v0.1.0
