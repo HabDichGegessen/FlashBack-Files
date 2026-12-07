@@ -18,6 +18,7 @@ tools:
     rules: AGENTS.md
     prompts:
       - prompts/ui-albenuebersicht-plan.md   # AI_USAGE.md, Fall 3 (Block 4)
+      - prompts/cr-umsetzung-86.md           # AI_USAGE.md, Fall 5 (Block 6; Claude Code im Web)
 
   - name: GitHub Copilot
     model: Auto (dynamisch ausgewählt; konkrete Modell-ID nicht ausgewiesen)
@@ -26,4 +27,4 @@ tools:
     rules: AGENTS.md
     prompts:
       - prompts/ak-test-generation.md        # AI_USAGE.md, Fall 4 (Block 5)
-      - prompts/block6-cr-ui.md              # AI_USAGE.md, Fall 6 (Block 6; Fall 5 in #180)
+      - prompts/block6-cr-ui.md              # AI_USAGE.md, Fall 6 (Block 6)
