@@ -107,17 +107,44 @@ class FileAlbumRepositoryTest {
     }
 
     @Test
-    @DisplayName("Version 1 (Fotos eingebettet) wird bis zur Migration gelesen; das Album hält die Verweise")
-    void readsVersionOne() throws IOException, URISyntaxException {
+    @DisplayName("#186: Version 1 (Fotos eingebettet) liest nur die Migration, mit den Verweisen; "
+            + "für das Repository ist sie defekt")
+    void readsVersionOneOnlyForMigration() throws IOException, URISyntaxException {
         Path sample = Path.of(getClass().getResource("/migration/album-v1.json").toURI());
         AlbumId id = AlbumId.of("2474739f-1a9c-4e32-8920-f4f99af51581");
         Files.createDirectories(dir.resolve("albums"));
         Files.copy(sample, dir.resolve("albums").resolve(id + ".json"));
 
-        Album album = repository.findById(id).orElseThrow();
+        Album album = AlbumJson.readVersionOne(Files.readString(sample, StandardCharsets.UTF_8));
 
         assertEquals(2, album.photoCount());
         assertTrue(album.contains(PhotoId.of("0b6f4c1e-5d2a-4e8b-9a37-1c2d3e4f5a02")));
+        assertTrue(repository.findById(id).isEmpty());
+        assertTrue(repository.findAll().isEmpty());
+        assertTrue(repository.hasUnreadableAlbums());
+    }
+
+    @Test
+    @DisplayName("#186: Speichern eines anderen Albums lässt eine Datei in Version 1 unverändert")
+    void leavesVersionOneFileUnchanged() throws IOException, URISyntaxException {
+        Path v1 = Files.createDirectories(dir.resolve("albums")).resolve("2474739f-1a9c-4e32-8920-f4f99af51581.json");
+        Files.copy(Path.of(getClass().getResource("/migration/album-v1.json").toURI()), v1);
+        byte[] before = Files.readAllBytes(v1);
+
+        repository.save(album("Neu"));
+
+        assertEquals(List.of("Neu"), repository.findAll().stream().map(a -> a.name().value()).toList());
+        assertEquals(new String(before, StandardCharsets.UTF_8), Files.readString(v1, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    @DisplayName("#186: Version 2 wird von readVersionOne abgelehnt, Version 1 von read")
+    void versionsAreReadSeparately() {
+        String v2 = AlbumJson.write(album("Alpen"));
+        String v1 = v2.replace("  \"formatVersion\": 2,\n", "");
+
+        assertThrows(IllegalArgumentException.class, () -> AlbumJson.readVersionOne(v2));
+        assertThrows(IllegalArgumentException.class, () -> AlbumJson.read(v1));
     }
 
     @Test

@@ -7,6 +7,7 @@ import de.dhbw.photoalbum.application.usecase.CreateAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DeleteAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DescribePhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.Reason;
+import de.dhbw.photoalbum.application.usecase.RenameAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.Result;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
@@ -26,6 +27,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -182,6 +184,30 @@ class AlbumPersistenceIntegrationTest {
         FilePhotoStorage storageAfterRestart = new FilePhotoStorage(dataDirectory());
         assertDoesNotThrow(() -> storageAfterRestart.readCopy(a1));
         assertDoesNotThrow(() -> storageAfterRestart.readCopy(b1));
+    }
+
+    @Test
+    @Tag("fehler")
+    @DisplayName("#186, R-01: Migration scheitert beim Start – die App überschreibt die Albumdatei Version 1 nicht, "
+            + "der nächste Start migriert sie mit allen Titeln")
+    void failedMigrationLosesNoTitle() throws IOException, URISyntaxException {
+        AlbumId albumId = AlbumId.of("2474739f-1a9c-4e32-8920-f4f99af51581");
+        Path v1 = Files.createDirectories(dataDirectory().resolve("albums")).resolve(albumId + ".json");
+        Files.copy(Path.of(getClass().getResource("/migration/album-v1.json").toURI()), v1);
+        byte[] before = Files.readAllBytes(v1);
+        Path blocked = Files.writeString(dataDirectory().resolve("photo-data"), "keine Ordner");
+        assertThrows(StorageException.class, () -> new AlbumFormatMigration(dataDirectory()).migrate());
+
+        Result<Void> rename = new RenameAlbumUseCase(new FileAlbumRepository(dataDirectory()))
+                .execute(albumId, "Urlaub 2027");
+
+        assertEquals(Reason.ALBUM_NOT_FOUND, assertInstanceOf(Result.Error.class, rename).reason());
+        assertArrayEquals(before, Files.readAllBytes(v1));
+        Files.delete(blocked);
+        assertEquals(new AlbumFormatMigration.Outcome(1, List.of()),
+                new AlbumFormatMigration(dataDirectory()).migrate());
+        assertEquals("Strand am Abend", new FilePhotoRepository(dataDirectory())
+                .findById(PhotoId.of("0b6f4c1e-5d2a-4e8b-9a37-1c2d3e4f5a01")).orElseThrow().title());
     }
 
     @Test
