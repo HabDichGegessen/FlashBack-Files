@@ -3,11 +3,14 @@ package de.dhbw.photoalbum.domain;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static de.dhbw.photoalbum.domain.TestPhotos.albumWith;
 import static de.dhbw.photoalbum.domain.TestPhotos.hash;
 import static de.dhbw.photoalbum.domain.TestPhotos.jpeg;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AlbumTest {
 
@@ -136,5 +139,29 @@ class AlbumTest {
 
         assertThrows(UnsupportedOperationException.class, () -> album.photos().clear());
         assertEquals(1, album.photoCount());
+    }
+
+    @Test
+    @DisplayName("AK-13.1 / AK-14.1: Album weist einem seiner Fotos einen Tag zu und entfernt ihn wieder")
+    void assignsAndRemovesTagOfOwnPhoto() {
+        Album album = albumWith(2);
+        PhotoId id = album.photos().get(1).id();
+
+        album.assignTag(id, new PhotoTag("Strand"));
+        assertEquals(List.of(new PhotoTag("Strand")), album.photos().get(1).tags());
+        assertTrue(album.photos().get(0).tags().isEmpty());
+
+        album.removeTag(id, new PhotoTag("Strand"));
+        assertTrue(album.photos().get(1).tags().isEmpty());
+    }
+
+    @Test
+    @DisplayName("unbekannte Foto-Id beim Taggen: PhotoNotFoundException, Album unverändert")
+    void tagUnknownPhoto() {
+        Album album = albumWith(1);
+
+        assertThrows(PhotoNotFoundException.class, () -> album.assignTag(PhotoId.newId(), new PhotoTag("Strand")));
+        assertThrows(PhotoNotFoundException.class, () -> album.removeTag(PhotoId.newId(), new PhotoTag("Strand")));
+        assertTrue(album.photos().get(0).tags().isEmpty());
     }
 }

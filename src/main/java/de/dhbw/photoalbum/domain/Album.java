@@ -60,6 +60,16 @@ public final class Album {
         findPhoto(photoId).describe(title, description);
     }
 
+    /** FA-13. */
+    public void assignTag(PhotoId photoId, PhotoTag tag) {
+        findPhoto(photoId).assignTag(tag);
+    }
+
+    /** FA-14. */
+    public void removeTag(PhotoId photoId, PhotoTag tag) {
+        findPhoto(photoId).removeTag(tag);
+    }
+
     private Photo findPhoto(PhotoId photoId) {
         return photos.stream()
                 .filter(p -> p.id().equals(photoId))

@@ -4,10 +4,14 @@ import de.dhbw.photoalbum.domain.AlbumFullException;
 import de.dhbw.photoalbum.domain.DescriptionTooLongException;
 import de.dhbw.photoalbum.domain.DomainException;
 import de.dhbw.photoalbum.domain.DuplicatePhotoException;
+import de.dhbw.photoalbum.domain.DuplicateTagException;
+import de.dhbw.photoalbum.domain.EmptyTagException;
 import de.dhbw.photoalbum.domain.ImageTooLargeException;
 import de.dhbw.photoalbum.domain.InvalidAlbumNameException;
 import de.dhbw.photoalbum.domain.PhotoNotFoundException;
+import de.dhbw.photoalbum.domain.TagTooLongException;
 import de.dhbw.photoalbum.domain.TitleTooLongException;
+import de.dhbw.photoalbum.domain.TooManyTagsException;
 import de.dhbw.photoalbum.domain.UnsupportedImageFormatException;
 
 /**
@@ -30,6 +34,10 @@ final class ErrorTranslator {
             case TitleTooLongException e -> Reason.TITLE_TOO_LONG;
             case DescriptionTooLongException e -> Reason.DESCRIPTION_TOO_LONG;
             case PhotoNotFoundException e -> Reason.PHOTO_NOT_FOUND;
+            case EmptyTagException e -> Reason.TAG_EMPTY;
+            case TagTooLongException e -> Reason.TAG_TOO_LONG;
+            case TooManyTagsException e -> Reason.TOO_MANY_TAGS;
+            case DuplicateTagException e -> Reason.DUPLICATE_TAG;
         };
     }
 }

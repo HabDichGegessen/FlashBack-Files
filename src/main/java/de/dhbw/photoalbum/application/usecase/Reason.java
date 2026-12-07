@@ -3,6 +3,7 @@ package de.dhbw.photoalbum.application.usecase;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumName;
 import de.dhbw.photoalbum.domain.Photo;
+import de.dhbw.photoalbum.domain.PhotoTag;
 
 /**
  * Grund für {@link Result#warning} und {@link Result#error} mit der Meldung für die Nutzerin.
@@ -20,6 +21,14 @@ public enum Reason {
     ALBUM_FULL("Das Album enthält bereits %d Fotos. Entferne zuerst ein Foto.", Album.MAX_PHOTOS),
     TITLE_TOO_LONG("Der Titel darf höchstens %d Zeichen lang sein.", Photo.MAX_TITLE_LENGTH),
     DESCRIPTION_TOO_LONG("Die Beschreibung darf höchstens %d Zeichen lang sein.", Photo.MAX_DESCRIPTION_LENGTH),
+    /** AK-13.7, AK-13.11. */
+    TAG_EMPTY("Der Tag darf nicht leer sein."),
+    /** AK-13.6, AK-13.13. */
+    TAG_TOO_LONG("Ein Tag darf höchstens %d Zeichen lang sein.", PhotoTag.MAX_LENGTH),
+    /** AK-13.3. */
+    TOO_MANY_TAGS("Ein Foto darf höchstens %d Tags haben.", Photo.MAX_TAGS),
+    /** AK-13.8. */
+    DUPLICATE_TAG("Das Foto hat diesen Tag schon."),
     SAVE_FAILED("Die Änderung konnte nicht gespeichert werden. Es wurde nichts verändert."),
     DELETE_FAILED("Das Album konnte nicht gelöscht werden. Es wurde nichts verändert."),
     LOAD_FAILED("Die Alben konnten nicht geladen werden."),
