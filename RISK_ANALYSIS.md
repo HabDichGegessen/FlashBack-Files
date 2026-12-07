@@ -1,6 +1,6 @@
 # RISK_ANALYSIS.md · Photo Album
 
-Release- und Risikoanalyse zum Abschluss (Software Engineering II.1, Block 7, Projektbeschreibung Abschnitt 14). Dieser Teil (#95) enthält die Risiken, die Risikomatrix und die Maßnahmen. Quality Gates (#96), Rollout-Plan und KI-Governance (#97) sowie die Release-Entscheidung (#98) folgen in eigenen Karten.
+Release- und Risikoanalyse zum Abschluss (Software Engineering II.1, Block 7, Projektbeschreibung Abschnitt 14). Dieser Teil (#95) enthält die Risiken, die Risikomatrix und die Maßnahmen, Abschnitt 4 die Quality Gates (#96). Rollout-Plan und KI-Governance (#97) sowie die Release-Entscheidung (#98) folgen in eigenen Karten.
 
 Stand: `main` am 07.12.2026 abends, nach dem Merge der Impact Analysis (#149, #150, #156), der Umsetzung des Change Request (#169, #171, #179, #181 bis #185) und der Fehlerbehebungen #178 und #187.
 
@@ -52,7 +52,26 @@ Die Verantwortlichen orientieren sich an den Karten, die die Person bearbeitet. 
 
 ## 4. Quality Gates
 
-folgt in #96
+Ein Quality Gate ist eine Bedingung, die vor einem Release erfüllt sein muss. Geprüft ist der Stand von v1.1.0 (Tag `v1.1.0` auf `322755a`); danach hat sich auf `main` bis `f12827f` nur diese Datei geändert. Erhoben am 07.12.2026 abends.
+
+Die Schwellen sind in keinem Dokument festgelegt. QG-1 bis QG-4 folgen den Beispielen der Karte (#96), QG-5 den NFA und QG-6 der Arbeitsweise im README. Sie sind ein Vorschlag und werden im Review bestätigt.
+
+| ID | Gate | Kriterium | Ergebnis | Status | Beleg |
+|---|---|---|---|---|---|
+| QG-1 | CI grün | Der CI-Lauf für den Release-Commit ist erfolgreich (`./mvnw -B verify`: Build, alle Tests, Coverage-Bericht). | Lauf für `322755a` erfolgreich. Lokal `./mvnw clean verify` auf `f12827f`: 292 Tests, keiner fehlgeschlagen, keiner übersprungen. | **erfüllt** | [CI-Lauf 47907482945](https://github.com/HabDichGegessen/SoftwareEngineering/actions/runs/47907482945) |
+| QG-2 | Alle muss-AK getestet | Jedes AK in REQUIREMENTS.md (alle FA sind „muss“) hat einen automatischen Test oder ein Protokoll mit Datum, Tester:in und Commit-Version (TESTING.md 3). | 87 AK: 81 mit automatischem Test, alle Testmethoden vorhanden; AK-15.6 manuell mit Protokoll (AI_USAGE.md Fall 6). Für die manuellen Systemtests zu AK-01.1, AK-01.2, AK-09.2, AK-10.2 und AK-KS-01.1 fehlt das Protokoll. | **nicht erfüllt** | [TESTING.md 3](TESTING.md#3-traceability-akzeptanzkriterium--test), [TESTING.md 5](TESTING.md#5-integrations--und-systemtests) |
+| QG-3 | Coverage der Geschäftsregeln | Branch Coverage in `domain` und `application` je mindestens 80 %. `application` zählt mit, weil dort seit CR-1 das Löschen nach A-17 und die Wiederverwendung nach A-18 liegen. | `domain` 50/52 Zweige = 96 % (Zeilen 99 %), `application` 58/63 = 92 % (Zeilen 96 %). Zum Vergleich: `infrastructure` 80 %; `ui` und `Main` 0 %, bewusst nicht automatisiert (TESTING.md 10.1). | **erfüllt** | JaCoCo, Artefakt `jacoco-report` im [CI-Lauf 47907482945](https://github.com/HabDichGegessen/SoftwareEngineering/actions/runs/47907482945); [TESTING.md 10.1](TESTING.md#101-coverage-je-schicht) zeigt noch den Stand vom 05.12. (168 Tests) |
+| QG-4 | Keine offenen Fehler | Kein offenes Issue mit Label `bug`; bekannte, nicht behobene Fehler stehen in CHANGELOG.md unter „Known limitations“. | Kein offenes `bug`-Issue; #172 und #186 sind behoben (#178, #187) und geschlossen. Der doppelte Albumname nach gescheiterter Migration hat kein Issue, steht aber unter „Known limitations“ von 1.1.0 und in TESTING.md 11.3. | **erfüllt** | [Issues mit Label `bug`](https://github.com/HabDichGegessen/SoftwareEngineering/issues?q=is%3Aissue+label%3Abug), [CHANGELOG.md 1.1.0](CHANGELOG.md#110---2026-12-07), [TESTING.md 11.3](TESTING.md#113-offen) |
+| QG-5 | NFA gemessen | NFA-01 (Ladezeit) ist auf dem Release-Stand nach A-14 gemessen, NFA-05 (Usability) mit Protokoll belegt. | NFA-01 zuletzt am 06.12. auf `e0167d3` gemessen, also vor CR-1 (höchstens 1,7 s); seit CR-1 nicht wiederholt (RA-07). NFA-05: Ergebnis ausstehend (#74). | **nicht erfüllt** | [TESTING.md 7](TESTING.md#7-performance-nfa-01), [TESTING.md 8](TESTING.md#8-usability-test-nfa-05), [#74](https://github.com/HabDichGegessen/SoftwareEngineering/issues/74) |
+| QG-6 | Review durch eine andere Person | Jeder PR, der seit v1.0.0 nach `main` gemergt wurde, hat ein Review einer anderen Person als der Autor:in (README „Arbeitsweise“, Maßnahme zu RA-06). | 23 PRs (#149 bis #192): 14 mit Approve, 8 mit Kommentar oder Änderungswunsch einer anderen Person, aber ohne Approve. #188 hat nur ein Review von Copilot. | **nicht erfüllt** | [gemergte PRs ab 07.12.](https://github.com/HabDichGegessen/SoftwareEngineering/pulls?q=is%3Apr+is%3Amerged+merged%3A%3E%3D2026-12-07), [#188](https://github.com/HabDichGegessen/SoftwareEngineering/pull/188) |
+
+**Ergebnis:** 3 von 6 Gates sind erfüllt. Die drei offenen betreffen keine automatisch geprüfte Funktion. Es fehlen Nachweise: Protokolle für fünf manuelle Systemtests, eine neue Messung von NFA-01, der Usability-Test und ein Review für #188. Was daraus für das Release folgt, entscheidet #98.
+
+**Um die offenen Gates zu schließen:**
+
+- QG-2: die vier Abläufe in TESTING.md 5 durchklicken und Datum, Tester:in und Commit eintragen.
+- QG-5: `performance/Nfa01Run` auf dem Stand von v1.1.0 wiederholen (Maßnahme zu RA-07) und den Usability-Test durchführen (#74).
+- QG-6: #188 nachträglich von einer anderen Person reviewen lassen.
 
 ## 5. Rollout-Plan
 
