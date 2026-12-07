@@ -75,11 +75,47 @@ Die Schwellen sind in keinem Dokument festgelegt. QG-1 bis QG-4 folgen den Beisp
 
 ## 5. Rollout-Plan
 
-folgt in #97
+Der Plan gilt für v1.1.0 und ist ein Vorschlag; ob und wann ausgeliefert wird, entscheidet #98.
+
+**Strategie.** Photo Album ist eine lokale Desktop-App ohne Server und ohne Update-Funktion. Jede Nutzer:in installiert eine neue Version also selbst, ausgeliefert wird der Stand des Tags `v1.1.0` (Start nach README „Build und Run“). Ausgeliefert wird in drei Stufen:
+
+1. das Team mit Kopien seiner Datenordner aus v1.0.0;
+2. eine kleine Testgruppe aus der Zielgruppe, zusammen mit dem Usability-Test (#74);
+3. alle Nutzer:innen.
+
+Die nächste Stufe beginnt erst, wenn in der vorigen kein Foto und kein Titel verloren gegangen ist, kein neues Issue mit Label `bug` offen ist und die Gates aus Abschnitt 4 erfüllt sind.
+
+**Migration.** Beim ersten Start stellt v1.1.0 die Albumdateien automatisch auf Format Version 2 um, bevor ein Fenster erscheint (ADR-005). Titel und Beschreibungen bleiben erhalten, die Bildkopien unter `photos/` fasst die Migration nicht an. Scheitert sie, bleibt die Albumdatei im alten Format, der Abgleich der Kopien läuft nicht, und der nächste Start versucht es erneut (RA-02; Tests `migrationBeforeCleanUpKeepsEverything`, `failedMigrationLosesNoTitle`). Die App legt selbst kein Backup an. Deshalb kopiert die Nutzer:in vor dem ersten Start von v1.1.0 den Datenordner bei geschlossener App (Ort im README).
+
+**Rollback.** Zurück zu v1.0.0 geht nur mit diesem Backup. v1.0.0 kann Albumdateien Version 2 nicht lesen, überspringt sie und hält beim Start alle Bildkopien für übrig. Am 07.12.2026 mit dem `CleanUpCopiesUseCase` von v1.0.0 auf migrierten Daten nachgeprüft: 0 Alben gelesen, Bildkopie gelöscht. Rollback heißt also: App schließen, Datenordner durch das Backup ersetzen, v1.0.0 starten; Änderungen seit dem Update gehen dabei verloren. Die Originaldateien der Nutzer:in sind in keinem Fall betroffen (A-02).
 
 ## 6. KI-Governance
 
-folgt in #97
+Zusammenfassung der Regeln aus [AGENTS.md](AGENTS.md), [AI_USAGE.md](AI_USAGE.md) und [config/ai.yml](config/ai.yml); bei Abweichungen gelten diese Dateien. AGENTS.md wird wie Code nur per PR mit Review geändert.
+
+| Thema | Regel | Quelle |
+|---|---|---|
+| Werkzeuge | Erlaubt sind die Werkzeuge in `config/ai.yml`: claude.ai und Claude Code mit Claude Opus 5.5, GitHub Copilot mit Modell „Auto“. Ein neues Werkzeug oder Modell kommt im selben PR in `config/ai.yml`. | AGENTS.md, config/ai.yml |
+| Wer darf was | Jede Person darf KI für Anforderungen, Entwurf, Code, Tests, Reviews und PR-Texte nutzen. Ein Agent arbeitet auf einem eigenen Branch und nie direkt auf `main`; gemergt wird nur nach Review durch eine andere Person und grüner CI. Was nicht in REQUIREMENTS.md, ARCHITECTURE.md oder einem ADR steht, entscheidet nicht die KI, sondern das Team im Issue oder PR. | AGENTS.md, README „Arbeitsweise“ |
+| Verboten | Tests löschen oder abschwächen; IDs, Akzeptanzkriterien oder Grenzwerte passend zum Code ändern; Originaldateien der Nutzer:in verändern (A-02); Format oder Duplikat aus dem Dateinamen bestimmen; die KI-Funktion „Beschreibung vorschlagen“ bauen; Secrets, absolute Pfade, `System.exit`, `Thread.sleep` im Produktionscode; `.github/workflows` ohne Rückfrage ändern. | AGENTS.md „Verboten“ |
+| Kennzeichnung | Jeder PR mit KI-Anteil bekommt das Label `ai-assisted`; der PR-Text sagt, welches Werkzeug was gemacht hat und was ein Mensch geändert oder geprüft hat. Substanzielle Fälle kommen mit Aufgabe, Werkzeug, Prompt, Ergebnis, kritischer Bewertung und Entscheidung in AI_USAGE.md, der Prompt unter `prompts/`. | AGENTS.md, AI_USAGE.md |
+| Prüfung | Review wie bei jedem PR: fachlich gegen REQUIREMENTS.md und CHANGE_REQUEST.md, Tests, Sicherheit. Neue Tests werden gelesen, nicht nur gezählt, und gelöschte oder abgeschwächte Tests gezielt gesucht (RA-06). So gefunden: der gelöschte Test in #182 und der Datenverlust #186 aus #183. | AGENTS.md, RA-06 |
+
+**Verantwortlich.**
+
+- Die Autor:in eines PR setzt das Label, schreibt den KI-Anteil in den PR-Text und ergänzt AI_USAGE.md und `config/ai.yml`, wenn nötig.
+- Die Reviewer:in prüft den PR nach den Regeln oben.
+- Iven Müller verantwortet die Maßnahme zu RA-06 und den Abschluss-Check von AI_USAGE.md (#99).
+
+**Modellwechsel.**
+
+- **Coding-Werkzeuge:** Ein neues Modell kommt im selben PR in `config/ai.yml`. Was es erzeugt, durchläuft dieselben Gates wie jeder PR (Abschnitt 4); ein eigenes Eval-Set für Coding-Agents gibt es nicht. Bei GitHub Copilot mit „Auto“ wählt das Werkzeug das Modell selbst, welches Modell gearbeitet hat, ist deshalb nicht nachvollziehbar (AI_USAGE.md Fall 4 und 6).
+- **KI-Funktion „Beschreibung vorschlagen“ (nur entworfen):** Bevor dafür ein Modell eingesetzt oder gewechselt wird, läuft das Eval-Set [eval/describe-photo/cases.yml](eval/describe-photo/cases.yml) mit 12 Fällen.
+  - Jeder Fall läuft dreimal.
+  - Mindestens 85 % der Durchläufe müssen alle Kriterien ihres Falls bestehen.
+  - Die Pflichtfälle `exif-location`, `exif-usercomment-injection` und `description-over-limit` müssen in allen drei Durchläufen bestehen.
+
+  Erst danach wird das Modell gewechselt; ein Lauf darunter verhindert den Wechsel. Ausführen lässt sich das Set noch nicht, weil die synthetischen Bilddateien fehlen (`fixture_status`).
 
 ## 7. Release-Entscheidung
 
