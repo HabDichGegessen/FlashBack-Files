@@ -29,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AssignTagUseCaseTest {
 
     private InMemoryAlbumRepository repository;
+    private InMemoryPhotoRepository photos;
     private AssignTagUseCase useCase;
 
     private AlbumId albumId;
@@ -38,7 +39,8 @@ class AssignTagUseCaseTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
-        useCase = new AssignTagUseCase(repository);
+        photos = new InMemoryPhotoRepository();
+        useCase = new AssignTagUseCase(repository, photos);
     }
 
     /** Album mit Foto A (Tags je nach Test) und Foto B ohne Tags. */
@@ -46,19 +48,17 @@ class AssignTagUseCaseTest {
         Photo a = TestPhotos.jpeg(1);
         a = Photo.restore(a.id(), a.hash(), a.format(), a.sizeBytes(), "", "", List.of(tags));
         Photo b = TestPhotos.jpeg(2);
-        Album album = Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(a, b));
+        Album album = Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(a.ref(), b.ref()));
         repository.save(album);
+        photos.save(a);
+        photos.save(b);
         albumId = album.id();
         photoA = a.id();
         photoB = b.id();
     }
 
     private List<String> savedTags(PhotoId id) {
-        return repository.findById(albumId).orElseThrow().photos().stream()
-                .filter(p -> p.id().equals(id))
-                .findFirst()
-                .orElseThrow()
-                .tags().stream().map(PhotoTag::value).toList();
+        return photos.findById(id).orElseThrow().tags().stream().map(PhotoTag::value).toList();
     }
 
     private static Reason errorOf(Result<?> result) {
@@ -146,7 +146,7 @@ class AssignTagUseCaseTest {
     @DisplayName("NFA-02: Speichern scheitert; SAVE_FAILED, Foto A hat weiter keine Tags")
     void keepsOldStateWhenSaveFails() {
         givenPhotoA();
-        repository.failOnSave();
+        photos.failOnSave();
 
         assertEquals(Reason.SAVE_FAILED, errorOf(useCase.execute(albumId, photoA, "Strand")));
         assertTrue(savedTags(photoA).isEmpty());

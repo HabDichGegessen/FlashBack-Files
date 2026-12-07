@@ -142,6 +142,11 @@ public final class Photo {
         return description;
     }
 
+    /** Verweis, den ein Album auf dieses Foto hält (ADR-005). */
+    public PhotoRef ref() {
+        return new PhotoRef(id, hash);
+    }
+
     public boolean hasSameContentAs(Photo other) {
         return hash.equals(other.hash);
     }

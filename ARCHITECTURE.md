@@ -52,43 +52,57 @@ Preis: mehr Klassen und Interfaces, dazu Code zum Umwandeln zwischen Domänenobj
 
 | Port | bietet an | Adapter | im Test | benutzt von |
 |---|---|---|---|---|
-| `AlbumRepository` | speichern, finden, alle finden, löschen | `FileAlbumRepository` – Albumdaten als JSON-Datei je Album (Datenablage unten) | `InMemoryAlbumRepository` | allen Use Cases |
+| `AlbumRepository` | speichern, finden, alle finden, löschen, melden ob eine Albumdatei defekt ist (`hasUnreadableAlbums`, #172) | `FileAlbumRepository` – Albumdaten als JSON-Datei je Album (Datenablage unten) | `InMemoryAlbumRepository` | allen Use Cases |
+| `PhotoRepository` | speichern, finden, nach Hash suchen (`findByHash`, A-18), löschen, übrige Fotodaten abgleichen (`deleteAllExcept`) – Titel, Beschreibung und Tags eines Fotos (ADR-005) | `FilePhotoRepository` – eine JSON-Datei je Foto | `InMemoryPhotoRepository` | `AddPhotoUseCase`, `RemovePhotoUseCase`, `DeleteAlbumUseCase`, `ShowAlbumUseCase`, `DescribePhotoUseCase`, `AssignTagUseCase`, `RemoveTagUseCase`, `CleanUpCopiesUseCase` |
 | `ImageInspector` | lesbar?, Format, Größe, SHA-256 einer Datei der Nutzer:in – nur Fakten, entschieden wird in Domäne und Use Case | `FileImageInspector` | Fake mit festen Werten | `AddPhotoUseCase` |
-| `PhotoStorage` | Kopie ablegen, lesen, löschen, übrige Kopien abgleichen (`deleteCopiesExcept`) – eigene Kopie je Album über die `PhotoId` (A-07) | `FilePhotoStorage` | Fake | `AddPhotoUseCase`, `DeleteAlbumUseCase`, `ShowAlbumUseCase`, `RemovePhotoUseCase`, `CleanUpCopiesUseCase` |
+| `PhotoStorage` | Kopie ablegen, lesen, löschen, übrige Kopien abgleichen (`deleteCopiesExcept`) – eine Kopie je Foto über die `PhotoId`, auch wenn das Foto in mehreren Alben liegt (ADR-005) | `FilePhotoStorage` | Fake | `AddPhotoUseCase`, `DeleteAlbumUseCase`, `ShowAlbumUseCase`, `RemovePhotoUseCase`, `CleanUpCopiesUseCase` |
 
 Hier stehen nur Ports, die gebaut werden; der entworfene Port DescriptionSuggester steht in Abschnitt 11. Die Adapter legen alles im lokalen, nicht synchronisierten Anwendungsordner ab (A-12). Originale der Nutzer:in werden nur gelesen (A-02).
 
-**Datenablage:** Je Album eine JSON-Datei, die Bildkopien flach daneben.
+**Datenablage (Format Version 2, ADR-005):** Je Album eine JSON-Datei mit Verweisen, je Foto eine JSON-Datei mit seinen Daten, die Bildkopien flach daneben.
 
 ```
 <Datenordner>/albums/<albumId>.json
+<Datenordner>/photo-data/<photoId>.json
 <Datenordner>/photos/<photoId>.<jpg|png>
 ```
 
 ```json
 {
+  "formatVersion": 2,
   "id": "2474739f-1a9c-4e32-8920-f4f99af51581",
   "name": "Urlaub 2026",
   "photos": [
     {
       "id": "b14b9c78-370c-4a20-ac08-79758adec5d0",
-      "hash": "64c2963a90dc59d44120df2225352276d6ba90db99bbbfe0403cc98709013da6",
-      "format": "JPEG",
-      "sizeBytes": 4194304,
-      "title": "Strand",
-      "description": ""
+      "hash": "64c2963a90dc59d44120df2225352276d6ba90db99bbbfe0403cc98709013da6"
     }
   ]
 }
 ```
 
+```json
+{
+  "id": "b14b9c78-370c-4a20-ac08-79758adec5d0",
+  "hash": "64c2963a90dc59d44120df2225352276d6ba90db99bbbfe0403cc98709013da6",
+  "format": "JPEG",
+  "sizeBytes": 4194304,
+  "title": "Strand",
+  "description": "",
+  "tags": ["Urlaub"]
+}
+```
+
 | Punkt | Festlegung |
 |---|---|
-| Felder | wie in `Album` und `Photo`; `id` ist eine UUID (`AlbumId`, `PhotoId`), `hash` der SHA-256 als 64 Hex-Zeichen, `format` `JPEG` oder `PNG` |
-| Bildkopien | benannt nach der `PhotoId`, Endung aus `ImageFormat.fileExtension()`; `PhotoStorage` braucht keine `AlbumId`, weil jedes Foto in jedem Album eine eigene `PhotoId` und damit eine eigene Kopie hat (ADR-002, A-07) |
+| Felder | wie in `Album`, `PhotoRef` und `Photo`; `id` ist eine UUID (`AlbumId`, `PhotoId`), `hash` der SHA-256 als 64 Hex-Zeichen, `format` `JPEG` oder `PNG`. Das Album hält je Foto nur `id` und `hash`; Titel, Beschreibung und Tags stehen einmal in der Fotodatei und gelten in jedem Album, in dem das Foto liegt (CR-1.1) |
+| `formatVersion` | eine Albumdatei ohne das Feld ist Version 1 (Fotos eingebettet, vor ADR-005); eine unbekannte Version wird nicht gelesen, der Abgleich beim Start löscht dann nichts (CHANGE_REQUEST.md 5.3) |
+| Fotodaten | unter `photo-data/`, nicht unter `photos/`, weil `deleteCopiesExcept` dort jede Datei löscht, die nicht `<photoId>.<jpg\|png>` heißt. Eine defekte Fotodatei gilt als nicht vorhanden; ist es die des vorhandenen Fotos, findet A-18 es nicht, und „Foto hinzufügen“ legt ein neues Foto an. Verloren geht nichts, die Datei bleibt (#181) |
+| Bildkopien | eine je Foto, benannt nach der `PhotoId`, Endung aus `ImageFormat.fileExtension()`; `PhotoStorage` braucht keine `AlbumId`. Liegt dieselbe Datei schon als Foto vor, wird dieses aufgenommen, ohne zweite Kopie (A-18) |
 | Datenordner | lokal und nicht synchronisiert (A-12); Windows z. B. `%LOCALAPPDATA%\PhotoAlbum`, macOS `~/Library/Application Support/PhotoAlbum` |
-| Schreiben | die Albumdatei über eine temporäre Datei und anschließendes Ersetzen, damit bei einem Absturz der alte Stand bleibt (NFA-02) |
-| Löschen | `AlbumRepository.delete` entfernt nur die Albumdatei; die Kopien löscht der Use Case einzeln über `PhotoStorage` (6.2, AK-09.3: bleibt eine Kopie liegen, `Result.warning`). Beim Start entfernt `CleanUpCopiesUseCase` über `deleteCopiesExcept` alle Kopien, die zu keinem Foto gehören (ADR-002) |
+| Schreiben | jede Datei über eine temporäre Datei und anschließendes Ersetzen, damit bei einem Absturz der alte Stand bleibt (NFA-02) |
+| Migration | `AlbumFormatMigration` läuft einmal beim Start, vor dem Abgleich (R-01): Aus jedem eingebetteten Foto wird eine Fotodatei mit derselben `PhotoId`, danach wird die Albumdatei als Version 2 geschrieben. Die Bildkopien bleiben, wo sie sind. Eine unterbrochene Migration läuft beim nächsten Start erneut mit demselben Ergebnis. Gleicher Inhalt in mehreren Alben wird nicht zusammengelegt (CHANGE_REQUEST.md 5.3). Bleibt eine Albumdatei unverändert oder scheitert die Migration, läuft der Abgleich nicht |
+| Löschen | `AlbumRepository.delete` entfernt nur die Albumdatei. Fotodaten und Kopie eines Fotos löscht der Use Case nur, wenn das Foto danach in keinem Album mehr liegt (A-17), und nur, wenn keine Albumdatei defekt ist (R-02); bleibt etwas liegen, `Result.warning` (6.2, AK-09.3). Beim Start entfernt `CleanUpCopiesUseCase` über `deleteAllExcept` und `deleteCopiesExcept` alle Fotodaten und Kopien, auf die kein Album verweist (ADR-002, P-05) |
 
 | Alternative | Warum verworfen |
 |---|---|

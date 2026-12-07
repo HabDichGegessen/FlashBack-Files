@@ -5,6 +5,7 @@ import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.domain.ContentHash;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoTag;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -88,8 +89,9 @@ public final class InMemoryPhotoRepository implements PhotoRepository {
         }
     }
 
-    /** Neues Objekt mit demselben Stand; Tags kommen mit #86 a1 dazu (Photo.restore mit Tags). */
+    /** Neues Objekt mit demselben Stand, Tags eingeschlossen. */
     private static Photo copy(Photo p) {
-        return Photo.restore(p.id(), p.hash(), p.format(), p.sizeBytes(), p.title(), p.description());
+        return Photo.restore(p.id(), p.hash(), p.format(), p.sizeBytes(), p.title(), p.description(),
+                p.tags().stream().map(PhotoTag::value).toList());
     }
 }

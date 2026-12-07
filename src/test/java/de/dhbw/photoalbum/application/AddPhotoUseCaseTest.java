@@ -7,6 +7,8 @@ import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.AlbumName;
 import de.dhbw.photoalbum.domain.ImageFormat;
+import de.dhbw.photoalbum.domain.Photo;
+import de.dhbw.photoalbum.domain.PhotoId;
 import de.dhbw.photoalbum.domain.TestPhotos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,6 +35,7 @@ class AddPhotoUseCaseTest {
     private static final Path ERSTES_FOTO = Path.of("erstes.jpg");
 
     private InMemoryAlbumRepository repository;
+    private InMemoryPhotoRepository photos;
     private FakePhotoStorage storage;
     private AddPhotoUseCase useCase;
     private AlbumId albumId;
@@ -40,6 +43,7 @@ class AddPhotoUseCaseTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
+        photos = new InMemoryPhotoRepository();
         storage = new FakePhotoStorage();
         FakeImageInspector inspector = new FakeImageInspector()
                 .with(STRAND, ImageFormat.JPEG, 3_000_000, TestPhotos.hash(1001))
@@ -50,7 +54,7 @@ class AddPhotoUseCaseTest {
                 .with(PNG_ZU_GROSS, ImageFormat.PNG, FIFTY_MB + 1, TestPhotos.hash(2005))
                 .with(NEU, ImageFormat.PNG, 200_000, TestPhotos.hash(3003))
                 .with(ERSTES_FOTO, ImageFormat.JPEG, 3_000_000, TestPhotos.hash(1));
-        useCase = new AddPhotoUseCase(repository, inspector, storage);
+        useCase = new AddPhotoUseCase(repository, photos, inspector, storage);
 
         Album album = TestPhotos.albumWith(2);
         albumId = album.id();
@@ -133,15 +137,57 @@ class AddPhotoUseCaseTest {
     }
 
     @Test
-    @DisplayName("AK-03.3: dasselbe Foto in einem anderen Album wird hinzugefügt")
-    void allowsSamePhotoInOtherAlbum() {
-        useCase.execute(albumId, STRAND);
+    @DisplayName("AK-03.3, A-18: gleicher Inhalt in einem anderen Album übernimmt das vorhandene Foto, "
+            + "keine zweite Kopie")
+    void reusesSamePhotoInOtherAlbum() {
+        PhotoId first = (PhotoId) assertInstanceOf(Result.Ok.class, useCase.execute(albumId, STRAND)).value();
         Album other = new Album(AlbumId.newId(), new AlbumName("Best of"));
         repository.save(other);
 
-        assertTrue(useCase.execute(other.id(), STRAND).isOk());
-        assertEquals(1, savedPhotoCount(other.id()));
-        assertEquals(2, storage.storedCopies().size());
+        Result<?> result = useCase.execute(other.id(), STRAND_KOPIE);
+
+        assertEquals(first, assertInstanceOf(Result.Ok.class, result).value());
+        assertTrue(repository.findById(other.id()).orElseThrow().contains(first));
+        assertEquals(1, storage.storedCopies().size());
+        assertEquals(1, photos.size());
+    }
+
+    @Test
+    @DisplayName("A-18: zwei Fotos mit gleichem Inhalt (nach der Migration); übernommen wird die kleinste PhotoId")
+    void reusesPhotoWithSmallestId() {
+        Photo higher = new Photo(PhotoId.of("ffffffff-0000-4000-8000-000000000000"), TestPhotos.hash(3003),
+                ImageFormat.PNG, 200_000);
+        Photo lower = new Photo(PhotoId.of("00000000-0000-4000-8000-000000000000"), TestPhotos.hash(3003),
+                ImageFormat.PNG, 200_000);
+        photos.save(higher);
+        photos.save(lower);
+
+        Result<?> result = useCase.execute(albumId, NEU);
+
+        assertEquals(lower.id(), assertInstanceOf(Result.Ok.class, result).value());
+        assertTrue(storage.storedCopies().isEmpty());
+    }
+
+    @Test
+    @DisplayName("NFA-02: Speichern der Fotodatei scheitert – Album unverändert, keine Bildkopie übrig")
+    void photoSaveFailureLeavesNoTrace() {
+        photos.failOnSave();
+
+        Result<?> result = useCase.execute(albumId, NEU);
+
+        assertEquals(Reason.SAVE_FAILED, errorOf(result));
+        assertEquals(2, savedPhotoCount(albumId));
+        assertTrue(storage.storedCopies().isEmpty());
+    }
+
+    @Test
+    @DisplayName("Fotodaten lassen sich nicht lesen: LOAD_FAILED, nichts gespeichert")
+    void photosCannotBeRead() {
+        photos.failOnRead();
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(useCase.execute(albumId, NEU)));
+        assertEquals(2, savedPhotoCount(albumId));
+        assertTrue(storage.storedCopies().isEmpty());
     }
 
     @Test
@@ -188,6 +234,7 @@ class AddPhotoUseCaseTest {
         assertEquals(Reason.SAVE_FAILED, errorOf(result));
         assertEquals(2, savedPhotoCount(albumId));
         assertTrue(storage.storedCopies().isEmpty());
+        assertEquals(0, photos.size());
     }
 
     @Test

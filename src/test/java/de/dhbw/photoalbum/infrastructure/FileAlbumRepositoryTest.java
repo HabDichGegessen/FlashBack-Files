@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +23,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -53,7 +55,7 @@ class FileAlbumRepositoryTest {
     }
 
     private static Album album(String name, Photo... photos) {
-        return Album.restore(AlbumId.newId(), new AlbumName(name), List.of(photos));
+        return Album.restore(AlbumId.newId(), new AlbumName(name), Stream.of(photos).map(Photo::ref).toList());
     }
 
     private Path albumFile(Album album) {
@@ -64,16 +66,7 @@ class FileAlbumRepositoryTest {
         assertEquals(expected.id(), actual.id());
         assertEquals(expected.name(), actual.name());
         assertEquals(expected.photoCount(), actual.photoCount());
-        for (int i = 0; i < expected.photoCount(); i++) {
-            Photo e = expected.photos().get(i);
-            Photo a = actual.photos().get(i);
-            assertEquals(e.id(), a.id());
-            assertEquals(e.hash(), a.hash());
-            assertEquals(e.format(), a.format());
-            assertEquals(e.sizeBytes(), a.sizeBytes());
-            assertEquals(e.title(), a.title());
-            assertEquals(e.description(), a.description());
-        }
+        assertEquals(expected.photos(), actual.photos());
     }
 
     @Test
@@ -100,19 +93,43 @@ class FileAlbumRepositoryTest {
     }
 
     @Test
-    @DisplayName("Format: Felder wie in ARCHITECTURE.md, Abschnitt 2")
+    @DisplayName("Format Version 2 (ADR-005): formatVersion, id, name und je Foto nur id und hash")
     void writesDocumentedFields() throws IOException {
-        Album album = album("Alpen", photo(1, ImageFormat.JPEG, "Gipfel", "Blick ins Tal"));
+        Photo photo = photo(1, ImageFormat.JPEG, "Gipfel", "Blick ins Tal");
+        Album album = album("Alpen", photo);
 
         repository.save(album);
-        String json = Files.readString(albumFile(album), StandardCharsets.UTF_8);
+        Map<String, Object> json = AlbumJson.object(AlbumJson.parse(
+                Files.readString(albumFile(album), StandardCharsets.UTF_8)));
 
-        for (String field : List.of("\"id\"", "\"name\"", "\"photos\"", "\"hash\"", "\"format\"",
-                "\"sizeBytes\"", "\"title\"", "\"description\"")) {
-            assertTrue(json.contains(field), field);
-        }
-        assertTrue(json.contains("\"JPEG\""));
-        assertTrue(json.contains("4194304"));
+        assertEquals(List.of("formatVersion", "id", "name", "photos"), List.copyOf(json.keySet()));
+        assertEquals(List.of(Map.of("id", photo.id().toString(), "hash", photo.hash().hex())), json.get("photos"));
+    }
+
+    @Test
+    @DisplayName("Version 1 (Fotos eingebettet) wird bis zur Migration gelesen; das Album hält die Verweise")
+    void readsVersionOne() throws IOException, URISyntaxException {
+        Path sample = Path.of(getClass().getResource("/migration/album-v1.json").toURI());
+        AlbumId id = AlbumId.of("2474739f-1a9c-4e32-8920-f4f99af51581");
+        Files.createDirectories(dir.resolve("albums"));
+        Files.copy(sample, dir.resolve("albums").resolve(id + ".json"));
+
+        Album album = repository.findById(id).orElseThrow();
+
+        assertEquals(2, album.photoCount());
+        assertTrue(album.contains(PhotoId.of("0b6f4c1e-5d2a-4e8b-9a37-1c2d3e4f5a02")));
+    }
+
+    @Test
+    @DisplayName("5.3: unbekannte formatVersion: Datei gilt als defekt, hasUnreadableAlbums meldet sie")
+    void rejectsUnknownFormatVersion() throws IOException {
+        AlbumId id = AlbumId.newId();
+        Files.createDirectories(dir.resolve("albums"));
+        Files.writeString(dir.resolve("albums").resolve(id + ".json"),
+                "{\"formatVersion\": 3, \"id\": \"" + id + "\", \"name\": \"Neu\", \"photos\": []}");
+
+        assertTrue(repository.findById(id).isEmpty());
+        assertTrue(repository.hasUnreadableAlbums());
     }
 
     @Test

@@ -40,7 +40,7 @@ class RenameAlbumUseCaseTest {
         for (int i = 1; i <= photoCount; i++) {
             photos.add(TestPhotos.jpeg(i));
         }
-        Album album = Album.restore(AlbumId.newId(), new AlbumName(name), photos);
+        Album album = Album.restore(AlbumId.newId(), new AlbumName(name), photos.stream().map(Photo::ref).toList());
         repository.save(album);
         return album.id();
     }

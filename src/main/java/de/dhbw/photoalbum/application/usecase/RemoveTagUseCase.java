@@ -1,9 +1,8 @@
 package de.dhbw.photoalbum.application.usecase;
 
 import de.dhbw.photoalbum.application.port.AlbumRepository;
-import de.dhbw.photoalbum.domain.Album;
+import de.dhbw.photoalbum.application.port.PhotoRepository;
 import de.dhbw.photoalbum.domain.AlbumId;
-import de.dhbw.photoalbum.domain.DomainException;
 import de.dhbw.photoalbum.domain.PhotoId;
 import de.dhbw.photoalbum.domain.PhotoTag;
 
@@ -13,29 +12,21 @@ import java.util.Objects;
  * UC-10 Fotos taggen, Teil „Tag entfernen“ (FA-14, CR-1.3). Hat das Foto den Tag nicht, ändert sich nichts
  * (A-22 b). Scheitert das Speichern, bleibt der alte Stand (NFA-02).
  *
- * <p>Läuft bis #86 b wie {@link DescribePhotoUseCase} über das Album und {@link AlbumAccess}; mit dem Port
- * {@code PhotoRepository} (ADR-005) wird nur der Zugriff auf das Foto ausgetauscht.
+ * <p>Tags gehören zum Foto und gelten in jedem Album, in dem es liegt (ADR-005); die {@code albumId} bleibt (P-03).
  */
 public final class RemoveTagUseCase {
 
     private final AlbumRepository albums;
+    private final PhotoRepository photos;
 
-    public RemoveTagUseCase(AlbumRepository albums) {
+    public RemoveTagUseCase(AlbumRepository albums, PhotoRepository photos) {
         this.albums = Objects.requireNonNull(albums, "albums");
+        this.photos = Objects.requireNonNull(photos, "photos");
     }
 
     public Result<Void> execute(AlbumId albumId, PhotoId photoId, String tag) {
         Objects.requireNonNull(albumId, "albumId");
         Objects.requireNonNull(photoId, "photoId");
-        return AlbumAccess.withAlbum(albums, albumId, album -> change(album, photoId, tag));
-    }
-
-    private Result<Void> change(Album album, PhotoId photoId, String tag) {
-        try {
-            album.removeTag(photoId, new PhotoTag(tag));
-        } catch (DomainException e) {
-            return Result.error(ErrorTranslator.toReason(e));
-        }
-        return AlbumAccess.save(albums, album, null);
+        return PhotoAccess.change(albums, photos, albumId, photoId, photo -> photo.removeTag(new PhotoTag(tag)));
     }
 }
