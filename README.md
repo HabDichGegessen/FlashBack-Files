@@ -2,7 +2,22 @@
 
 Gruppenprojekt im Kurs Software Engineering II.1 an der DHBW Heilbronn (WS 2026/27).
 
-Wir entwickeln eine Fotoalbum-App für Jugendliche und junge Erwachsene, mit der sie ihre digitalen Fotos in Alben ordnen können. Alben lassen sich anlegen, ansehen, umbenennen und löschen. Fotos kann man einem Album hinzufügen, ansehen und wieder entfernen und ihnen einen Titel oder eine Beschreibung geben. Ungültige Eingaben, etwa ein leerer Albumname oder ein Foto, das schon im Album liegt, lehnt die App mit einer Meldung ab und lässt den bisherigen Stand unverändert.
+Wir entwickeln eine Fotoalbum-App für Jugendliche und junge Erwachsene, mit der sie ihre digitalen Fotos in Alben ordnen können. Alben lassen sich anlegen, ansehen, umbenennen und löschen. Fotos kann man einem Album hinzufügen, ansehen und wieder entfernen und ihnen einen Titel oder eine Beschreibung geben. Ungültige Eingaben, etwa ein leerer Albumname oder ein Foto, das schon im Album liegt, lehnt die App mit einer Meldung ab und lässt den bisherigen Stand unverändert. Seit v1.1.0 (Change Request CR-1) kann ein Foto in mehreren Alben liegen, ohne doppelt gespeichert zu werden, und Fotos lassen sich mit Tags versehen und danach filtern. Alle Daten bleiben lokal auf dem Rechner; Cloud, Login und Teilen gehören nicht zum Auftrag.
+
+## Dokumentation
+
+| Datei | Inhalt |
+|---|---|
+| [REQUIREMENTS.md](REQUIREMENTS.md) | Anforderungen, Use Cases, Akzeptanzkriterien und Annahmen (Version 2 nach CR-1) |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Schichten, Ports, Datenablage; Entscheidungen in [docs/adr/](docs/adr/), Diagramme in [docs/design/](docs/design/), Klick-Prototyp in [docs/prototyp/](docs/prototyp/index.html) |
+| [TESTING.md](TESTING.md) | Teststrategie, Traceability Akzeptanzkriterium → Test, Performance, Usability, Coverage, Regression |
+| [CHANGE_REQUEST.md](CHANGE_REQUEST.md) | Impact Analysis, Plan und Rückblick zu CR-1 |
+| [docs/REFACTORING.md](docs/REFACTORING.md) | Refactoring „Album laden und speichern“ (#85) |
+| [AI_USAGE.md](AI_USAGE.md) | KI-Einsatzfälle; Werkzeuge in [config/ai.yml](config/ai.yml), Prompts in [prompts/](prompts/), Eval-Set in [eval/](eval/) |
+| [AGENTS.md](AGENTS.md) | Regeln für KI-Coding-Agents |
+| [RISK_ANALYSIS.md](RISK_ANALYSIS.md) | Risiken, Quality Gates, Rollout-Plan, KI-Governance, Release-Entscheidung |
+| [CHANGELOG.md](CHANGELOG.md) | Änderungen und bekannte Einschränkungen je Version |
+| [docs/presentation/Flashback_Files.pdf](docs/presentation/Flashback_Files.pdf) | Abschlusspräsentation |
 
 ## Team
 
@@ -59,7 +74,7 @@ Voraussetzung: JDK 21 (z. B. Temurin). Maven muss **nicht** installiert sein. De
 ./mvnw verify          # Windows: mvnw.cmd verify
 
 # Anwendung starten (JavaFX)
-./mvnw javafx:run
+./mvnw javafx:run      # Windows: mvnw.cmd javafx:run
 ```
 
 Die CI (`.github/workflows/ci.yml`) führt `./mvnw verify` bei jedem Pull Request auf `main` und bei jedem Push auf `main` aus.
@@ -72,7 +87,7 @@ Die App speichert Alben und Bildkopien in einem lokalen, nicht synchronisierten 
 | macOS | `~/Library/Application Support/PhotoAlbum` |
 | Linux und andere | `~/.photoalbum` |
 
-Darin liegen `albums/` (eine JSON-Datei je Album) und `photos/` (die Bildkopien). Wer neu anfangen will, löscht den Ordner bei geschlossener App.
+Darin liegen `albums/` (eine JSON-Datei je Album mit Verweisen auf die Fotos), `photo-data/` (eine JSON-Datei je Foto mit Titel, Beschreibung und Tags) und `photos/` (eine Bildkopie je Foto, ADR-005). Wer neu anfangen will, löscht den Ordner bei geschlossener App. Vor einem Update auf eine neue Version den Ordner bei geschlossener App sichern: v1.1.0 stellt alte Albumdateien beim ersten Start um, und v1.0.0 kann sie danach nicht mehr lesen (RISK_ANALYSIS.md Abschnitt 5).
 
 ## Versionen
 
