@@ -251,7 +251,40 @@ Die Suite ist ein späteres manuelles/modelbasiertes Evaluationsset, keine autom
 
 ## 10. Coverage und Mutation
 
-JaCoCo-Bericht und Klassen-/Branch-Coverage entstehen mit `.\mvnw.cmd verify`; HTML-Bericht: `target/site/jacoco/index.html`. Die drei Klassen mit der niedrigsten Branch-Coverage nach dem aktuellen vollständigen Lauf stehen unten. Bei gleicher Coverage sind weitere Klassen mit 0 % als Gleichstand genannt.
+Der JaCoCo-Bericht entsteht mit `./mvnw verify` unter `target/site/jacoco/index.html`; in der CI liegt er als Artefakt `jacoco-report` an jedem Lauf (ADR-004). JaCoCo zeigt unter „Lines“ die Statement Coverage (wurde jede Anweisung ausgeführt?) und unter „Branches“ die Branch Coverage (wurde jede Entscheidung mit ja und nein durchlaufen?). Branch Coverage ist das stärkere Kriterium: 100 % Branch bedeutet 100 % Statement, aber nicht umgekehrt (Block 6, Folien 5 und 6).
+
+### 10.1 Coverage je Schicht
+
+Stand: `main` bei Commit `db52d6b`, 168 Tests, alle grün, JaCoCo 0.8.16, erhoben am 05.12.2026.
+
+| Schicht (Paket) | Zeilen (Statement) | Zweige (Branch) | Bewertung |
+|---|---:|---:|---|
+| `domain` | 137/141 = 97 % | 29/34 = 85 % | gut; die fünf fehlenden Zweige sind unten erklärt |
+| `application` | 217/222 = 98 % | 32/32 = 100 % | gut |
+| `infrastructure` | 238/293 = 81 % | 88/127 = 69 % | ausreichend; Lücken fast nur in technischen Fehlerpfaden, eine fachlich relevante Lücke im JSON-Format |
+| `ui` | 0/415 = 0 % | 0/70 = 0 % | bewusst nicht automatisiert, manuell geprüft |
+| `Main` (Composition Root) | 0/23 = 0 % | 0/3 = 0 % | bewusst nicht automatisiert |
+| **gesamt** | 592/1094 = 54 % | 149/266 = 56 % | ohne Aussagekraft, siehe unten |
+
+**`domain`:** Hier stehen alle Geschäftsregeln (ARCHITECTURE.md, Abschnitt 3), deshalb ist das die wichtigste Zahl. `Album`, also auch `Album.addPhoto`, ist zu 100 % abgedeckt. Die gelben Zeilen sind technische Schutzprüfungen, keine Fachregeln:
+
+| Klasse, Zeile | Bedingung | nicht durchlaufener Zweig | warum |
+|---|---|---|---|
+| `Photo`, Konstruktor | `sizeBytes < 0` | ja: negative Größe | kommt aus `ImageInspector` nie vor, kein AK |
+| `Photo.describe` | `newTitle == null`, `newDescription == null` | ja: `null` statt Text | die Oberfläche übergibt immer einen Text; `null` gilt als leer |
+| `ContentHash`, Konstruktor | `hex == null`, Muster für 64 Hex-Zeichen | ja: kein gültiger Hash | `FileImageInspector` liefert immer einen gültigen SHA-256 |
+
+Die rote Zeile `AlbumName.toString` ist keine Entscheidung; sie wird in keinem Test aufgerufen. Tests für die fehlenden Zweige ergänzt die Whitebox-Prüfung (#81).
+
+**`application`:** Die Use Cases koordinieren nur, jeder Zweig ist durchlaufen. Es fehlen drei `catch`-Blöcke: `AddPhotoUseCase` bei `UnreadableFileException` (die Datei war bei `isReadable` lesbar, beim Lesen dann nicht mehr), das Ignorieren eines Fehlers beim Zurücklöschen der Kopie und `ShowAlbumUseCase` bei einem Lesefehler. `FakeImageInspector` kann `UnreadableFileException` nicht auslösen; das ist ein seltener Zeitfall, deshalb vertretbar.
+
+**`infrastructure`:** Die meisten Lücken sind `catch (IOException)`-Pfade in `FilePhotoStorage`, `FileAlbumRepository` und `FileImageInspector`, die sich mit `@TempDir` kaum zuverlässig auslösen lassen, sowie der Zweig für das jeweils andere Betriebssystem in `DataDirectory`. Fachlich relevant ist eine Lücke in `AlbumJson`: Das Escaping für `\`, Zeilenumbruch, Wagenrücklauf, Tab und Steuerzeichen und der passende Teil im `Parser` werden nie ausgeführt. Eine Beschreibung mit Zeilenumbruch oder ein Name mit `\` ist also beim Speichern und Laden ungetestet (NFA-02). Dafür sollte ein Integrationstest ergänzt werden, der solche Texte speichert und nach einem Neustart vergleicht.
+
+**`ui` und `Main`:** Die Oberfläche hat keine Geschäftsregeln (ARCHITECTURE.md, Abschnitt 3) und wird über die manuellen Systemtests in Abschnitt 5 und den Usability-Test in Abschnitt 8 geprüft. `Main` verdrahtet nur; ein Fehler dort fällt beim ersten Start auf. 0 % ist hier eine bewusste Entscheidung, keine Lücke.
+
+**Gesamtwert:** 56 % Branch Coverage gesamt sagt wenig, weil die Oberfläche fast die Hälfte des Codes ausmacht. Aussagekräftig sind die Werte für `domain` und `application`. Hohe Coverage allein beweist keine Qualität: Ein Test kann Code ausführen, ohne etwas zu prüfen. Dass die Tests in der Domäne auch prüfen, zeigen die Mutationen in Abschnitt 10.2.
+
+### 10.2 Mutation von Hand
 
 | Mutation in `Album.addPhoto` | Beobachteter fehlschlagender Test |
 |---|---|
@@ -261,8 +294,14 @@ JaCoCo-Bericht und Klassen-/Branch-Coverage entstehen mit `.\mvnw.cmd verify`; H
 
 Die drei Mutationen wurden laut PR-Review am 05.12.2026 ausgeführt; die jeweils genannten Tests schlugen fehl.
 
-**Drei Klassen mit niedrigster Branch-Coverage** (JaCoCo-Lauf mit 161 Tests; Gleichstand bei 0 %):
+### 10.3 Klassen mit der niedrigsten Branch Coverage
 
-1. `AlbumView` – 0/37 Branches (0 %)
-2. `AlbumOverview` – 0/19 Branches (0 %)
-3. `AlbumNameDialog` – 0/4 Branches (0 %; gleichauf mit `PhotoDescriptionDialog` und `FlashbackStyle`)
+Stand wie 10.1 (168 Tests).
+
+| | gesamt | ohne `ui` und `Main` |
+|---|---|---|
+| 1 | `AlbumView` – 0/37 (0 %) | `ContentHash` – 2/4 (50 %) |
+| 2 | `AlbumOverview` – 0/19 (0 %) | `AlbumJson.Parser` – 34/57 (60 %) |
+| 3 | `AlbumNameDialog` – 0/4 (0 %; gleichauf mit `PhotoDescriptionDialog`) | `AlbumJson` – 17/26 (65 %) |
+
+Die Klassen der Oberfläche sind bewusst nicht automatisiert getestet (10.1). Die rechte Spalte zeigt, wo sich zusätzliche Tests lohnen.
