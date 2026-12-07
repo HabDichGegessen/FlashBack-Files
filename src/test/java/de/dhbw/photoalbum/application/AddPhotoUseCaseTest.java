@@ -191,7 +191,8 @@ class AddPhotoUseCaseTest {
     }
 
     @Test
-    @DisplayName("AK-NFA-02.1: Speichern scheitert, Kopie lässt sich nicht löschen – SAVE_FAILED, Album unverändert")
+    @DisplayName("NFA-02, ADR-002: Speichern scheitert, Kopie lässt sich nicht löschen – SAVE_FAILED, "
+            + "Album unverändert, Kopie bleibt bis zum Abgleich")
     void saveFailureWithUndeletableCopy() {
         repository.failOnSave();
         storage.failOnAnyDelete();

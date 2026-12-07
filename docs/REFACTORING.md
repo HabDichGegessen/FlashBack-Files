@@ -72,7 +72,7 @@ Für jeden anderen Lade- oder Speicherfehler prüfte je Use Case ein Test den `R
 
 - **Eine Regel an elf Stellen.** Welcher Speicherfehler zu welchem `Reason` wird, gehört zu ADR-003. Diese Zuordnung steht elfmal im Code. Eine Änderung daran muss an allen Stellen gleich ankommen, sonst melden zwei Use Cases denselben Fehler verschieden. Der Ansatz ist derselbe wie bei NFA-03: eine Festlegung an genau einer Stelle.
 - **Die eigentliche Aufgabe geht unter.** In `DescribePhotoUseCase.execute` gehören 15 der 27 Zeilen zum Laden und Speichern. Was der Use Case fachlich tut (`album.describePhoto`), steht in der Mitte.
-- **Der Change Request vervielfacht den Block.** Zum Change Request CR-1 sieht die Impact Analysis (#84, PR #156, noch nicht gemergt) neue Use Cases vor: Tags zuweisen und entfernen sowie ein Foto in ein weiteres Album aufnehmen. Jeder davon lädt und speichert ein Album. Ohne Umbau würde jeder den Block noch einmal kopieren.
+- **Der Change Request vervielfacht den Block.** Zum Change Request CR-1 sieht die Impact Analysis (CHANGE_REQUEST.md, #84) neue Use Cases vor: Tags zuweisen und entfernen sowie ein Foto in ein weiteres Album aufnehmen. Jeder davon lädt und speichert ein Album. Ohne Umbau würde jeder den Block noch einmal kopieren.
 
 ## 3. Ziel
 
