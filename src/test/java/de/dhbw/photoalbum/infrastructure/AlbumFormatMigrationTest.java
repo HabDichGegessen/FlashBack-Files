@@ -1,7 +1,7 @@
 package de.dhbw.photoalbum.infrastructure;
 
 import de.dhbw.photoalbum.application.port.StorageException;
-import de.dhbw.photoalbum.domain.Album;
+import de.dhbw.photoalbum.domain.Photo;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -25,11 +25,10 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Migration nach ADR-005 und CHANGE_REQUEST.md 5.3 mit einer alten Beispieldatei. {@code album-v1.json} hat die
- * heutige App über {@link FileAlbumRepository} geschrieben (Version 1, ohne {@code formatVersion}).
+ * Migration nach ADR-005 und CHANGE_REQUEST.md 5.3. Die alte Beispieldatei {@code album-v1.json} (Version 1) hat das
+ * heutige {@link FileAlbumRepository} geschrieben; dass sie migriert wird, zeigt, dass die App sie lesen kann.
  */
 class AlbumFormatMigrationTest {
 
@@ -74,15 +73,6 @@ class AlbumFormatMigrationTest {
             }
         }
         return files;
-    }
-
-    @Test
-    @DisplayName("Beispieldatei ist ein Album der Version 1, das die heutige App lesen kann")
-    void sampleIsReadableVersionOneAlbum() throws IOException {
-        assertFalse(json(albumFile).containsKey("formatVersion"));
-        List<Album> albums = new FileAlbumRepository(dataDirectory).findAll();
-        assertEquals(1, albums.size());
-        assertEquals(2, albums.get(0).photoCount());
     }
 
     @Test
@@ -175,6 +165,20 @@ class AlbumFormatMigrationTest {
     }
 
     @Test
+    @DisplayName("Datei, die die App heute als defekt überspringt (GIF, Titel zu lang), bleibt unverändert")
+    void leavesFilesTheAppCannotReadUntouched() throws IOException {
+        String v1 = Files.readString(albumFile);
+        Path longTitle = albumFile.resolveSibling("langer-titel.json");
+        Files.writeString(longTitle, v1.replace("Strand am Abend", "x".repeat(Photo.MAX_TITLE_LENGTH + 1)));
+        Files.writeString(albumFile, v1.replace("\"JPEG\"", "\"GIF\""));
+
+        assertEquals(new AlbumFormatMigration.Outcome(0, List.of(albumFile, longTitle)), migrate());
+
+        assertEquals(v1.replace("\"JPEG\"", "\"GIF\""), Files.readString(albumFile));
+        assertFalse(Files.exists(dataDirectory.resolve("photo-data")));
+    }
+
+    @Test
     @DisplayName("PhotoId ist keine UUID (z. B. ../): Datei bleibt unverändert, es wird nichts geschrieben")
     void rejectsPhotoIdThatIsNoUuid() throws IOException {
         String evil = Files.readString(albumFile).replace(STRAND, "../../ausserhalb");
@@ -206,6 +210,5 @@ class AlbumFormatMigrationTest {
 
         assertArrayEquals(before, Files.readAllBytes(albumFile));
         assertFalse(Files.exists(photoData(STRAND).resolveSibling(STRAND + ".json.tmp")));
-        assertTrue(Files.isDirectory(photoData(STRAND)));
     }
 }

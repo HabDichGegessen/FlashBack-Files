@@ -23,8 +23,8 @@ import java.util.stream.Stream;
  * danach wird die Albumdatei mit {@code id} und {@code hash} je Foto geschrieben. Jede Datei geht über eine
  * temporäre Datei (NFA-02); nach einem Abbruch bleibt die Albumdatei Version 1, und der nächste Lauf kommt zum
  * selben Ergebnis. {@code photos/} bleibt unberührt. Werte werden unverändert übernommen, Ids in der Schreibweise
- * von {@code PhotoId}, die auch die Bildkopie trägt. Version 2 bleibt, wie sie ist; unbekannte Versionen und
- * ungültige Dateien bleiben unverändert und stehen in {@link Outcome#untouched()}.
+ * von {@code PhotoId}, die auch die Bildkopie trägt. Version 2 bleibt; unbekannte Versionen und Dateien, die
+ * {@link AlbumJson#read} ablehnt (die App überspringt sie), bleiben unverändert in {@link Outcome#untouched()}.
  * <p>
  * Noch nicht in {@code Main} aufgerufen, erst wenn {@link FileAlbumRepository} Version 2 lesen kann (#86, #87).
  * Name und Schicht sind ein Vorschlag zu P-04.
@@ -44,8 +44,7 @@ public final class AlbumFormatMigration {
     }
 
     /** Anzahl migrierter Albumdateien und die Dateien, die unverändert geblieben sind. */
-    public record Outcome(int migrated, List<Path> untouched) {
-    }
+    public record Outcome(int migrated, List<Path> untouched) { }
 
     /** @throws StorageException bei einem Lese- oder Schreibfehler; Migriertes bleibt Version 2, der Rest 1 */
     public Outcome migrate() {
@@ -82,6 +81,7 @@ public final class AlbumFormatMigration {
                         && version.compareTo(BigDecimal.valueOf(CURRENT_VERSION)) == 0;
                 return current ? FileResult.CURRENT : FileResult.UNTOUCHED;
             }
+            AlbumJson.read(text); // nur migrieren, was die App heute lesen kann; sonst bleibt die Datei unberührt
             StringBuilder references = new StringBuilder();
             for (Object entry : AlbumJson.array(root.get("photos"))) {
                 Map<String, Object> photo = AlbumJson.object(entry);
@@ -96,7 +96,7 @@ public final class AlbumFormatMigration {
                     + "  \"id\": " + AlbumJson.quote(AlbumId.of(AlbumJson.string(root, "id")).toString()) + ",\n"
                     + "  \"name\": " + AlbumJson.quote(AlbumJson.string(root, "name")) + ",\n"
                     + "  \"photos\": [" + references + (references.isEmpty() ? "]\n" : "\n  ]\n") + "}\n";
-        } catch (IllegalArgumentException | ArithmeticException e) {
+        } catch (IllegalArgumentException e) {
             return FileResult.UNTOUCHED;
         }
         Files.createDirectories(photoDataDirectory);
