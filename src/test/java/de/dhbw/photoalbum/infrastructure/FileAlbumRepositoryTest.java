@@ -260,7 +260,7 @@ class FileAlbumRepositoryTest {
      * Sperrt eine Datei gegen Lesen, wie es z. B. ein Virenscanner kurz tut. Unter Linux und macOS über die
      * Dateirechte, unter Windows über eine exklusive Sperre (dort wirken Dateirechte so nicht).
      */
-    private static AutoCloseable blockReading(Path file) throws IOException {
+    static AutoCloseable blockReading(Path file) throws IOException {
         if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
             Set<PosixFilePermission> before = Files.getPosixFilePermissions(file);
             Files.setPosixFilePermissions(file, Set.of());
