@@ -2,6 +2,7 @@ package de.dhbw.photoalbum.infrastructure;
 
 import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.application.usecase.AddPhotoUseCase;
+import de.dhbw.photoalbum.application.usecase.CleanUpCopiesUseCase;
 import de.dhbw.photoalbum.application.usecase.CreateAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DeleteAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DescribePhotoUseCase;
@@ -142,5 +143,30 @@ class AlbumPersistenceIntegrationTest {
         assertThrows(StorageException.class, () -> storageAfterRestart.readCopy(a2));
         assertDoesNotThrow(() -> storageAfterRestart.readCopy(b1));
         assertDoesNotThrow(() -> storageAfterRestart.readCopy(b2));
+    }
+
+    @Test
+    @Tag("fehler")
+    @DisplayName("#172 / NFA-04: Albumdatei von B ist defekt – der Abgleich beim Start löscht keine Kopie")
+    void cleanUpKeepsCopiesWhenAnAlbumFileIsBroken() throws IOException, URISyntaxException {
+        FileAlbumRepository repository = new FileAlbumRepository(dataDirectory());
+        FilePhotoStorage storage = new FilePhotoStorage(dataDirectory());
+        Photo a1 = photo("A1", ImageFormat.JPEG);
+        Photo b1 = photo("B1", ImageFormat.PNG);
+        Album albumA = Album.restore(AlbumId.newId(), new AlbumName("Album A"), List.of(a1));
+        Album albumB = Album.restore(AlbumId.newId(), new AlbumName("Album B"), List.of(b1));
+        repository.save(albumA);
+        repository.save(albumB);
+        storage.storeCopy(a1, fixture("tiny.jpg"));
+        storage.storeCopy(b1, fixture("tiny.png"));
+        Files.writeString(dataDirectory().resolve("albums").resolve(albumB.id() + ".json"), "{ kaputt");
+
+        Result<Void> result = new CleanUpCopiesUseCase(new FileAlbumRepository(dataDirectory()),
+                new FilePhotoStorage(dataDirectory())).execute();
+
+        assertEquals(Reason.LOAD_FAILED, assertInstanceOf(Result.Error.class, result).reason());
+        FilePhotoStorage storageAfterRestart = new FilePhotoStorage(dataDirectory());
+        assertDoesNotThrow(() -> storageAfterRestart.readCopy(a1));
+        assertDoesNotThrow(() -> storageAfterRestart.readCopy(b1));
     }
 }
