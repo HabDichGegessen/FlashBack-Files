@@ -1,0 +1,22 @@
+{
+  "id": "2474739f-1a9c-4e32-8920-f4f99af51581",
+  "name": "Urlaub 2026",
+  "photos": [
+    {
+      "id": "0b6f4c1e-5d2a-4e8b-9a37-1c2d3e4f5a01",
+      "hash": "64c2963a90dc59d44120df2225352276d6ba90db99bbbfe0403cc98709013da6",
+      "format": "JPEG",
+      "sizeBytes": 3912448,
+      "title": "Strand am Abend",
+      "description": "Sonnenuntergang in Kroatien 🌅"
+    },
+    {
+      "id": "0b6f4c1e-5d2a-4e8b-9a37-1c2d3e4f5a02",
+      "hash": "1f3870be274f6c49b3e31a0c6728957f0d3b6c9e7a1e5f8a2b4c6d8e0f1a2b3c",
+      "format": "PNG",
+      "sizeBytes": 512000,
+      "title": "Zelt \"Nummer 2\"",
+      "description": "Zeile 1\nZeile 2"
+    }
+  ]
+}
