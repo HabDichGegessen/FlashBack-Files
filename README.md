@@ -85,6 +85,8 @@ Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/): `MAJO
 | Version | Inhalt |
 |---|---|
 | `v0.1.0` | erster lauffähiger Kern: Alben und Fotos verwalten (FA-01 bis FA-10) |
+| `v1.0.0` | alle Pflichtfunktionen, abgesichert durch Tests nach den Akzeptanzkriterien |
+| `v1.1.0` | Change Request CR-1: ein Foto in mehreren Alben, Tags und Filter nach Tag (FA-11, FA-13 bis FA-15) |
 
 ## Git Hooks einrichten
 
