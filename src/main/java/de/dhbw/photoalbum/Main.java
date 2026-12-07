@@ -1,6 +1,7 @@
 package de.dhbw.photoalbum;
 
 import de.dhbw.photoalbum.application.port.AlbumRepository;
+import de.dhbw.photoalbum.application.port.PhotoRepository;
 import de.dhbw.photoalbum.application.port.PhotoStorage;
 import de.dhbw.photoalbum.application.usecase.AddPhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.CleanUpCopiesUseCase;
@@ -11,6 +12,7 @@ import de.dhbw.photoalbum.application.usecase.RemovePhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.RenameAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.Result;
 import de.dhbw.photoalbum.application.usecase.ShowAlbumUseCase;
+import de.dhbw.photoalbum.infrastructure.AlbumPhotoRepository;
 import de.dhbw.photoalbum.infrastructure.DataDirectory;
 import de.dhbw.photoalbum.infrastructure.FileAlbumRepository;
 import de.dhbw.photoalbum.infrastructure.FileImageInspector;
@@ -40,6 +42,8 @@ public final class Main {
         Path dataDirectory = DataDirectory.forCurrentSystem();
         AlbumRepository albums = new FileAlbumRepository(dataDirectory);
         PhotoStorage storage = new FilePhotoStorage(dataDirectory);
+        // #86 b1: Übergang, bis #86 b2 und #87 das FilePhotoRepository einführen (ADR-005).
+        PhotoRepository photos = new AlbumPhotoRepository(albums);
 
         logCleanUp(new CleanUpCopiesUseCase(albums, storage).execute());
 
@@ -51,7 +55,7 @@ public final class Main {
                 new DeleteAlbumUseCase(albums, storage),
                 new AddPhotoUseCase(albums, new FileImageInspector(), storage),
                 new RemovePhotoUseCase(albums, storage),
-                new DescribePhotoUseCase(albums));
+                new DescribePhotoUseCase(albums, photos));
 
         Platform.startup(() -> app.start(new Stage()));
     }

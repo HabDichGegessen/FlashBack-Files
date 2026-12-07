@@ -65,7 +65,7 @@ class AlbumPersistenceIntegrationTest {
         assertTrue(addPhoto.execute(album.id(), fixture("tiny.png")).isOk());
 
         Album withPhotos = repository.findById(album.id()).orElseThrow();
-        DescribePhotoUseCase describePhoto = new DescribePhotoUseCase(repository);
+        DescribePhotoUseCase describePhoto = new DescribePhotoUseCase(repository, new AlbumPhotoRepository(repository));
         assertTrue(describePhoto.execute(album.id(), withPhotos.photos().get(0).id(), "Strand", "").isOk());
         assertTrue(describePhoto.execute(
                 album.id(), withPhotos.photos().get(1).id(), "Sonnenuntergang", "").isOk());
