@@ -35,15 +35,6 @@ public final class CreateAlbumUseCase {
             // In diesem Block kann nur findAll scheitern.
             return Result.error(Reason.LOAD_FAILED);
         }
-        return save(album);
-    }
-
-    private Result<AlbumId> save(Album album) {
-        try {
-            albums.save(album);
-        } catch (StorageException e) {
-            return Result.error(Reason.SAVE_FAILED);
-        }
-        return Result.ok(album.id());
+        return AlbumAccess.save(albums, album, album.id());
     }
 }

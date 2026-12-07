@@ -3,13 +3,11 @@ package de.dhbw.photoalbum.application.usecase;
 import de.dhbw.photoalbum.application.port.AlbumRepository;
 import de.dhbw.photoalbum.application.port.PhotoStorage;
 import de.dhbw.photoalbum.application.port.StorageException;
-import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.Photo;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * UC-04 Album löschen (FA-09, NFA-04). Ablauf nach ARCHITECTURE.md 6.2 und Sequenzdiagramm „Album löschen“:
@@ -29,17 +27,10 @@ public final class DeleteAlbumUseCase {
 
     public Result<Void> execute(AlbumId albumId) {
         Objects.requireNonNull(albumId, "albumId");
-        Optional<Album> found;
-        try {
-            found = albums.findById(albumId);
-        } catch (StorageException e) {
-            return Result.error(Reason.LOAD_FAILED);
-        }
-        if (found.isEmpty()) {
-            return Result.error(Reason.ALBUM_NOT_FOUND);
-        }
-        List<Photo> photos = found.get().photos();
+        return AlbumAccess.withAlbum(albums, albumId, album -> delete(albumId, album.photos()));
+    }
 
+    private Result<Void> delete(AlbumId albumId, List<Photo> photos) {
         try {
             albums.delete(albumId);
         } catch (StorageException e) {
