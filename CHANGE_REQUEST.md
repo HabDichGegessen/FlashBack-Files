@@ -1,6 +1,6 @@
 # CHANGE_REQUEST.md · Photo Album
 
-Impact Analysis zum Change Request CR-1 (Software Engineering II.1, Block 6). Dieser Teil (#82) nennt die betroffenen und neuen Anforderungen und Akzeptanzkriterien. Architektur, Datenmodell und ADRs folgen in #83, Tests, Risiken und Aufwand in #84. Alle IDs beziehen sich auf [REQUIREMENTS.md](REQUIREMENTS.md); dort ist noch nichts geändert.
+Impact Analysis zum Change Request CR-1 (Software Engineering II.1, Block 6). Dieser Teil (#82) nennt die betroffenen und neuen Anforderungen und Akzeptanzkriterien. Architektur, Datenmodell und ADRs stehen in Abschnitt 5 (#83), Tests, Risiken und Aufwand in #84. Alle IDs beziehen sich auf [REQUIREMENTS.md](REQUIREMENTS.md); dort ist noch nichts geändert.
 
 ## 1. Mini-Impact-Analysis (Folie 12)
 
@@ -11,7 +11,8 @@ Impact Analysis zum Change Request CR-1 (Software Engineering II.1, Block 6). Di
 
 ### 1.2 Welche Klasse ändert sich am stärksten?
 
-folgt in #83
+- **`Album`** (Domäne). Heute besitzt es seine Fotos als Komposition (`List<Photo>`, „Album löschen löscht seine Fotos mit“). Künftig hält es nur noch Verweise auf Fotos (`PhotoId` und `ContentHash`, den Hash für die Duplikatregel je Album), weil ein Foto in mehreren Alben liegt (CR-1.1).
+- Dadurch ändern sich `restore`, `photos()` und `removePhoto` (gibt einen Verweis zurück); `describePhoto` entfällt, Titel und Beschreibung ändert man am Foto. Einzelheiten in Abschnitt 5.
 
 ### 1.3 Welcher bestehende Test wird nach der Änderung rot?
 
@@ -198,3 +199,114 @@ Der Auftraggeber kann nicht mehr gefragt werden, und REQUIREMENTS.md 3.3 nennt k
 | A-20 | Beim Filtern nach Tag werden Groß- und Kleinschreibung nicht unterschieden. (früher F-07) | passt zur Eindeutigkeitsregel aus CR-1.3 („ohne Unterschied bei Groß-/Kleinschreibung“) | FA-15 · UC-11 · AK-15.4 |
 | A-21 | Der Tag zum Filtern wird aus den vorhandenen Tags der Fotos des geöffneten Albums gewählt; die Auswahl „Alle“ hebt den Filter auf. Einen Filter ohne Treffer gibt es dadurch nicht. (früher F-08) | keine Tippfehler beim Filtern; CR-1.4 verlangt nur das Filtern und die Trefferzahl | FA-15 · UC-11 · AK-15.5 · AK-15.6 |
 | A-22 | Für Tags gilt außerdem: (a) Beim Zuweisen wird erst geprüft, ob das Foto den Tag schon hat, dann die Anzahl; angezeigt wird nur der erste Grund. (b) Einen Tag zu entfernen, den das Foto nicht hat, ändert nichts und ist kein Fehler. | festgestellt im Review zu #169: (a) wie A-13 beim Hinzufügen nur ein Grund, der genauere zuerst; (b) das Ziel „Foto hat den Tag nicht“ ist schon erreicht | FA-13 · FA-14 · AK-13.15 · AK-14.4 |
+
+## 5. Architektur und Datenmodell
+
+Grundlage: [ARCHITECTURE.md](ARCHITECTURE.md), [ADR-005](docs/adr/ADR-005-foto-eigenes-objekt.md) und der Code auf `main`. ARCHITECTURE.md, Diagramme und Code sind noch nicht geändert. Kernentscheidung (ADR-005): `Photo` wird ein eigenes Objekt mit eigener Speicherung, `Album` verweist nur noch auf seine Fotos, je Foto gibt es genau eine Bildkopie.
+
+### 5.1 Betroffene Klassen und Ports
+
+| Klasse | Schicht | was ändert sich | Quelle | hängt ab von |
+|---|---|---|---|---|
+| `Album` | Domäne | Komposition wird Verweis: hält `PhotoId` und `ContentHash` statt `Photo`; `restore`, `photos()`, `removePhoto` ändern sich, `describePhoto` entfällt (1.2). 100 Fotos und Duplikatregel bleiben hier | CR-1.1 · AE-01 · A-05 | – |
+| `Photo` | Domäne | eigenes Objekt mit eigener Speicherung; `describe` wird öffentlich; neu: Tags hinzufügen und entfernen, Konstante für höchstens 5 Tags (NFA-03) | CR-1.1 · CR-1.3 · FA-13 · FA-14 · A-19 | – |
+| `AlbumRepository` | Anwendung (Port) | Methoden bleiben; im gespeicherten Album stehen nur noch Verweise | CR-1.1 | – |
+| `PhotoStorage` | Anwendung (Port) | Methoden bleiben; Bedeutung neu: eine Kopie je Foto statt je Album (Javadoc verweist auf A-07) | CR-1.1 · A-07 | – |
+| `ImageInspector` | Anwendung (Port) | unverändert | – | – |
+| `AddPhotoUseCase` | Anwendung | speichert zusätzlich das Foto über den neuen Port `PhotoRepository`; schreibt künftig Bildkopie, Fotodatei und Albumdatei (Reihenfolge für NFA-02 neu festzulegen). Bei gleichem Inhalt nimmt er das vorhandene Foto auf (A-18), statt ein neues anzulegen; dafür sucht er im `PhotoRepository` nach dem Hash. Gibt es mehrere Fotos mit diesem Hash, nimmt er das mit der kleinsten `PhotoId` (5.3) | CR-1.1 · NFA-02 · A-18 | – |
+| `RemovePhotoUseCase` | Anwendung | entfernt den Verweis aus dem Album; liegt das Foto danach in keinem Album mehr, löscht er Fotodatei und Bildkopie (A-17), sonst bleiben beide | CR-1.2 · FA-10 · A-17 | – |
+| `DeleteAlbumUseCase` | Anwendung | prüft für jedes Foto, ob es noch in einem anderen Album liegt; wenn ja, bleibt es dort, sonst löscht er Fotodatei und Bildkopie (A-17) | CR-1.2 · FA-09 · AE-03 · A-17 | – |
+| `DescribePhotoUseCase` | Anwendung | lädt und speichert das Foto statt des Albums | CR-1.1 · FA-05 | – |
+| `ShowAlbumUseCase` | Anwendung | lädt die Fotos eines Albums über die Verweise; eventuell Filter nach Tag, ohne Unterschied bei Groß-/Kleinschreibung, mit den Tags des Albums als Auswahl (A-20, A-21) | FA-07 · FA-15 | – |
+| `CleanUpCopiesUseCase` | Anwendung | behält Fotodateien und Bildkopien nur für Fotos, die in mindestens einem Album liegen. Verwaiste Dateien unter `photo-data/` und `photos/` entfernt er beim Start; NFA-04 gilt auch für Titel, Beschreibung und Tags (A-17) | NFA-04 · ADR-005 · A-17 | – |
+| `Reason`, `ErrorTranslator` | Anwendung | neue Gründe und Exceptions für Tags (zu viele, zu lang, leer, schon vorhanden) | FA-13 · A-19 | – |
+| `AlbumJson`, `FileAlbumRepository` | Infrastruktur | Format Version 2 und Migration (5.3). Eine Albumdatei mit unbekannter `formatVersion` darf nicht als defekt übersprungen werden: `findAll` überspringt heute defekte Dateien, der Abgleich beim Start hielte deren Kopien dann für übrig und löschte sie | CR-1.1 · NFA-04 | – |
+| `FilePhotoStorage` | Infrastruktur | nur Javadoc („jede Kopie gehört zu genau einem Foto in genau einem Album“) | CR-1.1 | – |
+| `PhotoAlbumApp`, `AlbumView`, `PhotoDescriptionDialog` | Oberfläche | Tags zuweisen und entfernen, nach Tag filtern (Auswahl aus den Tags des Albums, „Alle“ hebt den Filter auf), Foto in weiteres Album aufnehmen. Eine eigene Ansicht für Fotos ohne Album gibt es nicht (A-17) | FA-11 · FA-13 bis FA-15 · A-21 | – |
+| `Main` | Composition Root | verdrahtet seit #55 alle Objekte und ruft beim Start `CleanUpCopiesUseCase` auf. Neu: Davor ruft `Main` einmal die Migration auf (5.3) | ADR-001 · ADR-005 | – |
+
+### 5.2 Neue Klassen
+
+Die Namen sind ein Vorschlag.
+
+| Klasse | Schicht | Aufgabe | Quelle | hängt ab von |
+|---|---|---|---|---|
+| `Tag` | Domäne | Wertobjekt: 1–20 Zeichen, Konstante `MAX_LENGTH`; Vergleich ohne Unterschied bei Groß-/Kleinschreibung | CR-1.3 · FA-13 · NFA-03 · A-19 | – |
+| `PhotoRepository` | Anwendung (Port) | Fotos speichern, finden, löschen | ADR-005 | – |
+| `FilePhotoRepository`, `PhotoJson` | Infrastruktur | eine JSON-Datei je Foto (5.3) | ADR-005 | – |
+| `InMemoryPhotoRepository` | Test | Ersatz für den Port in Tests (wie `InMemoryAlbumRepository`, ADR-001) | ADR-001 | – |
+| `AddPhotoToAlbumUseCase` | Anwendung | UC-08 Foto in weiteres Album aufnehmen | FA-11 | – |
+| `AssignTagUseCase`, `RemoveTagUseCase` | Anwendung | UC-10 Tags zuweisen und entfernen | FA-13 · FA-14 · A-19 | – |
+| Filtern nach Tag | Anwendung | UC-11; eigener Use Case oder Methode in `ShowAlbumUseCase` | FA-15 · A-20 · A-21 | – |
+
+### 5.3 Datenmodell
+
+**Heute (Version 1, ARCHITECTURE.md Abschnitt 2):** Jede Albumdatei enthält ihre Fotos vollständig, mit Titel und Beschreibung; es gibt kein Versionsfeld.
+
+**Neu (Version 2, ADR-005):**
+
+```
+<Datenordner>/albums/<albumId>.json       formatVersion 2: id, name, photos [{id, hash}]
+<Datenordner>/photo-data/<photoId>.json   id, hash, format, sizeBytes, title, description, tags
+<Datenordner>/photos/<photoId>.<jpg|png>  Bildkopie, unverändert
+```
+
+```json
+{
+  "formatVersion": 2,
+  "id": "2474739f-1a9c-4e32-8920-f4f99af51581",
+  "name": "Urlaub 2026",
+  "photos": [
+    {
+      "id": "b14b9c78-370c-4a20-ac08-79758adec5d0",
+      "hash": "64c2963a90dc59d44120df2225352276d6ba90db99bbbfe0403cc98709013da6"
+    }
+  ]
+}
+```
+
+| Punkt | Festlegung |
+|---|---|
+| `formatVersion` | neues Feld in `album.json`; eine Albumdatei ohne das Feld ist Version 1 |
+| Fotodaten | eine JSON-Datei je Foto unter `photo-data/` (Ordnername ist ein Vorschlag); nicht unter `photos/`, weil `deleteCopiesExcept` dort jede Datei löscht, die nicht `<photoId>.<jpg\|png>` heißt |
+| Bildkopien | unverändert, eine je Foto, benannt nach der `PhotoId` |
+| Migration | einmal beim Start, vor dem Abgleich: aus jedem eingebetteten Foto wird eine Fotodatei mit derselben `PhotoId`, danach wird die Albumdatei als Version 2 geschrieben; beides über eine temporäre Datei (NFA-02). Die Bildkopien bleiben, wo sie sind. Eine unterbrochene Migration läuft beim nächsten Start erneut mit demselben Ergebnis |
+| gleicher Inhalt in mehreren Alben | wird bei der Migration nicht zusammengelegt, weil die Fotos verschiedene Titel haben können. Nach der Migration kann es deshalb mehrere Fotos mit gleichem Inhalt geben. Fügt die Nutzer:in diese Datei erneut über „Foto hinzufügen“ hinzu (A-18), nimmt `AddPhotoUseCase` das Foto mit der kleinsten `PhotoId` (als Text verglichen) auf, damit das Ergebnis nicht von der Reihenfolge der Dateien abhängt. |
+| unbekannte `formatVersion` | die Datei wird nicht übersprungen; der Abgleich beim Start löscht dann nichts |
+
+### 5.4 ADRs
+
+| ADR | Ergebnis |
+|---|---|
+| [ADR-001](docs/adr/ADR-001-repository.md) Speicher hinter Interfaces | gültig; der neue Port `PhotoRepository` folgt demselben Prinzip |
+| [ADR-002](docs/adr/ADR-002-kopie-je-album.md) Kopie je Album | **ungültig**, Status „ersetzt durch ADR-005“; CR-1.1 verlangt, die Datei nur einmal zu speichern. Betrifft auch `CleanUpCopiesUseCase` |
+| [ADR-003](docs/adr/ADR-003-fehlerbehandlung.md) Fehlerbehandlung | gültig; `Result.warning` weiter für nicht gelöschte Kopien, wenn ein Foto ohne weiteres Album beim Entfernen oder Album-Löschen gelöscht wird (A-17) |
+| [ADR-004](docs/adr/ADR-004-build-werkzeug.md) Build | gültig, nicht betroffen |
+| [ADR-005](docs/adr/ADR-005-foto-eigenes-objekt.md) Foto als eigenes Objekt | neu; verworfen u. a.: Foto weiter in `album.json` einbetten und in allen Alben nachziehen |
+
+### 5.5 Betroffene Dokumente
+
+Nur aufgeführt, noch nicht geändert.
+
+| Dokument | was ist betroffen |
+|---|---|
+| ARCHITECTURE.md, Abschnitt 1 | Komponentenübersicht: Anzahl Use Cases und Ports, Domäne um `Tag`, Entwurfsziel NFA-04 („eigene Kopie je Album“) |
+| ARCHITECTURE.md, Abschnitt 2 | Ports und Adapter (`PhotoRepository`, `PhotoStorage` ohne A-07), Datenablage und JSON-Beispiel, Begründung der Bildkopien (ADR-002, A-07) |
+| ARCHITECTURE.md, Abschnitt 3 | Regel „Album löschen löscht seine Fotos mit“ (AE-03, Komposition); neue Tag-Regeln |
+| ARCHITECTURE.md, Abschnitt 5 | Klassendiagramm-Tabelle: `Album 1 ◆— 0..100 Photo`, `Album.describePhoto`, `PhotoStorage` (A-07) |
+| ARCHITECTURE.md, Abschnitte 6.1 und 6.2 | Reihenfolge beim Hinzufügen (drei Dateien), Ablauf „Album löschen“ (A-17) |
+| ARCHITECTURE.md, Abschnitte 8, 9, 10 | ADR-Tabelle, Konsistenzprüfung zu ADR-002, Schwäche „jedes Foto liegt mindestens doppelt“ |
+| `docs/design/klassendiagramm.svg`, `crc-karten.svg`, `komponentenuebersicht.svg` | `Album`, `Photo`, neue Klassen und Port |
+| `docs/design/sequenz-foto-hinzufuegen.svg`, `sequenz-album-loeschen.svg` | Abläufe wie in ARCHITECTURE.md 6.1 und 6.2 |
+| AGENTS.md | Abgleich beim Start (ADR-002), Konstante für Tags |
+
+### 5.6 Folgen der Teamentscheidungen
+
+Die Punkte, die CR-1 offen lässt, hat das Team in Abschnitt 4 festgelegt (A-17 bis A-21). Für die Architektur folgt daraus:
+
+| ID | betroffene Klassen | Folge |
+|---|---|---|
+| A-17 | `RemovePhotoUseCase`, `DeleteAlbumUseCase`, `CleanUpCopiesUseCase` | Ein Foto ohne Album wird mit Fotodatei und Bildkopie gelöscht; `DeletePhotoPermanentlyUseCase` und eine Ansicht für Fotos ohne Album entfallen. Der Abgleich beim Start entfernt verwaiste Dateien unter `photo-data/` und `photos/` |
+| A-18 | `AddPhotoUseCase`, `PhotoRepository` | gleicher Inhalt: vorhandenes Foto aufnehmen, Suche nach Hash im `PhotoRepository`; bei mehreren Treffern nach der Migration das Foto mit der kleinsten `PhotoId` |
+| A-19 | `Tag` | Leerzeichen am Rand entfernen, ein Emoji zählt als ein Zeichen (wie `AlbumName`, `Characters`) |
+| A-20, A-21 | `Tag`, `ShowAlbumUseCase` bzw. Filter-Use-Case, `AlbumView` | Vergleich ohne Groß-/Kleinschreibung; Auswahl aus den Tags des Albums, „Alle“ hebt den Filter auf |
