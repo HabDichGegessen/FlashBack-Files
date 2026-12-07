@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Bildkopien nach ARCHITECTURE.md, Abschnitt 2: flach unter {@code photos/<photoId>.<jpg|png>}, benannt nach der
- * {@code PhotoId} (A-07). Läuft gegen das echte Dateisystem (temporäres Verzeichnis).
+ * {@code PhotoId}, eine Kopie je Foto (ADR-005). Läuft gegen das echte Dateisystem (temporäres Verzeichnis).
  */
 class FilePhotoStorageTest {
 
@@ -59,7 +59,7 @@ class FilePhotoStorageTest {
     }
 
     @Test
-    @DisplayName("A-07: Kopie liegt unter photos/<photoId>.jpg mit gleichem Inhalt")
+    @DisplayName("ADR-005: Kopie liegt unter photos/<photoId>.jpg mit gleichem Inhalt")
     void storesCopyUnderPhotoId() throws IOException {
         Photo photo = photo(1, ImageFormat.JPEG);
 

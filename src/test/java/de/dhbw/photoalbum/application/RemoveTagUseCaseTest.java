@@ -77,7 +77,7 @@ class RemoveTagUseCaseTest {
     }
 
     @Test
-    @DisplayName("FA-14: Tag, den das Foto nicht hat; ok, nichts ändert sich")
+    @DisplayName("AK-14.4 (A-22): Tag, den das Foto nicht hat; ok, nichts ändert sich")
     void removingMissingTagChangesNothing() {
         givenPhotoA("Strand");
 

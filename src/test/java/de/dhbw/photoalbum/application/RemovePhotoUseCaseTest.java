@@ -81,7 +81,8 @@ class RemovePhotoUseCaseTest {
     }
 
     @Test
-    @DisplayName("AK-10.1: Foto B wird entfernt; Album hat 2 Fotos, die anderen sind unverändert, die Kopie von B ist weg")
+    @DisplayName("AK-10.1, AK-10.6: Foto B wird entfernt; Album hat 2 Fotos, die anderen sind unverändert, "
+            + "Kopie und Fotodaten von B sind weg")
     void removesPhotoAndItsCopy() {
         Result<?> result = useCase.execute(albumA.id(), photoB);
 
@@ -186,5 +187,37 @@ class RemovePhotoUseCaseTest {
 
         assertEquals(Reason.LOAD_FAILED, errorOf(result));
         assertEquals(idsOf(albumA), storage.storedCopies());
+    }
+
+    @Test
+    @DisplayName("AK-10.5: Foto B mit Titel „Strand“ liegt auch in Album C; aus A entfernt, "
+            + "C enthält es weiter mit Titel")
+    void otherAlbumKeepsRemovedPhotoWithTitle() {
+        Photo b = photoData.findById(photoB).orElseThrow();
+        b.describe("Strand", "");
+        photoData.save(b);
+        Album albumC = new Album(AlbumId.newId(), new AlbumName("Album C"));
+        albumC.addPhoto(b);
+        repository.save(albumC);
+
+        assertTrue(useCase.execute(albumA.id(), photoB).isOk());
+
+        assertFalse(savedPhotoIds(albumA.id()).contains(photoB));
+        assertTrue(savedPhotoIds(albumC.id()).contains(photoB));
+        assertEquals("Strand", photoData.findById(photoB).orElseThrow().title());
+    }
+
+    @Test
+    @DisplayName("Regression AK-10.1 mit A-17 und #172: eine andere Albumdatei ist defekt; Foto B wird entfernt, "
+            + "Fotodaten und Kopie bleiben bis zum nächsten Start, Warnung")
+    void keepsPhotoDataWhenAnotherAlbumFileIsUnreadable() {
+        repository.addUnreadableAlbum();
+
+        Result<?> result = useCase.execute(albumA.id(), photoB);
+
+        assertEquals(Reason.IMAGE_DATA_NOT_FULLY_REMOVED, warningOf(result));
+        assertFalse(savedPhotoIds(albumA.id()).contains(photoB));
+        assertTrue(photoData.contains(photoB));
+        assertTrue(storage.storedCopies().contains(photoB));
     }
 }

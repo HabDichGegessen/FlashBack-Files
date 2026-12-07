@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -287,5 +288,23 @@ class AddPhotoUseCaseTest {
     void messagesUseDomainLimits() {
         assertEquals("Die Datei ist größer als 50 MB.", Reason.FILE_TOO_LARGE.message());
         assertEquals("Der Albumname darf nicht leer sein.", Reason.ALBUM_NAME_EMPTY.message());
+    }
+
+    @Test
+    @DisplayName("AK-03.5 (A-18): Foto X mit Titel „Strand“ liegt in Album A; dieselbe Datei in Album B – "
+            + "B enthält Foto X mit Titel, die Bilddatei liegt genau einmal")
+    void reusedPhotoKeepsItsTitle() {
+        PhotoId x = (PhotoId) assertInstanceOf(Result.Ok.class, useCase.execute(albumId, STRAND)).value();
+        Photo photoX = photos.findById(x).orElseThrow();
+        photoX.describe("Strand", "");
+        photos.save(photoX);
+        Album albumB = new Album(AlbumId.newId(), new AlbumName("Album B"));
+        repository.save(albumB);
+
+        assertTrue(useCase.execute(albumB.id(), STRAND_KOPIE).isOk());
+
+        assertTrue(repository.findById(albumB.id()).orElseThrow().contains(x));
+        assertEquals("Strand", photos.findById(x).orElseThrow().title());
+        assertEquals(Set.of(x), storage.storedCopies());
     }
 }
