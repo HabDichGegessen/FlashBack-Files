@@ -38,6 +38,7 @@ import java.io.File;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
@@ -106,8 +107,9 @@ final class AlbumView extends BorderPane {
         photoList.setFitToWidth(true);
         empty.setTextAlignment(TextAlignment.CENTER);
         empty.getStyleClass().add("empty-text");
-        pending = album.photoCount();
-        album.photos().forEach(photo -> tiles.getChildren().add(tile(photo, true)));
+        List<Photo> photos = photosOfAlbum();
+        pending = photos.size();
+        photos.forEach(photo -> tiles.getChildren().add(tile(photo, true)));
         updateCount();
     }
 
@@ -273,14 +275,19 @@ final class AlbumView extends BorderPane {
         }
     }
 
+    /** Fotos des Albums mit Titel und Beschreibung (ADR-005); lassen sie sich nicht lesen, ein Hinweis. */
+    private List<Photo> photosOfAlbum() {
+        Result<List<Photo>> result = showAlbum.photosOf(albumId);
+        if (!(result instanceof Result.Ok<List<Photo>> ok)) {
+            showMessage(result);
+            return List.of();
+        }
+        return ok.value();
+    }
+
     /** Titel und Beschreibung wie gespeichert (die Domäne entfernt z. B. Leerzeichen am Rand). */
     private Optional<Photo> storedPhoto(PhotoId photoId) {
-        Result<Album> result = showAlbum.openAlbum(albumId);
-        if (!(result instanceof Result.Ok<Album> ok)) {
-            showMessage(result);
-            return Optional.empty();
-        }
-        return ok.value().photos().stream().filter(photo -> photo.id().equals(photoId)).findFirst();
+        return photosOfAlbum().stream().filter(photo -> photo.id().equals(photoId)).findFirst();
     }
 
     private void onDescribe(Photo photo, VBox tile) {

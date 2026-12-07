@@ -9,7 +9,6 @@ import de.dhbw.photoalbum.domain.AlbumName;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 import de.dhbw.photoalbum.domain.TestPhotos;
-import de.dhbw.photoalbum.infrastructure.AlbumPhotoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,6 +32,7 @@ class DescribePhotoUseCaseTest {
     private static final String DESCRIPTION_501 = "d".repeat(Photo.MAX_DESCRIPTION_LENGTH + 1);
 
     private InMemoryAlbumRepository repository;
+    private InMemoryPhotoRepository photos;
     private DescribePhotoUseCase useCase;
 
     /** Album mit Foto A (Titel und Beschreibung je nach Test) und einem zweiten Foto B. */
@@ -43,26 +43,25 @@ class DescribePhotoUseCaseTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
-        // #86 b1: der Übergangs-Adapter hält Titel und Beschreibung weiter im Album, das Verhalten bleibt gleich.
-        useCase = new DescribePhotoUseCase(repository, new AlbumPhotoRepository(repository));
+        photos = new InMemoryPhotoRepository();
+        useCase = new DescribePhotoUseCase(repository, photos);
     }
 
     private void givenPhotoA(String title, String description) {
         Photo a = TestPhotos.jpeg(1);
         a = Photo.restore(a.id(), a.hash(), a.format(), a.sizeBytes(), title, description);
         Photo b = Photo.restore(PhotoId.newId(), TestPhotos.hash(2), a.format(), a.sizeBytes(), "Berge", "Wandern");
-        Album album = Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(a, b));
+        Album album = Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(a.ref(), b.ref()));
         repository.save(album);
+        photos.save(a);
+        photos.save(b);
         albumId = album.id();
         photoA = a.id();
         photoB = b.id();
     }
 
     private Photo saved(PhotoId id) {
-        return repository.findById(albumId).orElseThrow().photos().stream()
-                .filter(p -> p.id().equals(id))
-                .findFirst()
-                .orElseThrow();
+        return photos.findById(id).orElseThrow();
     }
 
     private static Reason errorOf(Result<?> result) {
@@ -174,7 +173,7 @@ class DescribePhotoUseCaseTest {
     @DisplayName("NFA-02: Speichern scheitert; SAVE_FAILED, Titel und Beschreibung bleiben „Alt“")
     void keepsOldValuesWhenSaveFails() {
         givenPhotoA("Alt", "Alt");
-        repository.failOnSave();
+        photos.failOnSave();
 
         Result<?> result = useCase.execute(albumId, photoA, "Neu", "Neu");
 
@@ -188,6 +187,38 @@ class DescribePhotoUseCaseTest {
     void albumCannotBeRead() {
         givenPhotoA("Alt", "Alt");
         repository.failOnFindById();
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(useCase.execute(albumId, photoA, "Neu", "")));
+    }
+
+    @Test
+    @DisplayName("ADR-005: Foto A liegt auch in einem zweiten Album; der neue Titel gilt dort ebenso")
+    void titleIsSharedBetweenAlbums() {
+        givenPhotoA("Alt", "");
+        Album second = new Album(AlbumId.newId(), new AlbumName("Best of"));
+        second.addPhoto(saved(photoA));
+        repository.save(second);
+
+        assertTrue(useCase.execute(second.id(), photoA, "Strand", "").isOk());
+        assertEquals("Strand", saved(photoA).title());
+    }
+
+    @Test
+    @DisplayName("P-03: Foto aus einem anderen Album: PHOTO_NOT_FOUND, Titel bleibt")
+    void photoOfOtherAlbum() {
+        givenPhotoA("Alt", "");
+        Album other = new Album(AlbumId.newId(), new AlbumName("Leer"));
+        repository.save(other);
+
+        assertEquals(Reason.PHOTO_NOT_FOUND, errorOf(useCase.execute(other.id(), photoA, "Neu", "")));
+        assertEquals("Alt", saved(photoA).title());
+    }
+
+    @Test
+    @DisplayName("Fotodaten lassen sich nicht lesen: LOAD_FAILED")
+    void photoCannotBeRead() {
+        givenPhotoA("Alt", "");
+        photos.failOnRead();
 
         assertEquals(Reason.LOAD_FAILED, errorOf(useCase.execute(albumId, photoA, "Neu", "")));
     }

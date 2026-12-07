@@ -1,14 +1,17 @@
 package de.dhbw.photoalbum.application.usecase;
 
 import de.dhbw.photoalbum.application.port.AlbumRepository;
+import de.dhbw.photoalbum.application.port.PhotoRepository;
 import de.dhbw.photoalbum.application.port.PhotoStorage;
 import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoRef;
 
 import java.text.Collator;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
@@ -20,14 +23,19 @@ import java.util.Optional;
  * öffnet ein Album und {@link #readPhoto} liest die Bildkopie eines Fotos (FA-07). Die Bilder werden einzeln
  * gelesen: So kann die Oberfläche anzeigen, was schon da ist, und an der Stelle eines nicht lesbaren Fotos einen
  * Hinweis zeigen, während die übrigen normal erscheinen (A-08, AK-07.2).
+ *
+ * <p>ADR-005: Das Album hält nur Verweise; Titel, Beschreibung und Tags liefert {@link #photosOf} aus dem
+ * {@link PhotoRepository}.
  */
 public final class ShowAlbumUseCase {
 
     private final AlbumRepository albums;
+    private final PhotoRepository photos;
     private final PhotoStorage storage;
 
-    public ShowAlbumUseCase(AlbumRepository albums, PhotoStorage storage) {
+    public ShowAlbumUseCase(AlbumRepository albums, PhotoRepository photos, PhotoStorage storage) {
         this.albums = Objects.requireNonNull(albums, "albums");
+        this.photos = Objects.requireNonNull(photos, "photos");
         this.storage = Objects.requireNonNull(storage, "storage");
     }
 
@@ -50,6 +58,25 @@ public final class ShowAlbumUseCase {
         return AlbumAccess.withAlbum(albums, albumId, Result::ok);
     }
 
+    /**
+     * Die Fotos des Albums in der Reihenfolge des Albums, ohne Bilddaten (FA-07). Fehlen die Fotodaten eines
+     * Verweises, fehlt dieses Foto in der Liste; die übrigen erscheinen (A-08).
+     */
+    public Result<List<Photo>> photosOf(AlbumId albumId) {
+        Objects.requireNonNull(albumId, "albumId");
+        return AlbumAccess.withAlbum(albums, albumId, album -> {
+            List<Photo> found = new ArrayList<>();
+            try {
+                for (PhotoRef ref : album.photos()) {
+                    photos.findById(ref.id()).ifPresent(found::add);
+                }
+            } catch (StorageException e) {
+                return Result.error(Reason.LOAD_FAILED);
+            }
+            return Result.ok(List.copyOf(found));
+        });
+    }
+
     /** Liest die Bildkopie eines Fotos; ist sie nicht lesbar, kommt {@link Reason#PHOTO_UNREADABLE} (A-08). */
     public Result<byte[]> readPhoto(AlbumId albumId, PhotoId photoId) {
         Objects.requireNonNull(albumId, "albumId");
@@ -58,11 +85,14 @@ public final class ShowAlbumUseCase {
     }
 
     private Result<byte[]> readCopy(Album album, PhotoId photoId) {
-        Optional<Photo> photo = album.photos().stream().filter(p -> p.id().equals(photoId)).findFirst();
-        if (photo.isEmpty()) {
+        if (!album.contains(photoId)) {
             return Result.error(Reason.PHOTO_NOT_FOUND);
         }
         try {
+            Optional<Photo> photo = photos.findById(photoId);
+            if (photo.isEmpty()) {
+                return Result.error(Reason.PHOTO_UNREADABLE);
+            }
             return Result.ok(storage.readCopy(photo.get()));
         } catch (StorageException e) {
             return Result.error(Reason.PHOTO_UNREADABLE);

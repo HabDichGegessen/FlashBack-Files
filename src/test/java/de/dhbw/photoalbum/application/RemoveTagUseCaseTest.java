@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RemoveTagUseCaseTest {
 
     private InMemoryAlbumRepository repository;
+    private InMemoryPhotoRepository photos;
     private RemoveTagUseCase useCase;
 
     private AlbumId albumId;
@@ -35,21 +36,22 @@ class RemoveTagUseCaseTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
-        useCase = new RemoveTagUseCase(repository);
+        photos = new InMemoryPhotoRepository();
+        useCase = new RemoveTagUseCase(repository, photos);
     }
 
     private void givenPhotoA(String... tags) {
         Photo a = TestPhotos.jpeg(1);
         a = Photo.restore(a.id(), a.hash(), a.format(), a.sizeBytes(), "", "", List.of(tags));
-        Album album = Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(a));
+        Album album = Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(a.ref()));
         repository.save(album);
+        photos.save(a);
         albumId = album.id();
         photoA = a.id();
     }
 
     private List<String> savedTags() {
-        return repository.findById(albumId).orElseThrow().photos().get(0)
-                .tags().stream().map(PhotoTag::value).toList();
+        return photos.findById(photoA).orElseThrow().tags().stream().map(PhotoTag::value).toList();
     }
 
     private static Reason errorOf(Result<?> result) {
@@ -95,7 +97,7 @@ class RemoveTagUseCaseTest {
     @DisplayName("NFA-02: Speichern scheitert; SAVE_FAILED, „Strand“ bleibt")
     void keepsOldStateWhenSaveFails() {
         givenPhotoA("Strand");
-        repository.failOnSave();
+        photos.failOnSave();
 
         assertEquals(Reason.SAVE_FAILED, errorOf(useCase.execute(albumId, photoA, "Strand")));
         assertEquals(List.of("Strand"), savedTags());

@@ -1,14 +1,14 @@
 package de.dhbw.photoalbum.application.usecase;
 
 import de.dhbw.photoalbum.application.port.AlbumRepository;
+import de.dhbw.photoalbum.application.port.PhotoRepository;
 import de.dhbw.photoalbum.application.port.PhotoStorage;
-import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.DomainException;
-import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -17,14 +17,19 @@ import java.util.Objects;
  * löschen lässt (AK-10.3); diese Kopie entfernt {@link CleanUpCopiesUseCase} beim nächsten Start (AK-10.4).
  * Ob das Foto zum Album gehört, prüft die Domäne ({@link Album#removePhoto}). Die Rückfrage stellt die Oberfläche;
  * bei Abbruch wird der Use Case nicht aufgerufen (AK-10.2).
+ *
+ * <p>A-17, ADR-005: Liegt das Foto danach in keinem Album mehr, werden auch seine Fotodaten gelöscht; liegt es noch in
+ * einem anderen Album, bleiben Fotodaten und Bildkopie.
  */
 public final class RemovePhotoUseCase {
 
     private final AlbumRepository albums;
+    private final PhotoRepository photos;
     private final PhotoStorage storage;
 
-    public RemovePhotoUseCase(AlbumRepository albums, PhotoStorage storage) {
+    public RemovePhotoUseCase(AlbumRepository albums, PhotoRepository photos, PhotoStorage storage) {
         this.albums = Objects.requireNonNull(albums, "albums");
+        this.photos = Objects.requireNonNull(photos, "photos");
         this.storage = Objects.requireNonNull(storage, "storage");
     }
 
@@ -35,9 +40,8 @@ public final class RemovePhotoUseCase {
     }
 
     private Result<Void> remove(Album album, PhotoId photoId) {
-        Photo removed;
         try {
-            removed = album.removePhoto(photoId);
+            album.removePhoto(photoId);
         } catch (DomainException e) {
             return Result.error(ErrorTranslator.toReason(e));
         }
@@ -48,12 +52,9 @@ public final class RemovePhotoUseCase {
             return saved;
         }
 
-        try {
-            storage.deleteCopy(removed);
-        } catch (StorageException e) {
-            // Foto ist entfernt, die Kopie bleibt bis zum nächsten Start (AK-10.3).
-            return Result.warning(Reason.IMAGE_DATA_NOT_FULLY_REMOVED);
-        }
-        return Result.ok(null);
+        // Foto ist entfernt; was sich nicht löschen lässt, bleibt bis zum nächsten Start (AK-10.3).
+        return PhotoAccess.deleteOrphans(albums, photos, storage, List.of(photoId))
+                ? Result.ok(null)
+                : Result.warning(Reason.IMAGE_DATA_NOT_FULLY_REMOVED);
     }
 }

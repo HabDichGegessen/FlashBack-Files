@@ -54,8 +54,9 @@ class FileInputSecurityTest {
         Path dataDirectory = dir.resolve("data");
         repository = new FileAlbumRepository(dataDirectory);
         storage = new FilePhotoStorage(dataDirectory);
-        useCase = new AddPhotoUseCase(repository, new FileImageInspector(), storage);
-        album = Album.restore(AlbumId.newId(), new AlbumName("Security"), List.of(photo(1), photo(2)));
+        useCase = new AddPhotoUseCase(repository, new FilePhotoRepository(dataDirectory), new FileImageInspector(),
+                storage);
+        album = Album.restore(AlbumId.newId(), new AlbumName("Security"), List.of(photo(1).ref(), photo(2).ref()));
         repository.save(album);
     }
 

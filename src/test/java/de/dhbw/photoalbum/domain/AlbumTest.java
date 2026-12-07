@@ -94,7 +94,7 @@ class AlbumTest {
         Album album = albumWith(3);
         PhotoId second = album.photos().get(1).id();
 
-        Photo removed = album.removePhoto(second);
+        PhotoRef removed = album.removePhoto(second);
 
         assertEquals(second, removed.id());
         assertEquals(2, album.photoCount());
@@ -122,18 +122,6 @@ class AlbumTest {
     }
 
     @Test
-    @DisplayName("AK-05.3: Titel mit 101 Zeichen wird abgelehnt, alter Titel bleibt")
-    void tooLongTitleKeepsOldTitle() {
-        Album album = albumWith(1);
-        PhotoId id = album.photos().get(0).id();
-        album.describePhoto(id, "Alt", "");
-
-        assertThrows(TitleTooLongException.class, () -> album.describePhoto(id, "x".repeat(101), "neu"));
-        assertEquals("Alt", album.photos().get(0).title());
-        assertEquals("", album.photos().get(0).description());
-    }
-
-    @Test
     @DisplayName("Kapselung: die Fotoliste von außen ist nicht änderbar")
     void photoListIsReadOnly() {
         Album album = albumWith(1);
@@ -143,42 +131,39 @@ class AlbumTest {
     }
 
     @Test
-    @DisplayName("AK-13.1 / AK-14.1: Album weist einem seiner Fotos einen Tag zu und entfernt ihn wieder")
-    void assignsAndRemovesTagOfOwnPhoto() {
-        Album album = albumWith(2);
-        PhotoId id = album.photos().get(1).id();
+    @DisplayName("ADR-005: das Album hält nur Verweise (id, hash); contains kennt seine Fotos")
+    void holdsReferencesOnly() {
+        Album album = new Album(AlbumId.newId(), new AlbumName("Urlaub"));
+        Photo photo = jpeg(1);
 
-        album.assignTag(id, new PhotoTag("Strand"));
-        assertEquals(List.of(new PhotoTag("Strand")), album.photos().get(1).tags());
-        assertTrue(album.photos().get(0).tags().isEmpty());
+        album.addPhoto(photo);
 
-        album.removeTag(id, new PhotoTag("Strand"));
-        assertTrue(album.photos().get(1).tags().isEmpty());
-    }
-
-    @Test
-    @DisplayName("unbekannte Foto-Id beim Taggen: PhotoNotFoundException, Album unverändert")
-    void tagUnknownPhoto() {
-        Album album = albumWith(1);
-
-        assertThrows(PhotoNotFoundException.class, () -> album.assignTag(PhotoId.newId(), new PhotoTag("Strand")));
-        assertThrows(PhotoNotFoundException.class, () -> album.removeTag(PhotoId.newId(), new PhotoTag("Strand")));
-        assertTrue(album.photos().get(0).tags().isEmpty());
-    }
-
-    @Test
-    @DisplayName("#86 b1: replacePhoto ersetzt das Foto mit derselben Id an seiner Stelle; contains kennt die Fotos")
-    void replacesPhotoInPlace() {
-        Album album = albumWith(3);
-        Photo second = album.photos().get(1);
-        Photo changed = Photo.restore(second.id(), second.hash(), second.format(), second.sizeBytes(), "Neu", "");
-
-        album.replacePhoto(changed);
-
-        assertEquals("Neu", album.photos().get(1).title());
-        assertEquals(3, album.photoCount());
-        assertTrue(album.contains(second.id()));
+        assertEquals(List.of(new PhotoRef(photo.id(), photo.hash())), album.photos());
+        assertTrue(album.contains(photo.id()));
         assertFalse(album.contains(PhotoId.newId()));
-        assertThrows(PhotoNotFoundException.class, () -> album.replacePhoto(TestPhotos.jpeg(99)));
+    }
+
+    @Test
+    @DisplayName("CR-1.1: dasselbe Foto (gleiche PhotoId) zweimal im selben Album wird als Duplikat abgelehnt")
+    void rejectsSamePhotoTwice() {
+        Album album = albumWith(1);
+        Photo photo = jpeg(2);
+        album.addPhoto(photo);
+
+        assertThrows(DuplicatePhotoException.class, () -> album.addPhoto(photo));
+        assertEquals(2, album.photoCount());
+    }
+
+    @Test
+    @DisplayName("restore prüft die Regeln erneut: doppelter Verweis wird abgelehnt, Reihenfolge bleibt")
+    void restoreChecksRules() {
+        PhotoRef first = jpeg(1).ref();
+        PhotoRef second = jpeg(2).ref();
+
+        Album album = Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(first, second));
+
+        assertEquals(List.of(first, second), album.photos());
+        assertThrows(DuplicatePhotoException.class,
+                () -> Album.restore(AlbumId.newId(), new AlbumName("Urlaub"), List.of(first, first)));
     }
 }

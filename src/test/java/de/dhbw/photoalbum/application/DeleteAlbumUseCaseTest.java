@@ -9,6 +9,7 @@ import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.AlbumName;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoRef;
 import de.dhbw.photoalbum.domain.TestPhotos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,14 +32,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class DeleteAlbumUseCaseTest {
 
     private InMemoryAlbumRepository repository;
+    private InMemoryPhotoRepository photoData;
     private FakePhotoStorage storage;
     private DeleteAlbumUseCase useCase;
 
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
+        photoData = new InMemoryPhotoRepository();
         storage = new FakePhotoStorage();
-        useCase = new DeleteAlbumUseCase(repository, storage);
+        useCase = new DeleteAlbumUseCase(repository, photoData, storage);
     }
 
     /** Legt ein Album mit Fotos an und für jedes Foto eine Kopie, so wie es {@code AddPhotoUseCase} täte. */
@@ -47,14 +50,15 @@ class DeleteAlbumUseCaseTest {
         for (int i = 0; i < photoCount; i++) {
             photos.add(TestPhotos.jpeg(firstContent + i));
         }
-        Album album = Album.restore(AlbumId.newId(), new AlbumName(name), photos);
+        Album album = Album.restore(AlbumId.newId(), new AlbumName(name), photos.stream().map(Photo::ref).toList());
         repository.save(album);
         photos.forEach(photo -> storage.storeCopy(photo, Path.of("original.jpg")));
+        photos.forEach(photoData::save);
         return album;
     }
 
     private static Set<PhotoId> idsOf(Album album) {
-        return album.photos().stream().map(Photo::id).collect(Collectors.toSet());
+        return album.photos().stream().map(PhotoRef::id).collect(Collectors.toSet());
     }
 
     private static Reason errorOf(Result<?> result) {
@@ -77,6 +81,23 @@ class DeleteAlbumUseCaseTest {
         assertTrue(repository.findById(a.id()).isEmpty());
         assertEquals(2, repository.findById(b.id()).orElseThrow().photoCount());
         assertEquals(idsOf(b), storage.storedCopies());
+        assertEquals(2, photoData.size());
+    }
+
+    @Test
+    @DisplayName("A-17, ADR-005: ein Foto von A liegt auch in B; es bleibt mit Fotodaten und Kopie, die übrigen gehen")
+    void keepsPhotoThatIsInAnotherAlbum() {
+        Album a = saveAlbum("Album A", 3, 1);
+        Album b = saveAlbum("Album B", 0, 10);
+        PhotoId shared = a.photos().get(0).id();
+        b.addPhoto(photoData.findById(shared).orElseThrow());
+        repository.save(b);
+
+        assertTrue(useCase.execute(a.id()).isOk());
+
+        assertEquals(Set.of(shared), storage.storedCopies());
+        assertEquals(1, photoData.size());
+        assertTrue(photoData.contains(shared));
     }
 
     @Test
@@ -112,7 +133,7 @@ class DeleteAlbumUseCaseTest {
         useCase.execute(a.id());
 
         storage.allowDeleteOf(stuck);
-        Result<?> startUp = new CleanUpCopiesUseCase(repository, storage).execute();
+        Result<?> startUp = new CleanUpCopiesUseCase(repository, photoData, storage).execute();
 
         assertTrue(startUp.isOk());
         assertEquals(idsOf(b), storage.storedCopies());

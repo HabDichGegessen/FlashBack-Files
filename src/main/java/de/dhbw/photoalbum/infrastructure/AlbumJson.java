@@ -7,6 +7,7 @@ import de.dhbw.photoalbum.domain.ContentHash;
 import de.dhbw.photoalbum.domain.ImageFormat;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoRef;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -15,11 +16,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Wandelt ein {@link Album} in das JSON-Format aus ARCHITECTURE.md, Abschnitt 2, und zurück. Eigene kleine
- * Umwandlung ohne Bibliothek, weil das Format nur wenige feste Felder hat. Beim Lesen baut {@link Album#restore}
- * und {@link Photo#restore} das Album auf, die Domäne prüft dabei alle Regeln erneut.
+ * Wandelt ein {@link Album} in das JSON-Format aus ARCHITECTURE.md, Abschnitt 2, und zurück: Version 2 nach ADR-005
+ * mit Verweisen je Foto; Version 1 wird noch gelesen (siehe {@link AlbumFormatMigration}). Eigene kleine Umwandlung
+ * ohne Bibliothek, weil das Format nur wenige feste Felder hat. Beim Lesen baut {@link Album#restore} das Album auf,
+ * die Domäne prüft dabei alle Regeln erneut; eine unbekannte {@code formatVersion} wird abgelehnt (5.3).
  */
 final class AlbumJson {
+
+    /** ADR-005: Albumdatei mit Verweisen {@code id} und {@code hash} je Foto. */
+    static final int FORMAT_VERSION = 2;
 
     private AlbumJson() {
     }
@@ -27,20 +32,17 @@ final class AlbumJson {
     static String write(Album album) {
         StringBuilder out = new StringBuilder();
         out.append("{\n");
+        out.append("  \"formatVersion\": ").append(FORMAT_VERSION).append(",\n");
         out.append("  \"id\": ").append(quote(album.id().toString())).append(",\n");
         out.append("  \"name\": ").append(quote(album.name().value())).append(",\n");
         out.append("  \"photos\": [");
-        List<Photo> photos = album.photos();
+        List<PhotoRef> photos = album.photos();
         for (int i = 0; i < photos.size(); i++) {
-            Photo photo = photos.get(i);
+            PhotoRef photo = photos.get(i);
             out.append(i == 0 ? "\n" : ",\n");
             out.append("    {\n");
             out.append("      \"id\": ").append(quote(photo.id().toString())).append(",\n");
-            out.append("      \"hash\": ").append(quote(photo.hash().hex())).append(",\n");
-            out.append("      \"format\": ").append(quote(photo.format().name())).append(",\n");
-            out.append("      \"sizeBytes\": ").append(photo.sizeBytes()).append(",\n");
-            out.append("      \"title\": ").append(quote(photo.title())).append(",\n");
-            out.append("      \"description\": ").append(quote(photo.description())).append("\n");
+            out.append("      \"hash\": ").append(quote(photo.hash().hex())).append("\n");
             out.append("    }");
         }
         out.append(photos.isEmpty() ? "]\n" : "\n  ]\n");
@@ -55,16 +57,16 @@ final class AlbumJson {
     static Album read(String json) {
         try {
             Map<String, Object> root = object(parse(json));
-            List<Photo> photos = new ArrayList<>();
+            boolean versionOne = !root.containsKey("formatVersion");
+            if (!versionOne && !(root.get("formatVersion") instanceof BigDecimal version
+                    && version.compareTo(BigDecimal.valueOf(FORMAT_VERSION)) == 0)) {
+                throw new IllegalArgumentException("unsupported formatVersion " + root.get("formatVersion"));
+            }
+            List<PhotoRef> photos = new ArrayList<>();
             for (Object entry : array(root.get("photos"))) {
                 Map<String, Object> p = object(entry);
-                photos.add(Photo.restore(
-                        PhotoId.of(string(p, "id")),
-                        new ContentHash(string(p, "hash")),
-                        ImageFormat.valueOf(string(p, "format")),
-                        number(p, "sizeBytes"),
-                        string(p, "title"),
-                        string(p, "description")));
+                photos.add(versionOne ? embeddedPhoto(p).ref()
+                        : new PhotoRef(PhotoId.of(string(p, "id")), new ContentHash(string(p, "hash"))));
             }
             return Album.restore(AlbumId.of(string(root, "id")), new AlbumName(string(root, "name")), photos);
         } catch (IllegalArgumentException e) {
@@ -72,6 +74,20 @@ final class AlbumJson {
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("invalid album file: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Version 1 (vor ADR-005): Fotos eingebettet. Gelesen wird sie, bis {@link AlbumFormatMigration} sie umgeschrieben
+     * hat; das Album übernimmt nur die Verweise, alle Regeln am Foto werden trotzdem geprüft.
+     */
+    private static Photo embeddedPhoto(Map<String, Object> p) {
+        return Photo.restore(
+                PhotoId.of(string(p, "id")),
+                new ContentHash(string(p, "hash")),
+                ImageFormat.valueOf(string(p, "format")),
+                number(p, "sizeBytes"),
+                string(p, "title"),
+                string(p, "description"));
     }
 
     /** Liest JSON in Map, List, String, BigDecimal, Boolean oder null; auch für {@link AlbumFormatMigration}. */
