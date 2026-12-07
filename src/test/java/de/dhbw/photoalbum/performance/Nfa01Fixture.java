@@ -8,6 +8,7 @@ import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.infrastructure.DataDirectory;
 import de.dhbw.photoalbum.infrastructure.FileAlbumRepository;
 import de.dhbw.photoalbum.infrastructure.FileImageInspector;
+import de.dhbw.photoalbum.infrastructure.FilePhotoRepository;
 import de.dhbw.photoalbum.infrastructure.FilePhotoStorage;
 
 import javax.imageio.IIOImage;
@@ -55,7 +56,8 @@ public final class Nfa01Fixture {
         FileAlbumRepository albums = new FileAlbumRepository(dataDirectory);
         FilePhotoStorage storage = new FilePhotoStorage(dataDirectory);
         AlbumId albumId = ((Result.Ok<AlbumId>) new CreateAlbumUseCase(albums).execute(ALBUM_NAME)).value();
-        AddPhotoUseCase addPhoto = new AddPhotoUseCase(albums, new FileImageInspector(), storage);
+        AddPhotoUseCase addPhoto = new AddPhotoUseCase(albums, new FilePhotoRepository(dataDirectory),
+                new FileImageInspector(), storage);
 
         long totalBytes = 0;
         for (int i = 1; i <= Album.MAX_PHOTOS; i++) {

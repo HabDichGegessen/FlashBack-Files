@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.nio.channels.FileChannel;
 import java.nio.channels.FileLock;
 import java.nio.charset.StandardCharsets;
@@ -22,6 +23,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.file.attribute.PosixFilePermission;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -53,7 +55,7 @@ class FileAlbumRepositoryTest {
     }
 
     private static Album album(String name, Photo... photos) {
-        return Album.restore(AlbumId.newId(), new AlbumName(name), List.of(photos));
+        return Album.restore(AlbumId.newId(), new AlbumName(name), Stream.of(photos).map(Photo::ref).toList());
     }
 
     private Path albumFile(Album album) {
@@ -64,16 +66,7 @@ class FileAlbumRepositoryTest {
         assertEquals(expected.id(), actual.id());
         assertEquals(expected.name(), actual.name());
         assertEquals(expected.photoCount(), actual.photoCount());
-        for (int i = 0; i < expected.photoCount(); i++) {
-            Photo e = expected.photos().get(i);
-            Photo a = actual.photos().get(i);
-            assertEquals(e.id(), a.id());
-            assertEquals(e.hash(), a.hash());
-            assertEquals(e.format(), a.format());
-            assertEquals(e.sizeBytes(), a.sizeBytes());
-            assertEquals(e.title(), a.title());
-            assertEquals(e.description(), a.description());
-        }
+        assertEquals(expected.photos(), actual.photos());
     }
 
     @Test
@@ -100,19 +93,70 @@ class FileAlbumRepositoryTest {
     }
 
     @Test
-    @DisplayName("Format: Felder wie in ARCHITECTURE.md, Abschnitt 2")
+    @DisplayName("Format Version 2 (ADR-005): formatVersion, id, name und je Foto nur id und hash")
     void writesDocumentedFields() throws IOException {
-        Album album = album("Alpen", photo(1, ImageFormat.JPEG, "Gipfel", "Blick ins Tal"));
+        Photo photo = photo(1, ImageFormat.JPEG, "Gipfel", "Blick ins Tal");
+        Album album = album("Alpen", photo);
 
         repository.save(album);
-        String json = Files.readString(albumFile(album), StandardCharsets.UTF_8);
+        Map<String, Object> json = AlbumJson.object(AlbumJson.parse(
+                Files.readString(albumFile(album), StandardCharsets.UTF_8)));
 
-        for (String field : List.of("\"id\"", "\"name\"", "\"photos\"", "\"hash\"", "\"format\"",
-                "\"sizeBytes\"", "\"title\"", "\"description\"")) {
-            assertTrue(json.contains(field), field);
-        }
-        assertTrue(json.contains("\"JPEG\""));
-        assertTrue(json.contains("4194304"));
+        assertEquals(List.of("formatVersion", "id", "name", "photos"), List.copyOf(json.keySet()));
+        assertEquals(List.of(Map.of("id", photo.id().toString(), "hash", photo.hash().hex())), json.get("photos"));
+    }
+
+    @Test
+    @DisplayName("#186: Version 1 (Fotos eingebettet) liest nur die Migration, mit den Verweisen; "
+            + "für das Repository ist sie defekt")
+    void readsVersionOneOnlyForMigration() throws IOException, URISyntaxException {
+        Path sample = Path.of(getClass().getResource("/migration/album-v1.json").toURI());
+        AlbumId id = AlbumId.of("2474739f-1a9c-4e32-8920-f4f99af51581");
+        Files.createDirectories(dir.resolve("albums"));
+        Files.copy(sample, dir.resolve("albums").resolve(id + ".json"));
+
+        Album album = AlbumJson.readVersionOne(Files.readString(sample, StandardCharsets.UTF_8));
+
+        assertEquals(2, album.photoCount());
+        assertTrue(album.contains(PhotoId.of("0b6f4c1e-5d2a-4e8b-9a37-1c2d3e4f5a02")));
+        assertTrue(repository.findById(id).isEmpty());
+        assertTrue(repository.findAll().isEmpty());
+        assertTrue(repository.hasUnreadableAlbums());
+    }
+
+    @Test
+    @DisplayName("#186: Speichern eines anderen Albums lässt eine Datei in Version 1 unverändert")
+    void leavesVersionOneFileUnchanged() throws IOException, URISyntaxException {
+        Path v1 = Files.createDirectories(dir.resolve("albums")).resolve("2474739f-1a9c-4e32-8920-f4f99af51581.json");
+        Files.copy(Path.of(getClass().getResource("/migration/album-v1.json").toURI()), v1);
+        byte[] before = Files.readAllBytes(v1);
+
+        repository.save(album("Neu"));
+
+        assertEquals(List.of("Neu"), repository.findAll().stream().map(a -> a.name().value()).toList());
+        assertEquals(new String(before, StandardCharsets.UTF_8), Files.readString(v1, StandardCharsets.UTF_8));
+    }
+
+    @Test
+    @DisplayName("#186: Version 2 wird von readVersionOne abgelehnt, Version 1 von read")
+    void versionsAreReadSeparately() {
+        String v2 = AlbumJson.write(album("Alpen"));
+        String v1 = v2.replace("  \"formatVersion\": 2,\n", "");
+
+        assertThrows(IllegalArgumentException.class, () -> AlbumJson.readVersionOne(v2));
+        assertThrows(IllegalArgumentException.class, () -> AlbumJson.read(v1));
+    }
+
+    @Test
+    @DisplayName("5.3: unbekannte formatVersion: Datei gilt als defekt, hasUnreadableAlbums meldet sie")
+    void rejectsUnknownFormatVersion() throws IOException {
+        AlbumId id = AlbumId.newId();
+        Files.createDirectories(dir.resolve("albums"));
+        Files.writeString(dir.resolve("albums").resolve(id + ".json"),
+                "{\"formatVersion\": 3, \"id\": \"" + id + "\", \"name\": \"Neu\", \"photos\": []}");
+
+        assertTrue(repository.findById(id).isEmpty());
+        assertTrue(repository.hasUnreadableAlbums());
     }
 
     @Test
@@ -210,6 +254,31 @@ class FileAlbumRepositoryTest {
     }
 
     @Test
+    @DisplayName("#172: defekte Albumdatei wird von hasUnreadableAlbums gemeldet")
+    void reportsBrokenAlbumFile() throws IOException {
+        repository.save(album("Alpen"));
+        Files.writeString(dir.resolve("albums").resolve(AlbumId.newId() + ".json"), "{ kein json",
+                StandardCharsets.UTF_8);
+
+        assertTrue(repository.hasUnreadableAlbums());
+    }
+
+    @Test
+    @DisplayName("#172: nur gültige Albumdateien – hasUnreadableAlbums ist false")
+    void reportsNothingWhenAllAlbumFilesAreValid() {
+        repository.save(album("Alpen"));
+        repository.save(album("Meer"));
+
+        assertFalse(repository.hasUnreadableAlbums());
+    }
+
+    @Test
+    @DisplayName("#172: ohne Albumordner – hasUnreadableAlbums ist false")
+    void reportsNothingWithoutAlbumsDirectory() {
+        assertFalse(repository.hasUnreadableAlbums());
+    }
+
+    @Test
     @DisplayName("defekte Albumdatei: findById ist leer, wie bei findAll")
     void findByIdTreatsBrokenFileAsMissing() throws IOException {
         AlbumId id = AlbumId.newId();
@@ -235,7 +304,7 @@ class FileAlbumRepositoryTest {
      * Sperrt eine Datei gegen Lesen, wie es z. B. ein Virenscanner kurz tut. Unter Linux und macOS über die
      * Dateirechte, unter Windows über eine exklusive Sperre (dort wirken Dateirechte so nicht).
      */
-    private static AutoCloseable blockReading(Path file) throws IOException {
+    static AutoCloseable blockReading(Path file) throws IOException {
         if (file.getFileSystem().supportedFileAttributeViews().contains("posix")) {
             Set<PosixFilePermission> before = Files.getPosixFilePermissions(file);
             Files.setPosixFilePermissions(file, Set.of());

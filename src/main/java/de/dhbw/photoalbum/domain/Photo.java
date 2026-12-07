@@ -74,7 +74,7 @@ public final class Photo {
      * AE-02, AE-04, AE-05, A-15: Titel höchstens 100, Beschreibung höchstens 500 Zeichen, beide optional; ein Emoji
      * zählt als ein Zeichen. Erst beide Werte prüfen, dann zuweisen: kein halb geänderter Zustand (NFA-02).
      */
-    void describe(String newTitle, String newDescription) {
+    public void describe(String newTitle, String newDescription) {
         String t = newTitle == null ? "" : newTitle.strip();
         String d = newDescription == null ? "" : newDescription.strip();
         int titleLength = Characters.count(t);
@@ -93,7 +93,7 @@ public final class Photo {
      * FA-13: weist einen Tag zu. Erst Duplikat, dann Anzahl (Teamentscheidung, als A-22 vorgeschlagen in #169;
      * analog zu A-13). Bei einem Fehler bleibt das Foto unverändert (AK-13.3, AK-13.8).
      */
-    void assignTag(PhotoTag tag) {
+    public void assignTag(PhotoTag tag) {
         Objects.requireNonNull(tag, "tag");
         if (tags.contains(tag)) {
             throw new DuplicateTagException(tag);
@@ -109,7 +109,7 @@ public final class Photo {
      * ändert sich nichts (Teamentscheidung, als A-22 vorgeschlagen in #169;
      * CR-1.3 nennt dafür keinen Ablehnungsgrund).
      */
-    void removeTag(PhotoTag tag) {
+    public void removeTag(PhotoTag tag) {
         tags.remove(Objects.requireNonNull(tag, "tag"));
     }
 
@@ -140,6 +140,11 @@ public final class Photo {
 
     public String description() {
         return description;
+    }
+
+    /** Verweis, den ein Album auf dieses Foto hält (ADR-005). */
+    public PhotoRef ref() {
+        return new PhotoRef(id, hash);
     }
 
     public boolean hasSameContentAs(Photo other) {

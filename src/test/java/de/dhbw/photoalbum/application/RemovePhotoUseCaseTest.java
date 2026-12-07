@@ -9,6 +9,7 @@ import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.AlbumName;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoRef;
 import de.dhbw.photoalbum.domain.TestPhotos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -32,6 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RemovePhotoUseCaseTest {
 
     private InMemoryAlbumRepository repository;
+    private InMemoryPhotoRepository photoData;
     private FakePhotoStorage storage;
     private RemovePhotoUseCase useCase;
 
@@ -42,8 +44,9 @@ class RemovePhotoUseCaseTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
+        photoData = new InMemoryPhotoRepository();
         storage = new FakePhotoStorage();
-        useCase = new RemovePhotoUseCase(repository, storage);
+        useCase = new RemovePhotoUseCase(repository, photoData, storage);
         albumA = saveAlbum("Album A", 3, 1);
         photoB = albumA.photos().get(1).id();
     }
@@ -54,18 +57,19 @@ class RemovePhotoUseCaseTest {
         for (int i = 0; i < photoCount; i++) {
             photos.add(TestPhotos.jpeg(firstContent + i));
         }
-        Album album = Album.restore(AlbumId.newId(), new AlbumName(name), photos);
+        Album album = Album.restore(AlbumId.newId(), new AlbumName(name), photos.stream().map(Photo::ref).toList());
         repository.save(album);
         photos.forEach(photo -> storage.storeCopy(photo, Path.of("original.jpg")));
+        photos.forEach(photoData::save);
         return album;
     }
 
     private Set<PhotoId> savedPhotoIds(AlbumId id) {
-        return repository.findById(id).orElseThrow().photos().stream().map(Photo::id).collect(Collectors.toSet());
+        return repository.findById(id).orElseThrow().photos().stream().map(PhotoRef::id).collect(Collectors.toSet());
     }
 
     private Set<PhotoId> idsOf(Album album) {
-        return album.photos().stream().map(Photo::id).collect(Collectors.toSet());
+        return album.photos().stream().map(PhotoRef::id).collect(Collectors.toSet());
     }
 
     private static Reason errorOf(Result<?> result) {
@@ -77,7 +81,8 @@ class RemovePhotoUseCaseTest {
     }
 
     @Test
-    @DisplayName("AK-10.1: Foto B wird entfernt; Album hat 2 Fotos, die anderen sind unverändert, die Kopie von B ist weg")
+    @DisplayName("AK-10.1, AK-10.6: Foto B wird entfernt; Album hat 2 Fotos, die anderen sind unverändert, "
+            + "Kopie und Fotodaten von B sind weg")
     void removesPhotoAndItsCopy() {
         Result<?> result = useCase.execute(albumA.id(), photoB);
 
@@ -86,6 +91,22 @@ class RemovePhotoUseCaseTest {
         assertEquals(2, remaining.size());
         assertFalse(remaining.contains(photoB));
         assertEquals(remaining, storage.storedCopies());
+        assertFalse(photoData.contains(photoB));
+    }
+
+    @Test
+    @DisplayName("A-17, ADR-005: Foto B liegt auch in Album C; aus A entfernt, Fotodaten und Kopie bleiben")
+    void keepsPhotoThatIsInAnotherAlbum() {
+        Album albumC = new Album(AlbumId.newId(), new AlbumName("Album C"));
+        albumC.addPhoto(photoData.findById(photoB).orElseThrow());
+        repository.save(albumC);
+
+        assertTrue(useCase.execute(albumA.id(), photoB).isOk());
+
+        assertFalse(savedPhotoIds(albumA.id()).contains(photoB));
+        assertTrue(savedPhotoIds(albumC.id()).contains(photoB));
+        assertTrue(photoData.contains(photoB));
+        assertTrue(storage.storedCopies().contains(photoB));
     }
 
     @Test
@@ -119,7 +140,7 @@ class RemovePhotoUseCaseTest {
         useCase.execute(albumA.id(), photoB);
 
         storage.allowDeleteOf(photoB);
-        Result<?> startUp = new CleanUpCopiesUseCase(repository, storage).execute();
+        Result<?> startUp = new CleanUpCopiesUseCase(repository, photoData, storage).execute();
 
         assertTrue(startUp.isOk());
         assertEquals(savedPhotoIds(albumA.id()), storage.storedCopies());
@@ -166,5 +187,37 @@ class RemovePhotoUseCaseTest {
 
         assertEquals(Reason.LOAD_FAILED, errorOf(result));
         assertEquals(idsOf(albumA), storage.storedCopies());
+    }
+
+    @Test
+    @DisplayName("AK-10.5: Foto B mit Titel „Strand“ liegt auch in Album C; aus A entfernt, "
+            + "C enthält es weiter mit Titel")
+    void otherAlbumKeepsRemovedPhotoWithTitle() {
+        Photo b = photoData.findById(photoB).orElseThrow();
+        b.describe("Strand", "");
+        photoData.save(b);
+        Album albumC = new Album(AlbumId.newId(), new AlbumName("Album C"));
+        albumC.addPhoto(b);
+        repository.save(albumC);
+
+        assertTrue(useCase.execute(albumA.id(), photoB).isOk());
+
+        assertFalse(savedPhotoIds(albumA.id()).contains(photoB));
+        assertTrue(savedPhotoIds(albumC.id()).contains(photoB));
+        assertEquals("Strand", photoData.findById(photoB).orElseThrow().title());
+    }
+
+    @Test
+    @DisplayName("Regression AK-10.1 mit A-17 und #172: eine andere Albumdatei ist defekt; Foto B wird entfernt, "
+            + "Fotodaten und Kopie bleiben bis zum nächsten Start, Warnung")
+    void keepsPhotoDataWhenAnotherAlbumFileIsUnreadable() {
+        repository.addUnreadableAlbum();
+
+        Result<?> result = useCase.execute(albumA.id(), photoB);
+
+        assertEquals(Reason.IMAGE_DATA_NOT_FULLY_REMOVED, warningOf(result));
+        assertFalse(savedPhotoIds(albumA.id()).contains(photoB));
+        assertTrue(photoData.contains(photoB));
+        assertTrue(storage.storedCopies().contains(photoB));
     }
 }

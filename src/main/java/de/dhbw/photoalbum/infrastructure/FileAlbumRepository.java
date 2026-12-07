@@ -83,6 +83,24 @@ public final class FileAlbumRepository implements AlbumRepository {
         return albums;
     }
 
+    /** {@code true}, sobald eine Albumdatei defekt ist, also von {@link #findAll()} übersprungen wird. */
+    @Override
+    public boolean hasUnreadableAlbums() {
+        if (!Files.isDirectory(albumsDirectory)) {
+            return false;
+        }
+        try (Stream<Path> files = Files.list(albumsDirectory)) {
+            for (Path file : files.filter(FileAlbumRepository::isAlbumFile).toList()) {
+                if (readOrSkip(file).isEmpty()) {
+                    return true;
+                }
+            }
+        } catch (IOException e) {
+            throw new StorageException("could not read albums", e);
+        }
+        return false;
+    }
+
     /** Löscht nur die Albumdatei; die Bildkopien löscht der Use Case über {@code PhotoStorage}. */
     @Override
     public void delete(AlbumId id) {

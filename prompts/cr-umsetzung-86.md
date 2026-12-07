@@ -1,6 +1,6 @@
 # Prompt: Umsetzung des Change Request CR-1 (#86)
 
-Versionierte Zusammenfassung der Arbeitsanweisungen an Claude Opus 5.5 (claude.ai) in Block 6. Kein wörtliches Chatprotokoll; die Anweisungen kamen über mehrere Nachrichten.
+Versionierte Zusammenfassung der Arbeitsanweisungen an Claude Opus 5.5 in Claude Code im Web (claude.ai/code) in Block 6. Kein wörtliches Chatprotokoll; die Anweisungen kamen über mehrere Nachrichten.
 
 ## Auftrag
 
@@ -11,4 +11,4 @@ Versionierte Zusammenfassung der Arbeitsanweisungen an Claude Opus 5.5 (claude.a
 
 ## Nach den Reviews
 
-- Setze die Punkte aus den Reviews um (#169, #171) und schreibe die Antwort an den Reviewer als Entwurf; abgeschickt wird sie von Emily.
+- Setze die Punkte aus den Reviews um (#169, #171, #180) und schreibe die Antwort an den Reviewer als Entwurf; abgeschickt wird sie von Emily.

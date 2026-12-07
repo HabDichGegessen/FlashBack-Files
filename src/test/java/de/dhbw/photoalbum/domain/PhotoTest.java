@@ -225,7 +225,7 @@ class PhotoTest {
     }
 
     @Test
-    @DisplayName("Teamentscheidung (als A-22 vorgeschlagen): 5 Tags und ein vorhandener Tag; gemeldet wird das Duplikat")
+    @DisplayName("AK-13.15 (A-22): 5 Tags und ein vorhandener Tag; gemeldet wird das Duplikat")
     void reportsDuplicateTagBeforeTooManyTags() {
         Photo photo = photoWithTags("a", "b", "c", "d", "e");
 
@@ -281,5 +281,15 @@ class PhotoTest {
     @DisplayName("P-02: restore prüft die Tag-Regeln, 6 Tags werden abgelehnt")
     void restoreChecksTagRules() {
         assertThrows(TooManyTagsException.class, () -> photoWithTags("a", "b", "c", "d", "e", "f"));
+    }
+
+    @Test
+    @DisplayName("AK-05.3: Titel mit 101 Zeichen ohne Emoji wird abgelehnt, alter Titel bleibt "
+            + "(ersetzt AlbumTest#tooLongTitleKeepsOldTitle, CHANGE_REQUEST.md 6.1)")
+    void rejectsTooLongTitle() {
+        Photo photo = Photo.restore(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000, "Alt", "");
+
+        assertThrows(TitleTooLongException.class, () -> photo.describe("t".repeat(Photo.MAX_TITLE_LENGTH + 1), ""));
+        assertEquals("Alt", photo.title());
     }
 }

@@ -54,9 +54,9 @@ Die Längen werden nach dem Entfernen der Leerzeichen am Rand gezählt. Emojis z
 | Albumname doppelt | gleiche Schreibweise, andere Groß-/Kleinschreibung, Zahl im Namen, nächste freie Zahl | eindeutiger Name gemäß A-06 | `AlbumNameTest.comparesIgnoringCase`, `AlbumNameTest.appendsToEnteredName`, `AlbumNameTest.usesNextFreeNumber`, entsprechende Tests in `CreateAlbumUseCaseTest` |
 | Fotos je Album | 99 → 100 | das 100. Foto wird angenommen | `AlbumTest.acceptsHundredthPhoto`, `AddPhotoUseCaseTest.acceptsHundredthPhoto` |
 | Fotos je Album | 100 → 101 | abgelehnt; Album bleibt bei 100 | `AlbumTest.rejectsHundredAndFirstPhoto`, `AddPhotoUseCaseTest.rejectsWhenAlbumIsFull` |
-| Titel | 0, 1, 99, 100 Zeichen | gültig; optionaler leerer Titel bleibt leer | `PhotoTest.acceptsEmptyTitleAndDescription`, `PhotoTest.acceptsValuesInsideTitleAndDescriptionBoundaries`, `PhotoTest.acceptsHundredCharacterTitle` |
-| Titel | 101 Zeichen | abgelehnt; alter Titel bleibt erhalten | `PhotoTest.rejectsTitleWithTooManyEmojis`, `AlbumTest.tooLongTitleKeepsOldTitle` |
-| Beschreibung | 0, 1, 499, 500 Zeichen | gültig; Titel bleibt unverändert | `PhotoTest.acceptsEmptyTitleAndDescription`, `PhotoTest.acceptsValuesInsideTitleAndDescriptionBoundaries`, `PhotoTest.acceptsFiveHundredCharacterDescription` |
+| Titel | 0, 1, 99, 100 Zeichen | gültig; optionaler leerer Titel bleibt leer | `PhotoTest.acceptsEmptyTitleAndDescription`, `PhotoTest.acceptsTitleInsideLengthBoundaries`, `PhotoTest.acceptsHundredCharacterTitle` |
+| Titel | 101 Zeichen | abgelehnt; alter Titel bleibt erhalten | `PhotoTest.rejectsTooLongTitle`, `PhotoTest.rejectsTitleWithTooManyEmojis` |
+| Beschreibung | 0, 1, 499, 500 Zeichen | gültig; Titel bleibt unverändert | `PhotoTest.acceptsEmptyTitleAndDescription`, `PhotoTest.acceptsDescriptionInsideLengthBoundaries`, `PhotoTest.acceptsFiveHundredCharacterDescription` |
 | Beschreibung | 501 Zeichen | abgelehnt; vorheriger Titel und Beschreibung bleiben erhalten | `PhotoTest.rejectsTooLongDescriptionAtomically`, `DescribePhotoUseCaseTest.rejectsTooLongDescription` |
 
 ### 2.2 Entscheidungstabelle „Foto hinzufügen“
@@ -97,17 +97,19 @@ Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruch
 | AK-02.8 | Fehler | Entscheidungstabelle | `PhotoTest.reportsFormatBeforeSize`, `AddPhotoUseCaseTest.reportsFormatBeforeSize` |
 | AK-03.1 | Normal | Entscheidungstabelle | `AddPhotoUseCaseTest.addsValidPhoto` |
 | AK-03.2 | Fehler | Entscheidungstabelle, Integration | `AlbumTest.rejectsDuplicateContent`, `AlbumPersistenceIntegrationTest.duplicateIsDetectedAfterRestart` |
-| AK-03.3 | Normal | Äquivalenzklasse | `AlbumTest.allowsSameContentInOtherAlbum`, `AddPhotoUseCaseTest.allowsSamePhotoInOtherAlbum` |
+| AK-03.3 | Normal | Äquivalenzklasse | `AlbumTest.allowsSameContentInOtherAlbum`, `AddPhotoUseCaseTest.reusesSamePhotoInOtherAlbum` |
 | AK-03.4 | Fehler | Entscheidungstabelle | `FileImageInspectorTest.hashDependsOnContentOnly`, `AddPhotoUseCaseTest.rejectsDuplicateWithOtherFileName` |
+| AK-03.5 | Normal | Use-Case-Test | `AddPhotoUseCaseTest.reusedPhotoKeepsItsTitle` |
 | AK-04.1 | Normal | Äquivalenzklasse | `AlbumTest.addsPhotoAtTheEnd`, `AddPhotoUseCaseTest.addsValidPhoto` |
 | AK-04.2 | Grenze | Grenzwertanalyse | `AlbumTest.acceptsHundredthPhoto`, `AddPhotoUseCaseTest.acceptsHundredthPhoto` |
 | AK-04.3 | Fehler | Grenzwertanalyse | `AlbumTest.rejectsHundredAndFirstPhoto`, `AddPhotoUseCaseTest.rejectsWhenAlbumIsFull` |
 | AK-05.1 | Normal | Äquivalenzklasse | `DescribePhotoUseCaseTest.storesTitle` |
 | AK-05.2 | Grenze | Grenzwertanalyse | `PhotoTest.acceptsHundredCharacterTitle`, `DescribePhotoUseCaseTest.acceptsTitleWithMaxLength` |
-| AK-05.3 | Fehler | Grenzwertanalyse | `PhotoTest.rejectsTitleWithTooManyEmojis`, `DescribePhotoUseCaseTest.rejectsTooLongTitle` |
+| AK-05.3 | Fehler | Grenzwertanalyse | `PhotoTest.rejectsTooLongTitle`, `PhotoTest.rejectsTitleWithTooManyEmojis`, `DescribePhotoUseCaseTest.rejectsTooLongTitle` |
 | AK-05.4 | Grenze | Äquivalenzklasse | `PhotoTest.acceptsEmptyTitleAndDescription`, `DescribePhotoUseCaseTest.clearsTitleAndDescription` |
 | AK-05.5 | Grenze | Grenzwertanalyse | `PhotoTest.acceptsFiveHundredCharacterDescription`, `DescribePhotoUseCaseTest.acceptsDescriptionWithMaxLength` |
 | AK-05.6 | Fehler | Grenzwertanalyse | `PhotoTest.rejectsTooLongDescriptionAtomically`, `DescribePhotoUseCaseTest.rejectsTooLongDescription` |
+| AK-05.7 | Normal | Use-Case-Test | `DescribePhotoUseCaseTest.titleIsSharedBetweenAlbums` |
 | AK-06.1 | Normal | Äquivalenzklasse | `CreateAlbumUseCaseTest.createsAlbum`, `ShowAlbumUseCaseTest.listsAllAlbums` |
 | AK-06.2 | Fehler | Äquivalenzklasse | `AlbumNameTest.rejectsBlankName`, `CreateAlbumUseCaseTest.rejectsBlankName` |
 | AK-06.3 | Grenze | Grenzwertanalyse | `AlbumNameTest.acceptsFiftyCharacters`, `CreateAlbumUseCaseTest.acceptsFiftyCharacters` |
@@ -131,10 +133,35 @@ Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruch
 | AK-09.2 | Abbruch | Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
 | AK-09.3 | Fehler | Use-Case-Test | `DeleteAlbumUseCaseTest.warnsWhenOneCopyCannotBeDeleted` |
 | AK-09.4 | Fehler | Use-Case-Test | `DeleteAlbumUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfDeletedAlbum` |
+| AK-09.5 | Normal | Use-Case-Test | `DeleteAlbumUseCaseTest.otherAlbumKeepsSharedPhotoWithTitle` |
+| AK-09.6 | Normal | Use-Case-Test | `DeleteAlbumUseCaseTest.keepsPhotoThatIsInAnotherAlbum` |
 | AK-10.1 | Normal | Use-Case-Test | `RemovePhotoUseCaseTest.removesPhotoAndItsCopy` |
 | AK-10.2 | Abbruch | Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
 | AK-10.3 | Fehler | Use-Case-Test | `RemovePhotoUseCaseTest.warnsWhenCopyCannotBeDeleted` |
 | AK-10.4 | Fehler | Use-Case-Test | `RemovePhotoUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfRemovedPhoto` |
+| AK-10.5 | Normal | Use-Case-Test | `RemovePhotoUseCaseTest.otherAlbumKeepsRemovedPhotoWithTitle` |
+| AK-10.6 | Normal | Use-Case-Test | `RemovePhotoUseCaseTest.removesPhotoAndItsCopy` |
+| AK-11.1 bis AK-11.5 | – | – | ausstehend; UC-08 „Foto in weiteres Album aufnehmen“ ist noch nicht umgesetzt (CHANGE_REQUEST.md 6.2) |
+| AK-13.1 | Normal | Use-Case-Test | `PhotoTest.assignsTag`, `AssignTagUseCaseTest.storesTag` |
+| AK-13.2 | Grenze | Grenzwertanalyse | `PhotoTest.acceptsFifthTag` |
+| AK-13.3 | Fehler | Grenzwertanalyse | `PhotoTest.rejectsSixthTag`, `AssignTagUseCaseTest.rejectsSixthTag` |
+| AK-13.4 | Grenze | Grenzwertanalyse | `PhotoTagTest.acceptsOneCharacter` |
+| AK-13.5 | Grenze | Grenzwertanalyse | `PhotoTagTest.acceptsMaxLength` |
+| AK-13.6 | Fehler | Grenzwertanalyse | `PhotoTagTest.rejectsTooLong`, `AssignTagUseCaseTest.rejectsTooLongTag` |
+| AK-13.7 | Fehler | Grenzwertanalyse | `PhotoTagTest.rejectsEmpty`, `AssignTagUseCaseTest.rejectsEmptyTag` |
+| AK-13.8 | Fehler | Äquivalenzklasse | `PhotoTest.rejectsTagThatDiffersOnlyInCase`, `AssignTagUseCaseTest.rejectsDuplicateIgnoringCase` |
+| AK-13.9 | Normal | Äquivalenzklasse | `PhotoTest.sameTagOnOtherPhoto`, `AssignTagUseCaseTest.otherPhotoUntouched` |
+| AK-13.10 | Normal | Äquivalenzklasse | `PhotoTagTest.stripsWhitespace` |
+| AK-13.11 | Fehler | Äquivalenzklasse | `PhotoTagTest.rejectsBlank` |
+| AK-13.12 | Grenze | Grenzwertanalyse | `PhotoTagTest.acceptsMaxEmojis` |
+| AK-13.13 | Grenze | Grenzwertanalyse | `PhotoTagTest.rejectsTooManyEmojis` |
+| AK-13.14 | Normal | Use-Case-Test | `AssignTagUseCaseTest.tagIsSharedBetweenAlbums` |
+| AK-13.15 | Fehler | Entscheidungstabelle | `PhotoTest.reportsDuplicateTagBeforeTooManyTags` |
+| AK-14.1 | Normal | Use-Case-Test | `PhotoTest.removesTag`, `RemoveTagUseCaseTest.removesTag` |
+| AK-14.2 | Grenze | Grenzwertanalyse | `PhotoTest.removesLastTag`, `RemoveTagUseCaseTest.removesLastTag` |
+| AK-14.3 | Grenze | Grenzwertanalyse | `PhotoTest.removeThenAssignAtLimit` |
+| AK-14.4 | Normal | Use-Case-Test | `RemoveTagUseCaseTest.removingMissingTagChangesNothing` |
+| AK-15.1 bis AK-15.6 | – | – | ausstehend; UC-11 „Fotos nach Tag filtern“ ist noch nicht umgesetzt (CHANGE_REQUEST.md 6.2) |
 | AK-NFA-02.1 | Fehler | Entscheidungstabelle | `AddPhotoUseCaseTest.saveFailureLeavesNoTrace` |
 | AK-KS-01.1 | Normal | Manueller Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
 
@@ -335,3 +362,54 @@ JaCoCo zeigt für `addPhoto` 4/4 Zweige; es gab dort keinen fehlenden Zweig, als
 Dazu kommt `ContentHashTest.normalizesUpperCaseHex` (AK-03.4, A-05): Ein Hash in Großbuchstaben wird klein gespeichert und ist gleich dem kleingeschriebenen. Sonst würde derselbe Inhalt nicht als Duplikat erkannt.
 
 Ergebnis mit 174 Tests: `domain` 140/141 Zeilen, **34/34 Zweige (100 %)**; `ContentHash` 4/4 statt 2/4. Die einzige rote Zeile bleibt `AlbumName.toString` (keine Entscheidung).
+
+## 11. Regression nach dem Change Request CR-1 (#89)
+
+Regressionstests sichern, dass die alten Funktionen nach CR-1 (#86, #87) weiter funktionieren. Verglichen wurden `main` vor dem Change Request (`1d807bf`, nach #175) und nach #183 (`aaa6034`), jeweils mit `./mvnw clean verify`.
+
+| Stand | Tests | rot | übersprungen |
+|---|---|---|---|
+| vor CR-1 (`1d807bf`) | 176 | 0 | 0 |
+| nach #183 (`aaa6034`) | 267 | 0 | 0 |
+| mit diesem PR (#89) | 275 | 0 | 0 |
+
+Kein Test ist `@Disabled`. Gelöscht wurden nur Tests von Methoden und Klassen, die entfallen; ihre AK prüfen andere Tests (Tabelle). Der Übergangs-Adapter aus #182 fiel mit seinem Test in #183 weg.
+
+### 11.1 Vorhersage der Impact Analysis und tatsächliches Ergebnis
+
+Vorhersage aus CHANGE_REQUEST.md 6.1 (K: kompiliert nicht, V: Prüfung widerspricht CR-1, P: offene Entwurfsfrage).
+
+| Vorhersage 6.1 | eingetreten? | gelöst |
+|---|---|---|
+| K: Konstruktoren mit `PhotoRepository` in `AddPhoto`-, `DescribePhoto`-, `ShowAlbum`-, `CleanUpCopies`-, `RemovePhoto`-, `DeleteAlbumUseCaseTest`; Helfer in `RenameAlbumUseCaseTest`, `FileAlbumRepositoryTest`, `InMemoryAlbumRepository`, `FileInputSecurityTest` | ja | `setUp` und Helfer angepasst (#182, #183); die Prüfungen sind gleich geblieben oder kamen dazu, z. B. „Fotodaten von B sind weg“ |
+| K: `AlbumTest#tooLongTitleKeepsOldTitle` (AK-05.3) | ja | entfernt in #183; der in 6.1 verlangte Ersatz in `PhotoTest` fehlte, ergänzt hier als `PhotoTest.rejectsTooLongTitle` |
+| K: `AlbumTest#removesPhoto` (AK-10.1) | ja | angepasst, prüft jetzt den Verweis (#183) |
+| V: `AddPhotoUseCaseTest#allowsSamePhotoInOtherAlbum` (AK-03.3) | ja | ersetzt durch `reusesSamePhotoInOtherAlbum`: dasselbe Foto, eine Bildkopie (A-18, #183) |
+| V: `AddPhotoUseCaseTest#saveFailureLeavesNoTrace` (AK-NFA-02.1) | ja | prüft zusätzlich „keine Fotodaten“; neu `photoSaveFailureLeavesNoTrace` (#183) |
+| V: `FileAlbumRepositoryTest#writesDocumentedFields` | ja | ersetzt durch die Felder von Version 2 (#183) |
+| V: `AlbumPersistenceIntegrationTest` (R-06: keine Prüfung verlieren) | ja | auf `FilePhotoRepository` umgestellt (#183). Dabei fiel die Prüfung des Titels „B2“ weg; hier wieder ergänzt |
+| P: `DescribePhotoUseCaseTest#unknownAlbum` (P-03) | nein | `albumId` bleibt; neu `photoOfOtherAlbum` (P-03) |
+| P: `AlbumTest` mit `addPhoto(Photo)` (P-01) | nein | `addPhoto` nimmt weiter ein `Photo` (P-01) |
+| `FilePhotoStorageTest#storesCopyUnderPhotoId`: `@DisplayName` nennt A-07 | ja | „A-07“ durch „ADR-005“ ersetzt (hier) |
+
+**Nicht vorhergesagt:**
+- `performance/Nfa01Fixture` (Messung NFA-01, kein Test) brauchte den neuen Konstruktor von `AddPhotoUseCase` (#183).
+- `InMemoryPhotoRepository` musste auch die Tags kopieren, sonst hätte ein gescheiterter Use Case das gespeicherte Foto verändert (#183).
+- In #182 fehlte `AlbumPersistenceIntegrationTest#cleanUpKeepsCopiesWhenAnAlbumFileIsBroken` (#172), obwohl die Änderung ihn nicht betraf. Im Review gefunden und vor dem Merge wiederhergestellt (`9ae9bb3`).
+
+### 11.2 Ergänzte Regressionstests
+
+Jeder Test verbindet eine alte Funktion mit einer neuen Regel.
+
+| Test | alte Funktion | neue Regel |
+|---|---|---|
+| `RemovePhotoUseCaseTest.keepsPhotoDataWhenAnotherAlbumFileIsUnreadable` | AK-10.1, AK-10.3 | A-17 und #172: Ist eine andere Albumdatei defekt, wird nichts gelöscht, sie könnte das Foto enthalten (R-02) |
+| `DeleteAlbumUseCaseTest.keepsPhotoDataWhenAnotherAlbumFileIsUnreadable` | AK-09.1, AK-09.3 | wie oben |
+| `AlbumPersistenceIntegrationTest.renameAndDescribeAfterMigrationSurviveRestart` | UC-03, UC-07, Neustart (#69) | Format Version 2 nach der Migration |
+
+Ohne die Abfrage `hasUnreadableAlbums` in `PhotoAccess.deleteOrphans` blieben vorher alle Tests grün; jetzt schlagen die beiden ersten Tests fehl (Mutation wie in 10.2). Neue AK ohne Test bekamen einen (AK-03.5, AK-09.5, AK-10.5, AK-13.14); vorhandene Tests nennen jetzt ihre AK-ID (AK-05.7, AK-09.6, AK-10.6, AK-13.15, AK-14.4). Traceability in Abschnitt 3.
+
+### 11.3 Offen
+
+- **Albumdatei Version 1 ohne Migration:** `FileAlbumRepository` liest Version 1 weiter. Scheitert die Migration beim Start, läuft die App weiter. Wird ein noch nicht migriertes Album dann gespeichert (z. B. umbenannt), schreibt die App es als Version 2 ohne Fotodaten; Titel und Beschreibungen sind verloren, und die Migration findet beim nächsten Start nichts mehr. Das widerspricht CHANGE_REQUEST.md 5.3 („unterbrochene Migration läuft beim nächsten Start erneut mit demselben Ergebnis“). Ein Test dafür wäre heute rot; Issue #186, Korrektur mit Tests in #187.
+- **AK-11.x und AK-15.x:** UC-08 und UC-11 sind noch nicht umgesetzt; ihre Tests folgen mit der Umsetzung.

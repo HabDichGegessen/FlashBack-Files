@@ -4,8 +4,6 @@ import de.dhbw.photoalbum.application.port.AlbumRepository;
 import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
-import de.dhbw.photoalbum.domain.Photo;
-import de.dhbw.photoalbum.domain.PhotoTag;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -24,6 +22,7 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
     private boolean failOnFindAll;
     private boolean failOnFindById;
     private boolean failOnDelete;
+    private boolean unreadableAlbum;
 
     public void failOnSave() {
         this.failOnSave = true;
@@ -39,6 +38,11 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
 
     public void failOnDelete() {
         this.failOnDelete = true;
+    }
+
+    /** Wie eine defekte Albumdatei: {@link #findAll()} übergeht sie, {@link #hasUnreadableAlbums()} meldet sie. */
+    public void addUnreadableAlbum() {
+        this.unreadableAlbum = true;
     }
 
     @Override
@@ -65,6 +69,14 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
         return store.values().stream().map(InMemoryAlbumRepository::copy).toList();
     }
 
+    @Override
+    public boolean hasUnreadableAlbums() {
+        if (failOnFindAll) {
+            throw new StorageException("simulated: read failed", null);
+        }
+        return unreadableAlbum;
+    }
+
     /** Anzahl gespeicherter Alben, auch wenn {@link #findAll()} gerade einen Fehler simuliert. */
     public int size() {
         return store.size();
@@ -79,10 +91,6 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
     }
 
     private static Album copy(Album album) {
-        List<Photo> photos = album.photos().stream()
-                .map(p -> Photo.restore(p.id(), p.hash(), p.format(), p.sizeBytes(), p.title(), p.description(),
-                        p.tags().stream().map(PhotoTag::value).toList()))
-                .toList();
-        return Album.restore(album.id(), album.name(), photos);
+        return Album.restore(album.id(), album.name(), album.photos());
     }
 }

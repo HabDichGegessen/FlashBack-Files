@@ -9,7 +9,10 @@ import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.AlbumName;
 import de.dhbw.photoalbum.domain.Photo;
+import de.dhbw.photoalbum.domain.ImageFormat;
 import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoRef;
+import de.dhbw.photoalbum.domain.PhotoTag;
 import de.dhbw.photoalbum.domain.TestPhotos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +20,7 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -31,14 +35,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ShowAlbumUseCaseTest {
 
     private InMemoryAlbumRepository repository;
+    private InMemoryPhotoRepository photoData;
     private FakePhotoStorage storage;
     private ShowAlbumUseCase useCase;
 
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
+        photoData = new InMemoryPhotoRepository();
         storage = new FakePhotoStorage();
-        useCase = new ShowAlbumUseCase(repository, storage);
+        useCase = new ShowAlbumUseCase(repository, photoData, storage);
     }
 
     private void saveAlbum(String name) {
@@ -46,10 +52,12 @@ class ShowAlbumUseCaseTest {
     }
 
     private Album saveAlbumWithPhotos(Photo... photos) {
-        Album album = Album.restore(AlbumId.newId(), new AlbumName("Album A"), List.of(photos));
+        Album album = Album.restore(AlbumId.newId(), new AlbumName("Album A"),
+                Stream.of(photos).map(Photo::ref).toList());
         repository.save(album);
         for (Photo photo : photos) {
             storage.storeCopy(photo, Path.of("original.jpg"));
+            photoData.save(photo);
         }
         return album;
     }
@@ -119,7 +127,7 @@ class ShowAlbumUseCaseTest {
         Album opened = valueOf(useCase.openAlbum(album.id()));
 
         assertEquals(3, opened.photoCount());
-        for (Photo photo : opened.photos()) {
+        for (PhotoRef photo : opened.photos()) {
             assertArrayEquals(storage.contentOf(photo.id()), valueOf(useCase.readPhoto(album.id(), photo.id())));
         }
     }
@@ -150,7 +158,8 @@ class ShowAlbumUseCaseTest {
     @Test
     @DisplayName("openAlbum: Album lässt sich nicht lesen, LOAD_FAILED")
     void openAlbumReportsLoadFailure() {
-        ShowAlbumUseCase withBrokenRepository = new ShowAlbumUseCase(new UnreadableRepository(), storage);
+        ShowAlbumUseCase withBrokenRepository = new ShowAlbumUseCase(new UnreadableRepository(), photoData,
+                storage);
 
         assertEquals(Reason.LOAD_FAILED, errorOf(withBrokenRepository.openAlbum(AlbumId.newId())));
     }
@@ -179,6 +188,97 @@ class ShowAlbumUseCaseTest {
         assertEquals(Reason.PHOTO_NOT_FOUND, errorOf(useCase.readPhoto(album.id(), PhotoId.newId())));
     }
 
+
+    @Test
+    @DisplayName("ADR-005: photosOf liefert die Fotos in der Reihenfolge des Albums, mit Titel aus den Fotodaten")
+    void photosOfReturnsPhotoDataInAlbumOrder() {
+        Photo a = Photo.restore(PhotoId.newId(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000, "Strand", "");
+        Photo b = TestPhotos.jpeg(2);
+        Album album = saveAlbumWithPhotos(b, a);
+
+        List<Photo> photos = valueOf(useCase.photosOf(album.id()));
+
+        assertEquals(List.of(b.id(), a.id()), photos.stream().map(Photo::id).toList());
+        assertEquals("Strand", photos.get(1).title());
+    }
+
+    @Test
+    @DisplayName("photosOf: Fotodaten eines Fotos fehlen; die übrigen erscheinen (A-08)")
+    void photosOfSkipsMissingPhotoData() {
+        Photo a = TestPhotos.jpeg(1);
+        Photo missing = TestPhotos.jpeg(2);
+        Album album = saveAlbumWithPhotos(a, missing);
+        photoData.delete(missing.id());
+
+        assertEquals(List.of(a.id()), valueOf(useCase.photosOf(album.id())).stream().map(Photo::id).toList());
+        assertEquals(Reason.PHOTO_UNREADABLE, errorOf(useCase.readPhoto(album.id(), missing.id())));
+    }
+
+    @Test
+    @DisplayName("photosOf: Fotodaten lassen sich nicht lesen, LOAD_FAILED")
+    void photosOfReportsLoadFailure() {
+        Album album = saveAlbumWithPhotos(TestPhotos.jpeg(1));
+        photoData.failOnRead();
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(useCase.photosOf(album.id())));
+    }
+
+    @Test
+    @DisplayName("AK-15.1 / AK-15.3 / AK-15.4: filtert nur dieses Album, ohne Unterschied bei Groß-/Kleinschreibung")
+    void filtersAlbumPhotosByTagIgnoringCase() {
+        Photo beach = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand"));
+        Photo lowercaseBeach = Photo.restore(TestPhotos.jpeg(2).id(), TestPhotos.hash(2), ImageFormat.JPEG, 1_000,
+                "", "", List.of("strand"));
+        Photo mountain = Photo.restore(TestPhotos.jpeg(3).id(), TestPhotos.hash(3), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Berg"));
+        Album album = saveAlbumWithPhotos(beach, lowercaseBeach, mountain);
+        Album otherAlbum = Album.restore(AlbumId.newId(), new AlbumName("Album B"), List.of(
+                Photo.restore(TestPhotos.jpeg(4).id(), TestPhotos.hash(4), ImageFormat.JPEG, 1_000,
+                        "", "", List.of("Strand")).ref()));
+        repository.save(otherAlbum);
+
+        List<Photo> matches = valueOf(useCase.photosWithTag(album.id(), new PhotoTag("STRAND")));
+
+        assertEquals(List.of(beach.id(), lowercaseBeach.id()), matches.stream().map(Photo::id).toList());
+    }
+
+    @Test
+    @DisplayName("AK-15.5: tagsOf liefert nur einmalige Tags des geöffneten Albums")
+    void tagsOfReturnsUniqueTagsFromOpenedAlbum() {
+        Photo beach = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand"));
+        Photo lowercaseBeach = Photo.restore(TestPhotos.jpeg(4).id(), TestPhotos.hash(4), ImageFormat.JPEG, 1_000,
+                "", "", List.of("strand"));
+        Photo mountain = Photo.restore(TestPhotos.jpeg(3).id(), TestPhotos.hash(3), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Berg"));
+        Album album = saveAlbumWithPhotos(beach, lowercaseBeach, mountain);
+        Photo other = Photo.restore(TestPhotos.jpeg(2).id(), TestPhotos.hash(2), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Ski"));
+        Album otherAlbum = Album.restore(AlbumId.newId(), new AlbumName("Album B"), List.of(other.ref()));
+        repository.save(otherAlbum);
+        photoData.save(other);
+
+        List<PhotoTag> tags = valueOf(useCase.tagsOf(album.id()));
+
+        assertEquals(List.of(new PhotoTag("Strand"), new PhotoTag("Berg")), tags);
+    }
+
+    @Test
+    @DisplayName("AK-15.5: tagsOf meldet LOAD_FAILED, wenn Fotodaten nicht gelesen werden können")
+    void tagsOfReportsLoadFailure() {
+        Album album = saveAlbumWithPhotos(TestPhotos.jpeg(1));
+        photoData.failOnRead();
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(useCase.tagsOf(album.id())));
+    }
+
+    @Test
+    @DisplayName("tagsOf: unbekanntes Album ergibt ALBUM_NOT_FOUND")
+    void tagsOfUnknownAlbum() {
+        assertEquals(Reason.ALBUM_NOT_FOUND, errorOf(useCase.tagsOf(AlbumId.newId())));
+    }
+
     /** Repository, dessen Alben sich nicht lesen lassen. */
     private static final class UnreadableRepository implements AlbumRepository {
 
@@ -194,6 +294,11 @@ class ShowAlbumUseCaseTest {
 
         @Override
         public List<Album> findAll() {
+            throw new StorageException("simulated: cannot read", null);
+        }
+
+        @Override
+        public boolean hasUnreadableAlbums() {
             throw new StorageException("simulated: cannot read", null);
         }
 

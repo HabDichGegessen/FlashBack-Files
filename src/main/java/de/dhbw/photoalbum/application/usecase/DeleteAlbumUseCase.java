@@ -1,10 +1,12 @@
 package de.dhbw.photoalbum.application.usecase;
 
 import de.dhbw.photoalbum.application.port.AlbumRepository;
+import de.dhbw.photoalbum.application.port.PhotoRepository;
 import de.dhbw.photoalbum.application.port.PhotoStorage;
 import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.domain.AlbumId;
-import de.dhbw.photoalbum.domain.Photo;
+import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoRef;
 
 import java.util.List;
 import java.util.Objects;
@@ -14,23 +16,28 @@ import java.util.Objects;
  * Fotos holen → Album löschen → Kopien löschen. So ist das Album auch dann gelöscht, wenn danach eine Kopie nicht
  * gelöscht werden kann (AK-09.3); diese Kopie entfernt {@link CleanUpCopiesUseCase} beim nächsten Start (AK-09.4).
  * Die Rückfrage stellt die Oberfläche; bei Abbruch wird der Use Case nicht aufgerufen (AK-09.2).
+ *
+ * <p>A-17, ADR-005: Gelöscht werden Fotodaten und Bildkopie nur der Fotos, die danach in keinem Album mehr liegen.
  */
 public final class DeleteAlbumUseCase {
 
     private final AlbumRepository albums;
+    private final PhotoRepository photos;
     private final PhotoStorage storage;
 
-    public DeleteAlbumUseCase(AlbumRepository albums, PhotoStorage storage) {
+    public DeleteAlbumUseCase(AlbumRepository albums, PhotoRepository photos, PhotoStorage storage) {
         this.albums = Objects.requireNonNull(albums, "albums");
+        this.photos = Objects.requireNonNull(photos, "photos");
         this.storage = Objects.requireNonNull(storage, "storage");
     }
 
     public Result<Void> execute(AlbumId albumId) {
         Objects.requireNonNull(albumId, "albumId");
-        return AlbumAccess.withAlbum(albums, albumId, album -> delete(albumId, album.photos()));
+        return AlbumAccess.withAlbum(albums, albumId,
+                album -> delete(albumId, album.photos().stream().map(PhotoRef::id).toList()));
     }
 
-    private Result<Void> delete(AlbumId albumId, List<Photo> photos) {
+    private Result<Void> delete(AlbumId albumId, List<PhotoId> photoIds) {
         try {
             albums.delete(albumId);
         } catch (StorageException e) {
@@ -38,15 +45,9 @@ public final class DeleteAlbumUseCase {
             return Result.error(Reason.DELETE_FAILED);
         }
 
-        boolean allCopiesDeleted = true;
-        for (Photo photo : photos) {
-            try {
-                storage.deleteCopy(photo);
-            } catch (StorageException e) {
-                // Mit den übrigen Kopien weitermachen (ARCHITECTURE.md 6.2, AK-09.3).
-                allCopiesDeleted = false;
-            }
-        }
-        return allCopiesDeleted ? Result.ok(null) : Result.warning(Reason.IMAGE_DATA_NOT_FULLY_REMOVED);
+        // Mit den übrigen Fotos weitermachen; Reste entfernt der Abgleich beim nächsten Start (AK-09.3).
+        return PhotoAccess.deleteOrphans(albums, photos, storage, photoIds)
+                ? Result.ok(null)
+                : Result.warning(Reason.IMAGE_DATA_NOT_FULLY_REMOVED);
     }
 }
