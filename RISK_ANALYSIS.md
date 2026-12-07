@@ -1,10 +1,10 @@
 # RISK_ANALYSIS.md · Photo Album
 
-Release- und Risikoanalyse zum Abschluss (Software Engineering II.1, Block 7, Projektbeschreibung Abschnitt 14). Dieser Teil (#95) enthält die Risiken, die Risikomatrix und die Maßnahmen, Abschnitt 4 die Quality Gates (#96). Rollout-Plan und KI-Governance (#97) sowie die Release-Entscheidung (#98) folgen in eigenen Karten.
+Release- und Risikoanalyse zum Abschluss (Software Engineering II.1, Block 7, Projektbeschreibung Abschnitt 14). Dieser Teil (#95) enthält die Risiken, die Risikomatrix und die Maßnahmen, Abschnitt 4 die Quality Gates (#96), Abschnitt 5 und 6 Rollout-Plan und KI-Governance (#97), Abschnitt 7 die Release-Entscheidung (#98).
 
 Stand: `main` am 07.12.2026 abends, nach dem Merge der Impact Analysis (#149, #150, #156), der Umsetzung des Change Request (#169, #171, #179, #181 bis #185) und der Fehlerbehebungen #178 und #187.
 
-Die Risiken heißen RA-01 bis RA-08, damit sie nicht mit R-01 bis R-10 aus CHANGE_REQUEST.md verwechselt werden.
+Die Risiken heißen RA-01 bis RA-09, damit sie nicht mit R-01 bis R-10 aus CHANGE_REQUEST.md verwechselt werden.
 
 ## 1. Risiken
 
@@ -22,6 +22,7 @@ Die Bewertung gilt für den heutigen Stand, also nach den Maßnahmen, die schon 
 | RA-06 | Projekt | **Fehler aus KI-Ergebnissen gelangen in die Abgabe:** Viele PRs tragen das Label `ai-assisted`; eine KI-Ausgabe kann plausibel klingen und trotzdem falsch sein. | mittel | mittel | Mehrfach im eigenen Projekt belegt, jeweils im Review gefunden: In AI_USAGE.md Fall 3 wurde eine Begründung zuerst falsch beurteilt und erst gegen den Code korrigiert (#141); KI-Code in #182 löschte einen bestehenden Test; #183 enthielt den Datenverlust aus #186; die Reviews zu #149 bis #169 fanden mehrere fehlende Festlegungen (A-17 bis A-22). Das Review fängt viel ab, aber nicht sicher alles. |
 | RA-07 | Produkt | **Performance nach CR-1:** Ein Album öffnen liest jetzt bis zu 100 Fotodateien statt einer Albumdatei (CHANGE_REQUEST.md R-09). | niedrig | mittel | Die letzte Messung nach A-14 lag bei höchstens 1,7 Sekunden (Grenze 3 Sekunden, CHANGELOG, #73), es gibt also Reserve. Für den Stand nach CR-1 ist NFA-01 ohne neue Messung aber nicht belegt. |
 | RA-08 | Produkt | **Titel und Beschreibungen gehen bei einer Albumdatei Version 1 verloren:** Wird eine Albumdatei im alten Format ohne Migration gespeichert, fehlen danach Titel und Beschreibungen (#186). | niedrig | hoch | Der Fehler war auf `main` und ist mit #187 behoben: Eine Albumdatei Version 1 wird nur noch durch die Migration gelesen. Gefunden im Review, nicht durch einen automatischen Test; das zeigt, dass Datenformat und Migration der empfindlichste Teil von CR-1 sind. |
+| RA-09 | Produkt | **Datenverlust beim Rollback auf v1.0.0:** v1.0.0 kann Albumdateien Version 2 nicht lesen und hält beim Start alle Bildkopien für übrig (Abschnitt 5, „Rollback“). Wer nach dem Update ohne Backup zu v1.0.0 zurückgeht, verliert alle Bildkopien. | niedrig | hoch | Am 07.12.2026 mit dem Code von v1.0.0 nachgeprüft (#194). Ein Rollback ist selten, weil v1.1.0 keinen bekannten Fehler hat; passiert er ohne Backup, sind die Kopien unwiderruflich weg. Die Originaldateien bleiben unberührt (A-02). |
 
 ## 2. Risikomatrix
 
@@ -31,9 +32,9 @@ Zeilen: Wahrscheinlichkeit, Spalten: Auswirkung.
 |---|---|---|---|
 | **hoch** | | | |
 | **mittel** | | RA-05, RA-06 | RA-04 |
-| **niedrig** | | RA-03, RA-07 | RA-01, RA-02, RA-08 |
+| **niedrig** | | RA-03, RA-07 | RA-01, RA-02, RA-08, RA-09 |
 
-**Lesart:** Je weiter rechts oben, desto dringender. RA-04 ist das größte Risiko und betrifft vor allem die Abgabe. RA-01, RA-02 und RA-08 betreffen Daten der Nutzer:in: Durch die umgesetzten Maßnahmen sind sie unwahrscheinlich geworden, bleiben aber wichtig, weil sich ein Datenverlust nicht rückgängig machen lässt. In der ersten Fassung dieser Analyse (Mittag des 07.12.) standen RA-04 noch bei „hoch“ und RA-02 und RA-03 bei „mittel“; die Verschiebung nach unten ist das Ergebnis der Maßnahmen in Abschnitt 3.
+**Lesart:** Je weiter rechts oben, desto dringender. RA-04 ist das größte Risiko und betrifft vor allem die Abgabe. RA-01, RA-02, RA-08 und RA-09 betreffen Daten der Nutzer:in: Durch die umgesetzten Maßnahmen sind sie unwahrscheinlich geworden, bleiben aber wichtig, weil sich ein Datenverlust nicht rückgängig machen lässt. In der ersten Fassung dieser Analyse (Mittag des 07.12.) standen RA-04 noch bei „hoch“ und RA-02 und RA-03 bei „mittel“; die Verschiebung nach unten ist das Ergebnis der Maßnahmen in Abschnitt 3.
 
 ## 3. Maßnahmen
 
@@ -49,6 +50,7 @@ Die Verantwortlichen orientieren sich an den Karten, die die Person bearbeitet. 
 | RA-06 | Jeder PR mit `ai-assisted` wird von einer Person geprüft, die nicht mit derselben KI-Sitzung gearbeitet hat, und zwar gegen REQUIREMENTS.md, CHANGE_REQUEST.md und den Code; gelöschte oder abgeschwächte Tests im Review gezielt suchen. Verworfene KI-Vorschläge kommen in AI_USAGE.md; Abschluss-Check in #99. | laufend | vermindern | Iven Müller | AI_USAGE.md, #99 |
 | RA-07 | Messung nach A-14 mit dem Stand von v1.1.0 wiederholen und im CHANGELOG eintragen. | offen | überwachen | Dominik Walz | NFA-01, A-14, #73 |
 | RA-08 | #187 ist gemergt; #186 nach Prüfung schließen. Sollte der Fehler doch im Release stecken, in CHANGELOG.md unter „Known limitations“ aufnehmen. | erledigt bis auf das Schließen von #186 | vermeiden | Steven Frolov | #186, #187 |
+| RA-09 | Vor dem ersten Start von v1.1.0 den Datenordner sichern; Rollback nur mit diesem Backup (Abschnitt 5). Hinweis im Release-Text zu v1.1.0 und im README (Bedingung B4 in Abschnitt 7). | offen | vermindern | Steven Frolov | #97, #98, A-12 |
 
 ## 4. Quality Gates
 
@@ -119,4 +121,33 @@ Zusammenfassung der Regeln aus [AGENTS.md](AGENTS.md), [AI_USAGE.md](AI_USAGE.md
 
 ## 7. Release-Entscheidung
 
-folgt in #98
+**Frage (Projektbeschreibung Abschnitt 14):** Würden wir v1.1.0 (Tag `v1.1.0` auf `322755a`) produktiv freigeben?
+
+**Entscheidung des Teams: Ja, unter Bedingungen.** Funktionen und Geschäftsregeln sind ausreichend abgesichert, es fehlen aber Nachweise (QG-2, QG-5, QG-6), und ein Datenverlust bei der Migration ließe sich nicht rückgängig machen (RA-02). Produktiv freigegeben wird v1.1.0 erst, wenn B1 bis B4 erfüllt sind. Bis dahin ist v1.1.0 der Stand für die Abgabe, nicht für Nutzer:innen mit echten Fotos.
+
+**Begründung**
+
+| Grundlage | Befund | Folge für die Entscheidung |
+|---|---|---|
+| QG-1, QG-3, QG-4 (erfüllt) | CI grün, 292 Tests; Branch Coverage `domain` 96 %, `application` 92 %; kein offener Fehler | Die Funktionen und die Geschäftsregeln sind automatisch geprüft → spricht für „ja“ |
+| RA-01, RA-02, RA-08 (niedrig / hoch) | Maßnahmen erledigt (#178, #181, #183, #184, #187), jeweils mit Test | unwahrscheinlich, aber nicht umkehrbar; die Migration trifft jede Nutzer:in mit Daten aus v1.0.0 genau einmal → Bedingung B4 |
+| RA-09 (niedrig / hoch) | Rollback auf v1.0.0 ohne Backup löscht alle Bildkopien (Abschnitt 5) | ein Zurück gibt es nur mit Backup → Bedingung B4 |
+| QG-2 (nicht erfüllt) | Für fünf manuelle Systemtests fehlt das Protokoll (AK-01.1, AK-01.2, AK-09.2, AK-10.2, AK-KS-01.1) | darunter die Rückfragen vor dem Löschen und KS-01 (nichts verlässt das Gerät) → Bedingung B1 |
+| QG-5, RA-07 (nicht erfüllt / niedrig, mittel) | NFA-01 seit CR-1 nicht gemessen; Usability-Test NFA-05 ausstehend (#74) | Die letzte Messung lag bei 1,7 s von 3 s, eine Verletzung ist also unwahrscheinlich, aber nicht belegt → Bedingung B2 |
+| QG-6, RA-06 (nicht erfüllt / mittel, mittel) | #188 hat kein Review einer anderen Person | reiner Doku-PR (Rückblick zum Change Request), kein Code → Bedingung B3, kein Grund für „nein“ |
+| RA-03 (niedrig / mittel) | `ui` ohne automatische Tests, neue Abläufe manuell geprüft (#185) | in Kauf genommen: Die Regeln liegen in der getesteten Domäne; die offenen Protokolle deckt B1 ab |
+| RA-04, RA-05 (Projekt) | betreffen Abgabe und Präsentation | kein Einfluss auf die Freigabe des Produkts |
+
+**Warum nicht „nein“:** Kein Gate scheitert an einer Funktion, und kein bekannter Fehler ist offen. Die offenen Punkte sind fehlende Nachweise, keine fehlenden Funktionen.
+**Warum nicht „ja“ ohne Bedingungen:** Zwei NFA sind für den Stand nach CR-1 nicht belegt, und die Migration ändert die Daten jeder Nutzer:in, ohne dass sich das rückgängig machen lässt.
+
+**Bedingungen für die Freigabe**
+
+| ID | Bedingung | schließt | verantwortlich |
+|---|---|---|---|
+| B1 | Die manuellen Systemtests aus TESTING.md 5 durchführen und Datum, Tester:in und Commit eintragen | QG-2, RA-03 | Emily Hägele |
+| B2 | NFA-01 nach A-14 auf dem Stand von v1.1.0 messen und in TESTING.md 7 eintragen; Usability-Test durchführen (#74) | QG-5, RA-07 | Dominik Walz (NFA-01), Eric Heinitz (#74) |
+| B3 | #188 nachträglich von einer anderen Person als der Autor:in reviewen lassen | QG-6, RA-06 | Steven Frolov |
+| B4 | Im Release-Text zu v1.1.0 und im README darauf hinweisen, vor dem ersten Start von v1.1.0 den Datenordner zu sichern (A-12), und den Rollback aus Abschnitt 5 beschreiben | RA-02, RA-09 | Steven Frolov |
+
+Sind B1 bis B4 erfüllt, gilt v1.1.0 ohne neue Entscheidung als freigegeben und wird nach dem Rollout-Plan in Abschnitt 5 ausgeliefert. Scheitert dabei ein Test oder liegt NFA-01 über 3 Sekunden, wird neu entschieden.
