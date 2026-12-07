@@ -54,7 +54,7 @@ final class AlbumJson {
      */
     static Album read(String json) {
         try {
-            Map<String, Object> root = object(new Parser(json).parseDocument());
+            Map<String, Object> root = object(parse(json));
             List<Photo> photos = new ArrayList<>();
             for (Object entry : array(root.get("photos"))) {
                 Map<String, Object> p = object(entry);
@@ -74,7 +74,12 @@ final class AlbumJson {
         }
     }
 
-    private static String quote(String value) {
+    /** Liest JSON in Map, List, String, BigDecimal, Boolean oder null; auch für {@link AlbumFormatMigration}. */
+    static Object parse(String json) {
+        return new Parser(json).parseDocument();
+    }
+
+    static String quote(String value) {
         StringBuilder out = new StringBuilder("\"");
         for (int i = 0; i < value.length(); i++) {
             char c = value.charAt(i);
@@ -97,28 +102,28 @@ final class AlbumJson {
     }
 
     @SuppressWarnings("unchecked")
-    private static Map<String, Object> object(Object value) {
+    static Map<String, Object> object(Object value) {
         if (!(value instanceof Map<?, ?>)) {
             throw new IllegalArgumentException("expected object");
         }
         return (Map<String, Object>) value;
     }
 
-    private static List<?> array(Object value) {
+    static List<?> array(Object value) {
         if (!(value instanceof List<?> list)) {
             throw new IllegalArgumentException("expected array");
         }
         return list;
     }
 
-    private static String string(Map<String, Object> object, String field) {
+    static String string(Map<String, Object> object, String field) {
         if (!(object.get(field) instanceof String value)) {
             throw new IllegalArgumentException("missing text field " + field);
         }
         return value;
     }
 
-    private static long number(Map<String, Object> object, String field) {
+    static long number(Map<String, Object> object, String field) {
         if (!(object.get(field) instanceof BigDecimal value)) {
             throw new IllegalArgumentException("missing number field " + field);
         }
