@@ -1,18 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1530" height="1166" viewBox="0 0 1530 1166" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1690" height="1502" viewBox="0 0 1690 1502" font-family="Arial, Helvetica, sans-serif">
   <title>Sequenzdiagramm Foto hinzufügen</title>
   <defs>
     <marker id="solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4A4F55"/></marker>
     <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="#4A4F55" stroke-width="1.5"/></marker>
   </defs>
-  <rect width="1530" height="1166" fill="#FFFFFF"/>
-  <line x1="90" y1="96" x2="90" y2="1124" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="390" y1="70" x2="390" y2="1124" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="590" y1="70" x2="590" y2="1124" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="790" y1="70" x2="790" y2="1124" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="970" y1="70" x2="970" y2="1124" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="1135" y1="70" x2="1135" y2="1124" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="1270" y1="70" x2="1270" y2="1124" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="1420" y1="70" x2="1420" y2="1124" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <rect width="1690" height="1502" fill="#FFFFFF"/>
+  <line x1="90" y1="96" x2="90" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="390" y1="70" x2="390" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="590" y1="70" x2="590" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="790" y1="70" x2="790" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="970" y1="70" x2="970" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="1140" y1="70" x2="1140" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="1295" y1="70" x2="1295" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="1430" y1="70" x2="1430" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="1580" y1="70" x2="1580" y2="1438" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
   <g stroke="#333" stroke-width="1.5" fill="none">
     <circle cx="90" cy="38" r="8"/>
     <line x1="90" y1="46" x2="90" y2="66"/>
@@ -29,97 +30,126 @@
   <text x="790" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:AlbumRepository</text>
   <rect x="895.0" y="30" width="150" height="40" rx="10" fill="#5F6368" stroke="#5F6368" stroke-width="1.5"/>
   <text x="970" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:ImageInspector</text>
-  <rect x="1085.0" y="30" width="100" height="40" rx="10" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
-  <text x="1135" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:Photo</text>
-  <rect x="1220.0" y="30" width="100" height="40" rx="10" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
-  <text x="1270" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:Album</text>
-  <rect x="1345.0" y="30" width="150" height="40" rx="10" fill="#5F6368" stroke="#5F6368" stroke-width="1.5"/>
-  <text x="1420" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:PhotoStorage</text>
-  <rect x="40" y="560" width="1465" height="552" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
-  <path d="M40,560 H68.675 V572 L60.675,580 H40 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
-  <text x="47" y="575" font-size="12" font-weight="bold" fill="#222">alt</text>
-  <text x="76.675" y="575" font-size="12" font-style="italic" fill="#5F6368">[kein Fehler]</text>
-  <line x1="40" y1="990" x2="1505" y2="990" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
-  <text x="48" y="1006" font-size="12" font-style="italic" fill="#5F6368">[Duplikat: gleicher SHA-256 schon im Album (A-05)]</text>
-  <rect x="55" y="690" width="1435" height="288" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
-  <path d="M55,690 H83.675 V702 L75.675,710 H55 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
-  <text x="62" y="705" font-size="12" font-weight="bold" fill="#222">alt</text>
-  <text x="91.675" y="705" font-size="12" font-style="italic" fill="#5F6368">[gespeichert]</text>
-  <line x1="55" y1="820" x2="1490" y2="820" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
-  <text x="63" y="836" font-size="12" font-style="italic" fill="#5F6368">[Speichern scheitert (NFA-02)]</text>
-  <rect x="785.0" y="188" width="10" height="44" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="965.0" y="260" width="10" height="116" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="1130.0" y="404" width="10" height="62" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="1265.0" y="500" width="10" height="102" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="1415.0" y="630" width="10" height="22" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="785.0" y="666" width="10" height="188" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="1415.0" y="882" width="10" height="22" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="1265.0" y="1006" width="10" height="18" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="585.0" y="152" width="10" height="908" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1060.0" y="30" width="160" height="40" rx="10" fill="#5F6368" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="1140" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:PhotoRepository</text>
+  <rect x="1245.0" y="30" width="100" height="40" rx="10" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+  <text x="1295" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:Photo</text>
+  <rect x="1380.0" y="30" width="100" height="40" rx="10" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+  <text x="1430" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:Album</text>
+  <rect x="1505.0" y="30" width="150" height="40" rx="10" fill="#5F6368" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="1580" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:PhotoStorage</text>
+  <rect x="40" y="624" width="1625" height="800" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
+  <path d="M40,624 H68.675 V636 L60.675,644 H40 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
+  <text x="47" y="639" font-size="12" font-weight="bold" fill="#222">alt</text>
+  <text x="76.675" y="639" font-size="12" font-style="italic" fill="#5F6368">[kein Fehler, neues Foto]</text>
+  <line x1="40" y1="1130" x2="1665" y2="1130" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="48" y="1146" font-size="12" font-style="italic" fill="#5F6368">[kein Fehler, vorhandenes Foto (A-18): keine zweite Kopie, keine neue Fotodatei]</text>
+  <line x1="40" y1="1298" x2="1665" y2="1298" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="48" y="1314" font-size="12" font-style="italic" fill="#5F6368">[Duplikat: gleicher SHA-256 schon im Album (A-05)]</text>
+  <rect x="55" y="788" width="1595" height="330" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
+  <path d="M55,788 H83.675 V800 L75.675,808 H55 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
+  <text x="62" y="803" font-size="12" font-weight="bold" fill="#222">alt</text>
+  <text x="91.675" y="803" font-size="12" font-style="italic" fill="#5F6368">[gespeichert]</text>
+  <line x1="55" y1="920" x2="1650" y2="920" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="63" y="936" font-size="12" font-style="italic" fill="#5F6368">[Speichern scheitert (NFA-02)]</text>
+  <rect x="785" y="188" width="10" height="44" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="965" y="260" width="10" height="116" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1290" y="404" width="10" height="62" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1135" y="494" width="10" height="54" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1425" y="576" width="10" height="82" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1575" y="686" width="10" height="22" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1135" y="722" width="10" height="22" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="785" y="758" width="10" height="196" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1135" y="982" width="10" height="22" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1575" y="1018" width="10" height="22" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="785" y="1156" width="10" height="44" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1425" y="1324" width="10" height="18" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="585" y="152" width="10" height="1216" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
   <line x1="90" y1="120" x2="390" y2="120" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
   <text x="240.0" y="113" text-anchor="middle" font-size="12.5" fill="#222">wählt im geöffneten Album eine Bilddatei</text>
-  <line x1="390" y1="156" x2="585.0" y2="156" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <line x1="390" y1="156" x2="585" y2="156" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
   <text x="487.5" y="149" text-anchor="middle" font-size="12.5" fill="#222">execute(albumId, file)</text>
-  <line x1="595.0" y1="192" x2="785.0" y2="192" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <line x1="595" y1="192" x2="785" y2="192" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
   <text x="690.0" y="185" text-anchor="middle" font-size="12.5" fill="#222">findById(albumId)</text>
-  <line x1="785.0" y1="228" x2="595.0" y2="228" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <line x1="785" y1="228" x2="595" y2="228" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
   <text x="690.0" y="221" text-anchor="middle" font-size="12.5" fill="#222">album</text>
-  <line x1="595.0" y1="264" x2="965.0" y2="264" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <line x1="595" y1="264" x2="965" y2="264" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
   <text x="780.0" y="257" text-anchor="middle" font-size="12.5" fill="#222">isReadable(file)</text>
-  <line x1="965.0" y1="300" x2="595.0" y2="300" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <line x1="965" y1="300" x2="595" y2="300" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
   <text x="780.0" y="293" text-anchor="middle" font-size="12.5" fill="#222">true</text>
-  <line x1="595.0" y1="336" x2="965.0" y2="336" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <line x1="595" y1="336" x2="965" y2="336" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
   <text x="780.0" y="329" text-anchor="middle" font-size="12.5" fill="#222">format(file) · sizeInBytes(file) · sha256(file)</text>
-  <line x1="965.0" y1="372" x2="595.0" y2="372" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <line x1="965" y1="372" x2="595" y2="372" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
   <text x="780.0" y="365" text-anchor="middle" font-size="12.5" fill="#222">Format, Größe, Hash</text>
-  <line x1="595.0" y1="408" x2="1130.0" y2="408" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="862.5" y="401" text-anchor="middle" font-size="12.5" fill="#222">new Photo(id, hash, format, sizeBytes)</text>
-  <line x1="1130.0" y1="462" x2="595.0" y2="462" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="862.5" y="455" text-anchor="middle" font-size="12.5" fill="#222">photo</text>
-  <line x1="595.0" y1="504" x2="1265.0" y2="504" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="930.0" y="497" text-anchor="middle" font-size="12.5" fill="#222">addPhoto(photo)</text>
-  <line x1="1265.0" y1="598" x2="595.0" y2="598" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="930.0" y="591" text-anchor="middle" font-size="12.5" fill="#222">(void)</text>
-  <line x1="595.0" y1="634" x2="1415.0" y2="634" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="1005.0" y="627" text-anchor="middle" font-size="12.5" fill="#222">storeCopy(photo, file)</text>
-  <line x1="595.0" y1="670" x2="785.0" y2="670" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="690.0" y="663" text-anchor="middle" font-size="12.5" fill="#222">save(album)</text>
-  <line x1="785.0" y1="728" x2="595.0" y2="728" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="690.0" y="721" text-anchor="middle" font-size="12.5" fill="#222">(void)</text>
-  <line x1="585.0" y1="764" x2="390" y2="764" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="487.5" y="757" text-anchor="middle" font-size="12.5" fill="#222">Result.ok</text>
-  <line x1="390" y1="800" x2="90" y2="800" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="240.0" y="793" text-anchor="middle" font-size="12.5" fill="#222">Foto in der Albumansicht</text>
-  <line x1="785.0" y1="850" x2="595.0" y2="850" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="690.0" y="843" text-anchor="middle" font-size="12.5" fill="#222">Exception</text>
-  <line x1="595.0" y1="886" x2="1415.0" y2="886" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="1005.0" y="879" text-anchor="middle" font-size="12.5" fill="#222">deleteCopy(photo)</text>
-  <line x1="585.0" y1="922" x2="390" y2="922" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="487.5" y="915" text-anchor="middle" font-size="12.5" fill="#222">Result.error(Grund)</text>
-  <line x1="390" y1="958" x2="90" y2="958" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="240.0" y="951" text-anchor="middle" font-size="12.5" fill="#222">Meldung, Album unverändert</text>
-  <line x1="1265.0" y1="1020" x2="595.0" y2="1020" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="930.0" y="1013" text-anchor="middle" font-size="12.5" fill="#222">Exception</text>
-  <line x1="585.0" y1="1056" x2="390" y2="1056" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="487.5" y="1049" text-anchor="middle" font-size="12.5" fill="#222">Result.error(Grund)</text>
-  <line x1="390" y1="1092" x2="90" y2="1092" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="240.0" y="1085" text-anchor="middle" font-size="12.5" fill="#222">Meldung, Album unverändert</text>
-  <path d="M984,270 H1087.39875 L1097.39875,280 V296 H984 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
-  <path d="M1087.39875,270 V280 H1097.39875" fill="none" stroke="#9AA0A6" stroke-width="1"/>
+  <line x1="595" y1="408" x2="1290" y2="408" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="942.5" y="401" text-anchor="middle" font-size="12.5" fill="#222">new Photo(id, hash, format, sizeBytes)</text>
+  <line x1="1290" y1="462" x2="595" y2="462" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="942.5" y="455" text-anchor="middle" font-size="12.5" fill="#222">candidate</text>
+  <line x1="595" y1="498" x2="1135" y2="498" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="865.0" y="491" text-anchor="middle" font-size="12.5" fill="#222">findByHash(hash)</text>
+  <line x1="1135" y1="544" x2="595" y2="544" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="865.0" y="537" text-anchor="middle" font-size="12.5" fill="#222">vorhandenes Foto oder keins</text>
+  <line x1="595" y1="580" x2="1425" y2="580" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="1010.0" y="573" text-anchor="middle" font-size="12.5" fill="#222">addPhoto(photo)</text>
+  <line x1="1425" y1="654" x2="595" y2="654" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="1010.0" y="647" text-anchor="middle" font-size="12.5" fill="#222">(void)</text>
+  <line x1="595" y1="690" x2="1575" y2="690" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="1085.0" y="683" text-anchor="middle" font-size="12.5" fill="#222">storeCopy(photo, file)</text>
+  <line x1="595" y1="726" x2="1135" y2="726" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="865.0" y="719" text-anchor="middle" font-size="12.5" fill="#222">save(photo)</text>
+  <line x1="595" y1="762" x2="785" y2="762" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="690.0" y="755" text-anchor="middle" font-size="12.5" fill="#222">save(album)</text>
+  <line x1="785" y1="818" x2="595" y2="818" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="690.0" y="811" text-anchor="middle" font-size="12.5" fill="#222">(void)</text>
+  <line x1="585" y1="854" x2="390" y2="854" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="487.5" y="847" text-anchor="middle" font-size="12.5" fill="#222">Result.ok</text>
+  <line x1="390" y1="890" x2="90" y2="890" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="240.0" y="883" text-anchor="middle" font-size="12.5" fill="#222">Foto in der Albumansicht</text>
+  <line x1="785" y1="950" x2="595" y2="950" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="690.0" y="943" text-anchor="middle" font-size="12.5" fill="#222">Exception</text>
+  <line x1="595" y1="986" x2="1135" y2="986" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="865.0" y="979" text-anchor="middle" font-size="12.5" fill="#222">delete(photo.id)</text>
+  <line x1="595" y1="1022" x2="1575" y2="1022" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="1085.0" y="1015" text-anchor="middle" font-size="12.5" fill="#222">deleteCopy(photo)</text>
+  <line x1="585" y1="1058" x2="390" y2="1058" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="487.5" y="1051" text-anchor="middle" font-size="12.5" fill="#222">Result.error(Grund)</text>
+  <line x1="390" y1="1094" x2="90" y2="1094" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="240.0" y="1087" text-anchor="middle" font-size="12.5" fill="#222">Meldung, Album unverändert</text>
+  <line x1="595" y1="1160" x2="785" y2="1160" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="690.0" y="1153" text-anchor="middle" font-size="12.5" fill="#222">save(album)</text>
+  <line x1="785" y1="1196" x2="595" y2="1196" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="690.0" y="1189" text-anchor="middle" font-size="12.5" fill="#222">(void)</text>
+  <line x1="585" y1="1232" x2="390" y2="1232" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="487.5" y="1225" text-anchor="middle" font-size="12.5" fill="#222">Result.ok</text>
+  <line x1="390" y1="1268" x2="90" y2="1268" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="240.0" y="1261" text-anchor="middle" font-size="12.5" fill="#222">Foto in der Albumansicht</text>
+  <line x1="1425" y1="1328" x2="595" y2="1328" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="1010.0" y="1321" text-anchor="middle" font-size="12.5" fill="#222">Exception</text>
+  <line x1="585" y1="1364" x2="390" y2="1364" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="487.5" y="1357" text-anchor="middle" font-size="12.5" fill="#222">Result.error(Grund)</text>
+  <line x1="390" y1="1400" x2="90" y2="1400" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="240.0" y="1393" text-anchor="middle" font-size="12.5" fill="#222">Meldung, Album unverändert</text>
+  <path d="M984,270 H1104.8 L1114.8,280 V296 H984 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M1104.8,270 V280 H1114.8" fill="none" stroke="#9AA0A6" stroke-width="1"/>
   <text font-size="12" font-style="italic" fill="#5F6368">
     <tspan x="993" y="287">Prüfung 1: lesbar</tspan>
   </text>
-  <path d="M1149,414 H1312.43625 L1322.43625,424 V456 H1149 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
-  <path d="M1312.43625,414 V424 H1322.43625" fill="none" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M1309,414 H1487.4 L1497.4,424 V456 H1309 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M1487.4,414 V424 H1497.4" fill="none" stroke="#9AA0A6" stroke-width="1"/>
   <text font-size="12" font-style="italic" fill="#5F6368">
-    <tspan x="1158" y="431">Prüfung 2: JPEG oder PNG</tspan>
-    <tspan x="1158" y="447">Prüfung 3: höchstens 50 MB</tspan>
+    <tspan x="1318" y="431">Prüfung 2: JPEG oder PNG</tspan>
+    <tspan x="1318" y="447">Prüfung 3: höchstens 50 MB</tspan>
   </text>
-  <path d="M1284,510 H1472.1225 L1482.1225,520 V552 H1284 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
-  <path d="M1472.1225,510 V520 H1482.1225" fill="none" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M1154,504 H1402.8 L1412.8,514 V530 H1154 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M1402.8,504 V514 H1412.8" fill="none" stroke="#9AA0A6" stroke-width="1"/>
   <text font-size="12" font-style="italic" fill="#5F6368">
-    <tspan x="1293" y="527">Prüfung 4: kein Duplikat</tspan>
-    <tspan x="1293" y="543">Prüfung 5: weniger als 100 Fotos</tspan>
+    <tspan x="1163" y="521">A-18: gleicher Inhalt schon als Foto?</tspan>
   </text>
-  <text x="40" y="1136" font-size="13" fill="#222"><tspan font-weight="bold">Prüfreihenfolge (A-13):</tspan> Schlägt eine Prüfung fehl, endet der Ablauf wie im Duplikat-Zweig mit Result.error(Grund) – gemeldet wird nur der Grund der ersten, gespeichert wird nichts.</text>
+  <path d="M1444,586 H1622.4 L1632.4,596 V628 H1444 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M1622.4,586 V596 H1632.4" fill="none" stroke="#9AA0A6" stroke-width="1"/>
+  <text font-size="12" font-style="italic" fill="#5F6368">
+    <tspan x="1453" y="603">Prüfung 4: kein Duplikat</tspan>
+    <tspan x="1453" y="619">Prüfung 5: weniger als 100</tspan>
+  </text>
+  <text x="40" y="1466" font-size="13" fill="#222"><tspan font-weight="bold">Prüfreihenfolge (A-13):</tspan> Schlägt eine Prüfung fehl, endet der Ablauf wie im Duplikat-Zweig mit Result.error(Grund) – gemeldet wird nur der Grund der ersten, gespeichert wird nichts. Scheitert schon storeCopy oder save(photo), entfernt der Use Case nur das bisher Gespeicherte.</text>
 </svg>

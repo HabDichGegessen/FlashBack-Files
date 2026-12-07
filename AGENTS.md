@@ -15,11 +15,11 @@ Photo Album: Java-21-Desktop-App mit JavaFX und lokaler Datenhaltung. Anforderun
 ## Architektur (siehe ARCHITECTURE.md, docs/adr/)
 - Pakete unter `de.dhbw.photoalbum`: `ui -> application -> domain`; `infrastructure` implementiert die Ports aus `application` (ADR-001). `domain` importiert aus keiner anderen Schicht (`DomainIndependenceTest`).
 - Geschäftsregeln NUR in `domain` (`Album`, `AlbumName`, `Photo`). Nie in `ui`, `application` oder `infrastructure`; Use Cases koordinieren nur.
-- Jeder Grenzwert steht an genau einer Stelle (NFA-03): `Album.MAX_PHOTOS` (100), `AlbumName.MAX_LENGTH` (50), `Photo.MAX_TITLE_LENGTH` (100), `Photo.MAX_DESCRIPTION_LENGTH` (500), `Photo.MAX_SIZE_BYTES` (50 MB), `Photo.ALLOWED_FORMATS` (JPEG, PNG). Meldungen und Tests verwenden diese Konstanten statt fester Zahlen. Zeichen zählt nur `domain/Characters` (ein Emoji = ein Zeichen, A-04, A-15).
+- Jeder Grenzwert steht an genau einer Stelle (NFA-03): `Album.MAX_PHOTOS` (100), `AlbumName.MAX_LENGTH` (50), `Photo.MAX_TITLE_LENGTH` (100), `Photo.MAX_DESCRIPTION_LENGTH` (500), `Photo.MAX_SIZE_BYTES` (50 MB), `Photo.ALLOWED_FORMATS` (JPEG, PNG), `Photo.MAX_TAGS` (5), `PhotoTag.MAX_LENGTH` (20). Meldungen und Tests verwenden diese Konstanten statt fester Zahlen. Zeichen zählt nur `domain/Characters` (ein Emoji = ein Zeichen, A-04, A-15, A-19).
 - Prüfreihenfolge beim Hinzufügen (A-13): lesbar → JPEG/PNG → höchstens 50 MB → kein Duplikat → weniger als 100 Fotos; gemeldet wird nur der Grund der ersten fehlgeschlagenen Prüfung.
 - Use Cases geben `Result.ok`, `Result.warning(Grund)` oder `Result.error(Grund)` zurück (ADR-003) und lassen keine Exception bis zur Oberfläche durch, auch keine `StorageException` aus einem Port. Die Oberfläche zeigt nur die Meldung aus dem `Result`.
 - Alle Objekte werden in `Main` erzeugt und übergeben (Composition Root, ADR-001); kein Singleton. `ui` und `application` importieren nie aus `infrastructure` (`LayerDependencyTest`).
-- Beim Start ruft `Main` einmal `CleanUpCopiesUseCase` auf (ADR-002); er entfernt Bildkopien, die zu keinem Foto gehören.
+- Beim Start ruft `Main` erst `AlbumFormatMigration` und nur nach einer fehlerfreien Migration einmal `CleanUpCopiesUseCase` auf (ADR-005); er entfernt Fotodaten und Bildkopien, auf die kein Album verweist.
 - Keine neuen Dependencies oder Plugins ohne ADR; alle Versionen fest (ADR-004).
 
 ## Verboten

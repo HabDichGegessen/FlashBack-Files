@@ -1,17 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1290" height="968" viewBox="0 0 1290 968" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1288" viewBox="0 0 1480 1288" font-family="Arial, Helvetica, sans-serif">
   <title>Sequenzdiagramm Album löschen</title>
   <defs>
     <marker id="solid" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4A4F55"/></marker>
     <marker id="open" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="#4A4F55" stroke-width="1.5"/></marker>
   </defs>
-  <rect width="1290" height="968" fill="#FFFFFF"/>
-
-  <line x1="90" y1="96" x2="90" y2="948" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="390" y1="70" x2="390" y2="948" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="610" y1="70" x2="610" y2="948" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="830" y1="70" x2="830" y2="948" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="1010" y1="70" x2="1010" y2="948" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
-  <line x1="1180" y1="70" x2="1180" y2="948" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <rect width="1480" height="1288" fill="#FFFFFF"/>
+  <line x1="90" y1="96" x2="90" y2="1224" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="390" y1="70" x2="390" y2="1224" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="610" y1="70" x2="610" y2="1224" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="830" y1="70" x2="830" y2="1224" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="1000" y1="70" x2="1000" y2="1224" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="1170" y1="70" x2="1170" y2="1224" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <line x1="1360" y1="70" x2="1360" y2="1224" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="5 4"/>
   <g stroke="#333" stroke-width="1.5" fill="none">
     <circle cx="90" cy="38" r="8"/>
     <line x1="90" y1="46" x2="90" y2="66"/>
@@ -26,75 +26,103 @@
   <text x="610" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:DeleteAlbumUseCase</text>
   <rect x="750.0" y="30" width="160" height="40" rx="10" fill="#5F6368" stroke="#5F6368" stroke-width="1.5"/>
   <text x="830" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:AlbumRepository</text>
-  <rect x="950.0" y="30" width="120" height="40" rx="10" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
-  <text x="1010" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:Album</text>
-  <rect x="1105.0" y="30" width="150" height="40" rx="10" fill="#5F6368" stroke="#5F6368" stroke-width="1.5"/>
-  <text x="1180" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:PhotoStorage</text>
-
-  <rect x="40" y="184" width="1225" height="734" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
-  <path d="M40,184 H68.675 V196 L60.675,204 H40 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
-  <text x="47" y="199" font-size="12" font-weight="bold" fill="#222">alt</text>
-  <text x="76.675" y="199" font-size="12" font-style="italic" fill="#5F6368">[bestätigt]</text>
-  <line x1="40" y1="868" x2="1265" y2="868" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
-  <text x="48" y="884" font-size="12" font-style="italic" fill="#5F6368">[abgebrochen]</text>
-  <rect x="535" y="430" width="715" height="220" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
-  <path d="M535,430 H573.69125 V442 L565.69125,450 H535 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
-  <text x="542" y="445" font-size="12" font-weight="bold" fill="#222">loop</text>
-  <text x="624" y="445" font-size="12" font-style="italic" fill="#5F6368">[für jedes Foto]</text>
-  <rect x="550" y="490" width="685" height="150" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
-  <path d="M550,490 H578.675 V502 L570.675,510 H550 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
-  <text x="557" y="505" font-size="12" font-weight="bold" fill="#222">alt</text>
-  <text x="624" y="505" font-size="12" font-style="italic" fill="#5F6368">[Kopie gelöscht]</text>
-  <line x1="550" y1="550" x2="1235" y2="550" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
-  <text x="624" y="566" font-size="12" font-style="italic" fill="#5F6368">[Löschen scheitert (AK-09.3)]</text>
-  <rect x="55" y="674" width="615" height="182" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
-  <path d="M55,674 H83.675 V686 L75.675,694 H55 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
-  <text x="62" y="689" font-size="12" font-weight="bold" fill="#222">alt</text>
-  <text x="91.675" y="689" font-size="12" font-style="italic" fill="#5F6368">[alle Kopien gelöscht]</text>
-  <line x1="55" y1="770" x2="670" y2="770" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
-  <text x="63" y="786" font-size="12" font-style="italic" fill="#5F6368">[mindestens eine Kopie nicht gelöscht (AK-09.3)]</text>
-
-  <rect x="825.0" y="254" width="10" height="44" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="1005.0" y="326" width="10" height="44" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="825.0" y="398" width="10" height="22" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="1175.0" y="464" width="10" height="120" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
-  <rect x="605.0" y="218" width="10" height="586" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="950.0" y="30" width="100" height="40" rx="10" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+  <text x="1000" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:Album</text>
+  <rect x="1090.0" y="30" width="160" height="40" rx="10" fill="#5F6368" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="1170" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:PhotoRepository</text>
+  <rect x="1285.0" y="30" width="150" height="40" rx="10" fill="#5F6368" stroke="#5F6368" stroke-width="1.5"/>
+  <text x="1360" y="55" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">:PhotoStorage</text>
+  <rect x="40" y="192" width="1415" height="1018" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
+  <path d="M40,192 H68.675 V204 L60.675,212 H40 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
+  <text x="47" y="207" font-size="12" font-weight="bold" fill="#222">alt</text>
+  <text x="76.675" y="207" font-size="12" font-style="italic" fill="#5F6368">[bestätigt]</text>
+  <line x1="40" y1="1156" x2="1455" y2="1156" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="48" y="1172" font-size="12" font-style="italic" fill="#5F6368">[abgebrochen]</text>
+  <rect x="55" y="626" width="1385" height="324" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
+  <path d="M55,626 H83.675 V638 L75.675,646 H55 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
+  <text x="62" y="641" font-size="12" font-weight="bold" fill="#222">loop</text>
+  <text x="91.675" y="641" font-size="12" font-style="italic" fill="#5F6368">[für jedes Foto, das in keinem Album mehr liegt]</text>
+  <rect x="70" y="790" width="1355" height="154" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
+  <path d="M70,790 H98.675 V802 L90.675,810 H70 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
+  <text x="77" y="805" font-size="12" font-weight="bold" fill="#222">alt</text>
+  <text x="106.675" y="805" font-size="12" font-style="italic" fill="#5F6368">[gelöscht]</text>
+  <line x1="70" y1="850" x2="1425" y2="850" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="78" y="866" font-size="12" font-style="italic" fill="#5F6368">[Löschen scheitert (AK-09.3)]</text>
+  <rect x="55" y="958" width="1385" height="186" fill="none" stroke="#9AA0A6" stroke-width="1.2"/>
+  <path d="M55,958 H83.675 V970 L75.675,978 H55 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.2"/>
+  <text x="62" y="973" font-size="12" font-weight="bold" fill="#222">alt</text>
+  <text x="91.675" y="973" font-size="12" font-style="italic" fill="#5F6368">[alles gelöscht]</text>
+  <line x1="55" y1="1054" x2="1440" y2="1054" stroke="#9AA0A6" stroke-width="1.2" stroke-dasharray="6 4"/>
+  <text x="63" y="1070" font-size="12" font-style="italic" fill="#5F6368">[etwas nicht gelöscht oder eine Albumdatei defekt (AK-09.3)]</text>
+  <rect x="825" y="264" width="10" height="44" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="995" y="336" width="10" height="44" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="825" y="408" width="10" height="22" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="825" y="444" width="10" height="124" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1355" y="760" width="10" height="124" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="1165" y="652" width="10" height="84" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
+  <rect x="605" y="228" width="10" height="860" fill="#F7F8FA" stroke="#4A4F55" stroke-width="1"/>
   <line x1="90" y1="120" x2="390" y2="120" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
   <text x="240.0" y="113" text-anchor="middle" font-size="12.5" fill="#222">„Album löschen“</text>
   <line x1="390" y1="156" x2="90" y2="156" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="240.0" y="149" text-anchor="middle" font-size="12.5" fill="#222">Rückfrage „Album samt Fotos löschen?“</text>
-  <line x1="390" y1="222" x2="605.0" y2="222" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="497.5" y="215" text-anchor="middle" font-size="12.5" fill="#222">execute(albumId)</text>
-  <line x1="615.0" y1="258" x2="825.0" y2="258" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="720.0" y="251" text-anchor="middle" font-size="12.5" fill="#222">findById(albumId)</text>
-  <line x1="825.0" y1="294" x2="615.0" y2="294" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="720.0" y="287" text-anchor="middle" font-size="12.5" fill="#222">album</text>
-  <line x1="615.0" y1="330" x2="1005.0" y2="330" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="810.0" y="323" text-anchor="middle" font-size="12.5" fill="#222">photos()</text>
-  <line x1="1005.0" y1="366" x2="615.0" y2="366" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="810.0" y="359" text-anchor="middle" font-size="12.5" fill="#222">Fotos</text>
-  <line x1="615.0" y1="402" x2="825.0" y2="402" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="720.0" y="395" text-anchor="middle" font-size="12.5" fill="#222">delete(albumId)</text>
-  <line x1="615.0" y1="468" x2="1175.0" y2="468" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="895.0" y="461" text-anchor="middle" font-size="12.5" fill="#222">deleteCopy(photo)</text>
-  <line x1="1175.0" y1="528" x2="615.0" y2="528" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="895.0" y="521" text-anchor="middle" font-size="12.5" fill="#222">(void)</text>
-  <line x1="1175.0" y1="580" x2="615.0" y2="580" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="895.0" y="573" text-anchor="middle" font-size="12.5" fill="#222">Exception</text>
-  <line x1="605.0" y1="712" x2="390" y2="712" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="497.5" y="705" text-anchor="middle" font-size="12.5" fill="#222">Result.ok</text>
-  <line x1="390" y1="748" x2="90" y2="748" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="240.0" y="741" text-anchor="middle" font-size="12.5" fill="#222">Albenübersicht ohne das Album</text>
-  <line x1="605.0" y1="800" x2="390" y2="800" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
-  <text x="497.5" y="793" text-anchor="middle" font-size="12.5" fill="#222">Result.warning(Grund)</text>
-  <line x1="390" y1="836" x2="90" y2="836" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="240.0" y="829" text-anchor="middle" font-size="12.5" fill="#222">Albenübersicht ohne das Album + Hinweis</text>
-  <line x1="390" y1="898" x2="90" y2="898" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
-  <text x="240.0" y="891" text-anchor="middle" font-size="12.5" fill="#222">Album unverändert</text>
-  <path d="M626,594 H796.78625 L806.78625,604 V636 H626 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1"/>
-  <path d="M796.78625,594 V604 H806.78625" fill="none" stroke="#9AA0A6" stroke-width="1"/>
+  <text x="240.0" y="149" text-anchor="middle" font-size="12.5" fill="#222">Rückfrage „Album löschen?“</text>
+  <line x1="390" y1="232" x2="605" y2="232" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="497.5" y="225" text-anchor="middle" font-size="12.5" fill="#222">execute(albumId)</text>
+  <line x1="615" y1="268" x2="825" y2="268" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="720.0" y="261" text-anchor="middle" font-size="12.5" fill="#222">findById(albumId)</text>
+  <line x1="825" y1="304" x2="615" y2="304" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="720.0" y="297" text-anchor="middle" font-size="12.5" fill="#222">album</text>
+  <line x1="615" y1="340" x2="995" y2="340" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="805.0" y="333" text-anchor="middle" font-size="12.5" fill="#222">photos()</text>
+  <line x1="995" y1="376" x2="615" y2="376" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="805.0" y="369" text-anchor="middle" font-size="12.5" fill="#222">Verweise auf die Fotos</text>
+  <line x1="615" y1="412" x2="825" y2="412" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="720.0" y="405" text-anchor="middle" font-size="12.5" fill="#222">delete(albumId)</text>
+  <line x1="615" y1="448" x2="825" y2="448" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="720.0" y="441" text-anchor="middle" font-size="12.5" fill="#222">hasUnreadableAlbums()</text>
+  <line x1="825" y1="492" x2="615" y2="492" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="720.0" y="485" text-anchor="middle" font-size="12.5" fill="#222">false</text>
+  <line x1="615" y1="528" x2="825" y2="528" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="720.0" y="521" text-anchor="middle" font-size="12.5" fill="#222">findAll()</text>
+  <line x1="825" y1="564" x2="615" y2="564" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="720.0" y="557" text-anchor="middle" font-size="12.5" fill="#222">übrige Alben</text>
+  <line x1="615" y1="656" x2="1165" y2="656" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="890.0" y="649" text-anchor="middle" font-size="12.5" fill="#222">findById(photoId)</text>
+  <line x1="1165" y1="692" x2="615" y2="692" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="890.0" y="685" text-anchor="middle" font-size="12.5" fill="#222">photo</text>
+  <line x1="615" y1="728" x2="1165" y2="728" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="890.0" y="721" text-anchor="middle" font-size="12.5" fill="#222">delete(photoId)</text>
+  <line x1="615" y1="764" x2="1355" y2="764" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="985.0" y="757" text-anchor="middle" font-size="12.5" fill="#222">deleteCopy(photo)</text>
+  <line x1="1355" y1="820" x2="615" y2="820" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="985.0" y="813" text-anchor="middle" font-size="12.5" fill="#222">(void)</text>
+  <line x1="1355" y1="880" x2="615" y2="880" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="985.0" y="873" text-anchor="middle" font-size="12.5" fill="#222">Exception</text>
+  <line x1="605" y1="988" x2="390" y2="988" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="497.5" y="981" text-anchor="middle" font-size="12.5" fill="#222">Result.ok</text>
+  <line x1="390" y1="1024" x2="90" y2="1024" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="240.0" y="1017" text-anchor="middle" font-size="12.5" fill="#222">Albenübersicht ohne das Album</text>
+  <line x1="605" y1="1084" x2="390" y2="1084" stroke="#4A4F55" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#open)"/>
+  <text x="497.5" y="1077" text-anchor="middle" font-size="12.5" fill="#222">Result.warning(Grund)</text>
+  <line x1="390" y1="1120" x2="90" y2="1120" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="240.0" y="1113" text-anchor="middle" font-size="12.5" fill="#222">Albenübersicht ohne das Album + Hinweis</text>
+  <line x1="390" y1="1186" x2="90" y2="1186" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#solid)"/>
+  <text x="240.0" y="1179" text-anchor="middle" font-size="12.5" fill="#222">Album unverändert</text>
+  <path d="M845,454 H1202.6 L1212.6,464 V480 H845 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M1202.6,454 V464 H1212.6" fill="none" stroke="#9AA0A6" stroke-width="1"/>
   <text font-size="12" font-style="italic" fill="#5F6368">
-    <tspan x="635" y="611">Foto merken, mit den</tspan>
-    <tspan x="635" y="627">übrigen Kopien weitermachen</tspan>
+    <tspan x="854" y="471">true: nichts löschen, weiter mit Result.warning (#172)</tspan>
   </text>
+  <path d="M625,572 H873.8 L883.8,582 V614 H625 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M873.8,572 V582 H883.8" fill="none" stroke="#9AA0A6" stroke-width="1"/>
+  <text font-size="12" font-style="italic" fill="#5F6368">
+    <tspan x="634" y="589">Fotos, auf die kein übriges Album</tspan>
+    <tspan x="634" y="605">mehr verweist, werden gelöscht (A-17)</tspan>
+  </text>
+  <path d="M625,890 H803.4 L813.4,900 V932 H625 Z" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1"/>
+  <path d="M803.4,890 V900 H813.4" fill="none" stroke="#9AA0A6" stroke-width="1"/>
+  <text font-size="12" font-style="italic" fill="#5F6368">
+    <tspan x="634" y="907">Foto merken, mit den</tspan>
+    <tspan x="634" y="923">übrigen Fotos weitermachen</tspan>
+  </text>
+  <text x="40" y="1252" font-size="13" fill="#222"><tspan font-weight="bold">Reihenfolge:</tspan> Album löschen, dann Fotos ohne Album. Ein Foto, das noch in einem anderen Album liegt, bleibt mit Fotodaten und Kopie erhalten (A-17, AK-09.5, AK-09.6); Reste entfernt der Abgleich beim nächsten Start (AK-09.4).</text>
 </svg>

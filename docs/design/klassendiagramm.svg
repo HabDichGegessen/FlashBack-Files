@@ -1,201 +1,273 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1658" height="1026" viewBox="0 0 1658 1026" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1658" height="1380" viewBox="0 0 1658 1380" font-family="Arial, Helvetica, sans-serif">
   <title>Klassendiagramm Photo Album</title>
   <defs>
     <marker id="dep" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="#4A4F55" stroke-width="1.5"/></marker>
     <marker id="real" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11Z" fill="#FFFFFF" stroke="#4A4F55" stroke-width="1.2"/></marker>
-    <marker id="comp" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="14" markerHeight="9" orient="auto-start-reverse"><path d="M1 5L8 1L15 5L8 9Z" fill="#4A4F55"/></marker>
   </defs>
-  <rect width="1658" height="1026" fill="#FFFFFF"/>
-  <rect x="30" y="30" width="366" height="924" rx="14" fill="#FDF4F6" stroke="#D0021B" stroke-width="1.5"/>
+  <rect width="1658" height="1380" fill="#FFFFFF"/>
+  <rect x="30" y="30" width="366" height="1278" rx="14" fill="#FDF4F6" stroke="#D0021B" stroke-width="1.5"/>
   <text x="48" y="56" font-size="17" font-weight="bold" fill="#222">domain</text>
-  <rect x="496" y="30" width="726" height="924" rx="14" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <rect x="496" y="30" width="726" height="1278" rx="14" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
   <text x="514" y="56" font-size="17" font-weight="bold" fill="#222">application</text>
-  <rect x="1322" y="30" width="306" height="924" rx="14" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <rect x="1322" y="30" width="306" height="1278" rx="14" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
   <text x="1340" y="56" font-size="17" font-weight="bold" fill="#222">infrastructure</text>
-  <rect x="504" y="629.0" width="1116" height="128.0" rx="12" fill="#F1F3F4" fill-opacity="0.75" stroke="#5F6368" stroke-width="1.5" stroke-dasharray="8 5"/>
-  <text x="1606" y="649.0" text-anchor="end" font-size="13" font-weight="bold" fill="#5F6368" stroke="#F1F3F4" stroke-width="5" stroke-linejoin="round" paint-order="stroke">KI-Komponente – nur entworfen, wird nicht gebaut (Won’t)</text>
+  <rect x="504" y="850" width="1116" height="140" rx="12" fill="#F1F3F4" fill-opacity="0.75" stroke="#5F6368" stroke-width="1.5" stroke-dasharray="8 5"/>
+  <text x="1606" y="870" text-anchor="end" font-size="13" font-weight="bold" fill="#5F6368" stroke="#F1F3F4" stroke-width="5" stroke-linejoin="round" paint-order="stroke">KI-Komponente – nur entworfen, wird nicht gebaut (Won’t)</text>
   <rect x="48" y="70" width="330" height="132" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
   <path d="M48,102 L48,80 Q48,70 58,70 L368,70 Q378,70 378,80 L378,102 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
   <text x="213.0" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">AlbumName</text>
+  <line x1="48" y1="144" x2="378" y2="144" stroke="#D0021B" stroke-width="1"/>
   <text x="58" y="119" font-size="12" fill="#222" text-decoration="underline">+MAX_LENGTH: int</text>
   <text x="58" y="135" font-size="12" fill="#222">-value: String</text>
-  <line x1="48" y1="144" x2="378" y2="144" stroke="#D0021B" stroke-width="1"/>
   <text x="58" y="161" font-size="12" fill="#222">+AlbumName(value: String)</text>
   <text x="58" y="177" font-size="12" fill="#222">+madeUniqueAmong(</text>
   <text x="74" y="193" font-size="12" fill="#222">otherNames: Collection&lt;AlbumName&gt;): AlbumName</text>
-  <rect x="48" y="262" width="330" height="276" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
-  <path d="M48,294 L48,272 Q48,262 58,262 L368,262 Q378,262 378,272 L378,294 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
-  <text x="213.0" y="283" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">Album</text>
-  <text x="58" y="311" font-size="12" fill="#222" text-decoration="underline">+MAX_PHOTOS: int</text>
-  <text x="58" y="327" font-size="12" fill="#222">-id: AlbumId</text>
-  <text x="58" y="343" font-size="12" fill="#222">-name: AlbumName</text>
-  <text x="58" y="359" font-size="12" fill="#222">-photos: List&lt;Photo&gt;</text>
-  <line x1="48" y1="368" x2="378" y2="368" stroke="#D0021B" stroke-width="1"/>
-  <text x="58" y="385" font-size="12" fill="#222">+Album(id: AlbumId, name: AlbumName)</text>
-  <text x="58" y="401" font-size="12" fill="#222">+addPhoto(photo: Photo)</text>
-  <text x="58" y="417" font-size="12" fill="#222">+removePhoto(photoId: PhotoId): Photo</text>
-  <text x="58" y="433" font-size="12" fill="#222">+rename(newName: AlbumName)</text>
-  <text x="58" y="449" font-size="12" fill="#222">+describePhoto(photoId: PhotoId, title: String,</text>
-  <text x="74" y="465" font-size="12" fill="#222">description: String)</text>
-  <text x="58" y="481" font-size="12" fill="#222">+photos(): List&lt;Photo&gt;</text>
-  <text x="58" y="497" font-size="12" fill="#222">+photoCount(): int</text>
-  <text x="58" y="513" font-size="12" fill="#222" text-decoration="underline">+restore(id: AlbumId, name: AlbumName,</text>
-  <text x="74" y="529" font-size="12" fill="#222">photos: List&lt;Photo&gt;): Album</text>
-  <rect x="48" y="628" width="330" height="308" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
-  <path d="M48,660 L48,638 Q48,628 58,628 L368,628 Q378,628 378,638 L378,660 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
-  <text x="213.0" y="649" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">Photo</text>
-  <text x="58" y="677" font-size="12" fill="#222" text-decoration="underline">+MAX_SIZE_BYTES: long</text>
-  <text x="58" y="693" font-size="12" fill="#222" text-decoration="underline">+ALLOWED_FORMATS: Set&lt;ImageFormat&gt;</text>
-  <text x="58" y="709" font-size="12" fill="#222" text-decoration="underline">+MAX_TITLE_LENGTH: int</text>
-  <text x="58" y="725" font-size="12" fill="#222" text-decoration="underline">+MAX_DESCRIPTION_LENGTH: int</text>
-  <text x="58" y="741" font-size="12" fill="#222">-id: PhotoId</text>
-  <text x="58" y="757" font-size="12" fill="#222">-hash: ContentHash</text>
-  <text x="58" y="773" font-size="12" fill="#222">-format: ImageFormat</text>
-  <text x="58" y="789" font-size="12" fill="#222">-sizeBytes: long</text>
-  <text x="58" y="805" font-size="12" fill="#222">-title: String</text>
-  <text x="58" y="821" font-size="12" fill="#222">-description: String</text>
-  <line x1="48" y1="830" x2="378" y2="830" stroke="#D0021B" stroke-width="1"/>
-  <text x="58" y="847" font-size="12" fill="#222">+Photo(id: PhotoId, hash: ContentHash,</text>
-  <text x="74" y="863" font-size="12" fill="#222">format: ImageFormat, sizeBytes: long)</text>
-  <text x="58" y="879" font-size="12" fill="#222">~describe(title: String, description: String)</text>
-  <text x="58" y="895" font-size="12" fill="#222" text-decoration="underline">+restore(id: PhotoId, hash: ContentHash,</text>
-  <text x="74" y="911" font-size="12" fill="#222">format: ImageFormat, sizeBytes: long, title: String,</text>
-  <text x="74" y="927" font-size="12" fill="#222">description: String): Photo</text>
-  <rect x="514" y="344" width="300" height="58" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
-  <path d="M514,376 L514,354 Q514,344 524,344 L804,344 Q814,344 814,354 L814,376 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="664.0" y="365" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">AddPhotoUseCase</text>
-  <text x="524" y="393" font-size="12" fill="#222">+execute(albumId: AlbumId, file: Path): Result</text>
+  <rect x="48" y="252" width="330" height="260" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+  <path d="M48,284 L48,262 Q48,252 58,252 L368,252 Q378,252 378,262 L378,284 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+  <text x="213.0" y="273" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">Album</text>
+  <line x1="48" y1="358" x2="378" y2="358" stroke="#D0021B" stroke-width="1"/>
+  <text x="58" y="301" font-size="12" fill="#222" text-decoration="underline">+MAX_PHOTOS: int</text>
+  <text x="58" y="317" font-size="12" fill="#222">-id: AlbumId</text>
+  <text x="58" y="333" font-size="12" fill="#222">-name: AlbumName</text>
+  <text x="58" y="349" font-size="12" fill="#222">-photos: List&lt;PhotoRef&gt;</text>
+  <text x="58" y="375" font-size="12" fill="#222">+Album(id: AlbumId, name: AlbumName)</text>
+  <text x="58" y="391" font-size="12" fill="#222">+addPhoto(photo: Photo)</text>
+  <text x="58" y="407" font-size="12" fill="#222">+removePhoto(photoId: PhotoId): PhotoRef</text>
+  <text x="58" y="423" font-size="12" fill="#222">+contains(photoId: PhotoId): boolean</text>
+  <text x="58" y="439" font-size="12" fill="#222">+rename(newName: AlbumName)</text>
+  <text x="58" y="455" font-size="12" fill="#222">+photos(): List&lt;PhotoRef&gt;</text>
+  <text x="58" y="471" font-size="12" fill="#222">+photoCount(): int</text>
+  <text x="58" y="487" font-size="12" fill="#222" text-decoration="underline">+restore(id: AlbumId, name: AlbumName,</text>
+  <text x="74" y="503" font-size="12" fill="#222">photos: List&lt;PhotoRef&gt;): Album</text>
+  <rect x="48" y="562" width="330" height="94" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+  <path d="M48,604 L48,572 Q48,562 58,562 L368,562 Q378,562 378,572 L378,604 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+  <text x="213.0" y="577" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«record»</text>
+  <text x="213.0" y="595" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">PhotoRef</text>
+  <line x1="48" y1="646" x2="378" y2="646" stroke="#D0021B" stroke-width="1"/>
+  <text x="58" y="621" font-size="12" fill="#222">+id: PhotoId</text>
+  <text x="58" y="637" font-size="12" fill="#222">+hash: ContentHash</text>
+  <rect x="48" y="706" width="330" height="404" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+  <path d="M48,738 L48,716 Q48,706 58,706 L368,706 Q378,706 378,716 L378,738 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+  <text x="213.0" y="727" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">Photo</text>
+  <line x1="48" y1="940" x2="378" y2="940" stroke="#D0021B" stroke-width="1"/>
+  <text x="58" y="755" font-size="12" fill="#222" text-decoration="underline">+MAX_SIZE_BYTES: long</text>
+  <text x="58" y="771" font-size="12" fill="#222" text-decoration="underline">+ALLOWED_FORMATS: Set&lt;ImageFormat&gt;</text>
+  <text x="58" y="787" font-size="12" fill="#222" text-decoration="underline">+MAX_TITLE_LENGTH: int</text>
+  <text x="58" y="803" font-size="12" fill="#222" text-decoration="underline">+MAX_DESCRIPTION_LENGTH: int</text>
+  <text x="58" y="819" font-size="12" fill="#222" text-decoration="underline">+MAX_TAGS: int</text>
+  <text x="58" y="835" font-size="12" fill="#222">-id: PhotoId</text>
+  <text x="58" y="851" font-size="12" fill="#222">-hash: ContentHash</text>
+  <text x="58" y="867" font-size="12" fill="#222">-format: ImageFormat</text>
+  <text x="58" y="883" font-size="12" fill="#222">-sizeBytes: long</text>
+  <text x="58" y="899" font-size="12" fill="#222">-title: String</text>
+  <text x="58" y="915" font-size="12" fill="#222">-description: String</text>
+  <text x="58" y="931" font-size="12" fill="#222">-tags: List&lt;PhotoTag&gt;</text>
+  <text x="58" y="957" font-size="12" fill="#222">+Photo(id: PhotoId, hash: ContentHash,</text>
+  <text x="74" y="973" font-size="12" fill="#222">format: ImageFormat, sizeBytes: long)</text>
+  <text x="58" y="989" font-size="12" fill="#222">+describe(title: String, description: String)</text>
+  <text x="58" y="1005" font-size="12" fill="#222">+assignTag(tag: PhotoTag)</text>
+  <text x="58" y="1021" font-size="12" fill="#222">+removeTag(tag: PhotoTag)</text>
+  <text x="58" y="1037" font-size="12" fill="#222">+tags(): List&lt;PhotoTag&gt;</text>
+  <text x="58" y="1053" font-size="12" fill="#222">+ref(): PhotoRef</text>
+  <text x="58" y="1069" font-size="12" fill="#222" text-decoration="underline">+restore(id: PhotoId, hash: ContentHash,</text>
+  <text x="74" y="1085" font-size="12" fill="#222">format: ImageFormat, sizeBytes: long, title: String,</text>
+  <text x="74" y="1101" font-size="12" fill="#222">description: String, tags: List&lt;String&gt;): Photo</text>
+  <rect x="48" y="1160" width="330" height="126" rx="10" fill="#FCE8EC" stroke="#D0021B" stroke-width="1.5"/>
+  <path d="M48,1202 L48,1170 Q48,1160 58,1160 L368,1160 Q378,1160 378,1170 L378,1202 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
+  <text x="213.0" y="1175" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«record»</text>
+  <text x="213.0" y="1193" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">PhotoTag</text>
+  <line x1="48" y1="1244" x2="378" y2="1244" stroke="#D0021B" stroke-width="1"/>
+  <text x="58" y="1219" font-size="12" fill="#222" text-decoration="underline">+MAX_LENGTH: int</text>
+  <text x="58" y="1235" font-size="12" fill="#222">+value: String</text>
+  <text x="58" y="1261" font-size="12" fill="#222">+PhotoTag(value: String)</text>
+  <text x="58" y="1277" font-size="12" fill="#222">+equals(other: Object): boolean</text>
+  <path d="M213.0,252 L206.0,242 L213.0,232 L220.0,242 Z" fill="#4A4F55"/>
+  <line x1="213.0" y1="232" x2="213.0" y2="202" stroke="#4A4F55" stroke-width="1.4"/>
+  <text x="225.0" y="246" font-size="12" fill="#222">1</text>
+  <text x="225.0" y="218" font-size="12" fill="#222">1</text>
+  <path d="M213.0,512 L206.0,522 L213.0,532 L220.0,522 Z" fill="#4A4F55"/>
+  <line x1="213.0" y1="532" x2="213.0" y2="562" stroke="#4A4F55" stroke-width="1.4"/>
+  <text x="225.0" y="528" font-size="12" fill="#222">1</text>
+  <text x="225.0" y="554" font-size="12" fill="#222">0..100</text>
+  <line x1="213.0" y1="656" x2="213.0" y2="706" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#dep)"/>
+  <text x="225.0" y="698" font-size="12" fill="#222">1</text>
+  <text x="201.0" y="685.0" text-anchor="end" font-size="11" font-style="italic" fill="#5F6368">verweist über id</text>
+  <path d="M213.0,1110 L206.0,1120 L213.0,1130 L220.0,1120 Z" fill="#4A4F55"/>
+  <line x1="213.0" y1="1130" x2="213.0" y2="1160" stroke="#4A4F55" stroke-width="1.4"/>
+  <text x="225.0" y="1126" font-size="12" fill="#222">1</text>
+  <text x="225.0" y="1152" font-size="12" fill="#222">0..5</text>
+  <rect x="514" y="70" width="300" height="132" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M514,102 L514,80 Q514,70 524,70 L804,70 Q814,70 814,80 L814,102 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="664.0" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">Result</text>
+  <line x1="514" y1="144" x2="814" y2="144" stroke="#9AA0A6" stroke-width="1"/>
+  <text x="524" y="119" font-size="12" fill="#222">-kind: ok | warning | error</text>
+  <text x="524" y="135" font-size="12" fill="#222">-reason: String</text>
+  <text x="524" y="161" font-size="12" fill="#222" text-decoration="underline">+ok(): Result</text>
+  <text x="524" y="177" font-size="12" fill="#222" text-decoration="underline">+warning(reason: String): Result</text>
+  <text x="524" y="193" font-size="12" fill="#222" text-decoration="underline">+error(reason: String): Result</text>
   <rect x="514" y="236" width="300" height="74" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
   <path d="M514,268 L514,246 Q514,236 524,236 L804,236 Q814,236 814,246 L814,268 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
   <text x="664.0" y="257" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">DescribePhotoUseCase</text>
   <text x="524" y="285" font-size="12" fill="#222">+execute(albumId: AlbumId, photoId: PhotoId,</text>
   <text x="540" y="301" font-size="12" fill="#222">title: String, description: String): Result</text>
-  <rect x="514" y="436" width="300" height="58" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <rect x="514" y="344" width="300" height="58" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M514,376 L514,354 Q514,344 524,344 L804,344 Q814,344 814,354 L814,376 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="664.0" y="365" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">AddPhotoUseCase</text>
+  <text x="524" y="393" font-size="12" fill="#222">+execute(albumId: AlbumId, file: Path): Result</text>
+  <rect x="514" y="436" width="300" height="74" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
   <path d="M514,468 L514,446 Q514,436 524,436 L804,436 Q814,436 814,446 L814,468 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="664.0" y="457" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">DeleteAlbumUseCase</text>
-  <text x="524" y="485" font-size="12" fill="#222">+execute(albumId: AlbumId): Result</text>
-  <rect x="934" y="70" width="270" height="116" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="664.0" y="457" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">AddPhotoToAlbumUseCase</text>
+  <text x="524" y="485" font-size="12" fill="#222">+execute(sourceAlbumId: AlbumId,</text>
+  <text x="540" y="501" font-size="12" fill="#222">targetAlbumId: AlbumId, photoId: PhotoId): Result</text>
+  <rect x="514" y="544" width="300" height="74" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M514,576 L514,554 Q514,544 524,544 L804,544 Q814,544 814,554 L814,576 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="664.0" y="565" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">AssignTagUseCase</text>
+  <text x="524" y="593" font-size="12" fill="#222">+execute(albumId: AlbumId, photoId: PhotoId,</text>
+  <text x="540" y="609" font-size="12" fill="#222">tag: String): Result</text>
+  <rect x="514" y="652" width="300" height="58" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M514,684 L514,662 Q514,652 524,652 L804,652 Q814,652 814,662 L814,684 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="664.0" y="673" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">DeleteAlbumUseCase</text>
+  <text x="524" y="701" font-size="12" fill="#222">+execute(albumId: AlbumId): Result</text>
+  <rect x="514" y="744" width="300" height="58" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M514,776 L514,754 Q514,744 524,744 L804,744 Q814,744 814,754 L814,776 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="664.0" y="765" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">CleanUpCopiesUseCase</text>
+  <text x="524" y="793" font-size="12" fill="#222">+execute(): Result</text>
+  <rect x="514" y="884" width="300" height="84" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <path d="M514,926 L514,894 Q514,884 524,884 L804,884 Q814,884 814,894 L814,926 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <text x="664.0" y="899" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«nur Entwurf»</text>
+  <text x="664.0" y="917" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">SuggestDescriptionUseCase</text>
+  <text x="524" y="943" font-size="12" fill="#222">+execute(albumId: AlbumId,</text>
+  <text x="540" y="959" font-size="12" fill="#222">photoId: PhotoId): Result</text>
+  <rect x="934" y="70" width="270" height="132" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
   <path d="M934,112 L934,80 Q934,70 944,70 L1194,70 Q1204,70 1204,80 L1204,112 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
   <text x="1069.0" y="85" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
   <text x="1069.0" y="103" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">AlbumRepository</text>
   <text x="944" y="129" font-size="12" fill="#222">+save(album: Album)</text>
   <text x="944" y="145" font-size="12" fill="#222">+findById(id: AlbumId): Optional&lt;Album&gt;</text>
   <text x="944" y="161" font-size="12" fill="#222">+findAll(): List&lt;Album&gt;</text>
-  <text x="944" y="177" font-size="12" fill="#222">+delete(id: AlbumId)</text>
-  <rect x="934" y="247" width="270" height="116" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
-  <path d="M934,289 L934,257 Q934,247 944,247 L1194,247 Q1204,247 1204,257 L1204,289 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="1069.0" y="262" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
-  <text x="1069.0" y="280" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">ImageInspector</text>
-  <text x="944" y="306" font-size="12" fill="#222">+isReadable(file: Path): boolean</text>
-  <text x="944" y="322" font-size="12" fill="#222">+format(file: Path): ImageFormat</text>
-  <text x="944" y="338" font-size="12" fill="#222">+sizeInBytes(file: Path): long</text>
-  <text x="944" y="354" font-size="12" fill="#222">+sha256(file: Path): ContentHash</text>
-  <rect x="934" y="410" width="270" height="116" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
-  <path d="M934,452 L934,420 Q934,410 944,410 L1194,410 Q1204,410 1204,420 L1204,452 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="1069.0" y="425" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
-  <text x="1069.0" y="443" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">PhotoStorage</text>
-  <text x="944" y="469" font-size="12" fill="#222">+storeCopy(photo: Photo, file: Path)</text>
-  <text x="944" y="485" font-size="12" fill="#222">+readCopy(photo: Photo): byte[]</text>
-  <text x="944" y="501" font-size="12" fill="#222">+deleteCopy(photo: Photo)</text>
-  <text x="944" y="517" font-size="12" fill="#222">+deleteCopiesExcept(keep: Set&lt;PhotoId&gt;)</text>
-  <rect x="1340" y="62.0" width="270" height="132" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
-  <path d="M1340,94.0 L1340,72.0 Q1340,62.0 1350,62.0 L1600,62.0 Q1610,62.0 1610,72.0 L1610,94.0 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="1475.0" y="83.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">FileAlbumRepository</text>
-  <text x="1350" y="111.0" font-size="12" fill="#222">-directory: Path</text>
-  <line x1="1340" y1="120.0" x2="1610" y2="120.0" stroke="#9AA0A6" stroke-width="1"/>
-  <text x="1350" y="137.0" font-size="12" fill="#222">+save(album: Album)</text>
-  <text x="1350" y="153.0" font-size="12" fill="#222">+findById(id: AlbumId): Optional&lt;Album&gt;</text>
-  <text x="1350" y="169.0" font-size="12" fill="#222">+findAll(): List&lt;Album&gt;</text>
-  <text x="1350" y="185.0" font-size="12" fill="#222">+delete(id: AlbumId)</text>
-  <rect x="1340" y="246.0" width="270" height="118" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
-  <path d="M1340,278.0 L1340,256.0 Q1340,246.0 1350,246.0 L1600,246.0 Q1610,246.0 1610,256.0 L1610,278.0 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="1475.0" y="267.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">FileImageInspector</text>
-  <line x1="1340" y1="290.0" x2="1610" y2="290.0" stroke="#9AA0A6" stroke-width="1"/>
-  <text x="1350" y="307.0" font-size="12" fill="#222">+isReadable(file: Path): boolean</text>
-  <text x="1350" y="323.0" font-size="12" fill="#222">+format(file: Path): ImageFormat</text>
-  <text x="1350" y="339.0" font-size="12" fill="#222">+sizeInBytes(file: Path): long</text>
-  <text x="1350" y="355.0" font-size="12" fill="#222">+sha256(file: Path): ContentHash</text>
-  <rect x="1340" y="402.0" width="270" height="132" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
-  <path d="M1340,434.0 L1340,412.0 Q1340,402.0 1350,402.0 L1600,402.0 Q1610,402.0 1610,412.0 L1610,434.0 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="1475.0" y="423.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">FilePhotoStorage</text>
-  <text x="1350" y="451.0" font-size="12" fill="#222">-directory: Path</text>
-  <line x1="1340" y1="460.0" x2="1610" y2="460.0" stroke="#9AA0A6" stroke-width="1"/>
-  <text x="1350" y="477.0" font-size="12" fill="#222">+storeCopy(photo: Photo, file: Path)</text>
-  <text x="1350" y="493.0" font-size="12" fill="#222">+readCopy(photo: Photo): byte[]</text>
-  <text x="1350" y="509.0" font-size="12" fill="#222">+deleteCopy(photo: Photo)</text>
-  <text x="1350" y="525.0" font-size="12" fill="#222">+deleteCopiesExcept(keep: Set&lt;PhotoId&gt;)</text>
-  <rect x="514" y="528" width="300" height="58" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
-  <path d="M514,560 L514,538 Q514,528 524,528 L804,528 Q814,528 814,538 L814,560 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="664.0" y="549" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">CleanUpCopiesUseCase</text>
-  <text x="524" y="577" font-size="12" fill="#222">+execute(): Result</text>
-  <rect x="514" y="70" width="300" height="132" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
-  <path d="M514,102 L514,80 Q514,70 524,70 L804,70 Q814,70 814,80 L814,102 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5"/>
-  <text x="664.0" y="91" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">Result</text>
-  <text x="524" y="119" font-size="12" fill="#222">-kind: ok | warning | error</text>
-  <text x="524" y="135" font-size="12" fill="#222">-reason: String</text>
-  <line x1="514" y1="144" x2="814" y2="144" stroke="#9AA0A6" stroke-width="1"/>
-  <text x="524" y="161" font-size="12" fill="#222" text-decoration="underline">+ok(): Result</text>
-  <text x="524" y="177" font-size="12" fill="#222" text-decoration="underline">+warning(reason: String): Result</text>
-  <text x="524" y="193" font-size="12" fill="#222" text-decoration="underline">+error(reason: String): Result</text>
-  <rect x="514" y="663.0" width="300" height="84" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
-  <path d="M514,705.0 L514,673.0 Q514,663.0 524,663.0 L804,663.0 Q814,663.0 814,673.0 L814,705.0 Z" fill="#3C4043" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
-  <text x="664.0" y="678.0" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«nur Entwurf»</text>
-  <text x="664.0" y="696.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">SuggestDescriptionUseCase</text>
-  <text x="524" y="722.0" font-size="12" fill="#222">+execute(albumId: AlbumId,</text>
-  <text x="540" y="738.0" font-size="12" fill="#222">photoId: PhotoId): Result</text>
-  <rect x="934" y="671" width="270" height="68" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
-  <path d="M934,713 L934,681 Q934,671 944,671 L1194,671 Q1204,671 1204,681 L1204,713 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
-  <text x="1069.0" y="686" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface» · nur Entwurf</text>
-  <text x="1069.0" y="704" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">DescriptionSuggester</text>
-  <text x="944" y="730" font-size="12" fill="#222">+suggest(image: byte[]): String</text>
-  <rect x="1340" y="665.0" width="270" height="80" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
-  <path d="M1340,707.0 L1340,675.0 Q1340,665.0 1350,665.0 L1600,665.0 Q1610,665.0 1610,675.0 L1610,707.0 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
-  <text x="1475.0" y="680.0" text-anchor="middle" font-size="11" font-style="italic" fill="#222">«nur Entwurf»</text>
-  <text x="1475.0" y="698.0" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">LlmDescriptionSuggester</text>
-  <line x1="1340" y1="719.0" x2="1610" y2="719.0" stroke="#9AA0A6" stroke-width="1"/>
-  <text x="1350" y="736.0" font-size="12" fill="#222">+suggest(image: byte[]): String</text>
-  <line x1="814" y1="360.5" x2="934" y2="139.33333333333334" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="373.0" x2="934" y2="326.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="385.5" x2="934" y2="471.6" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="514" y1="364.6666666666667" x2="378" y2="378.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="514" y1="381.3333333333333" x2="378" y2="754.6666666666666" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="273.0" x2="934" y2="129.66666666666666" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="514" y1="273.0" x2="378" y2="340.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="456.6666666666667" x2="934" y2="149.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="473.3333333333333" x2="934" y2="483.2" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="514" y1="465.0" x2="378" y2="416.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="686.0" x2="934" y2="168.33333333333334" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="705.0" x2="934" y2="506.4" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="724.0" x2="934" y2="726.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="514" y1="692.3333333333334" x2="378" y2="492.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="514" y1="717.6666666666666" x2="378" y2="841.3333333333334" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="548.6666666666666" x2="934" y2="158.66666666666666" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="814" y1="565.3333333333334" x2="934" y2="494.8" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="514" y1="557.0" x2="378" y2="454.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <line x1="1340" y1="128.0" x2="1204" y2="128.0" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
-  <text x="1272.0" y="122.0" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
-  <line x1="1340" y1="305.0" x2="1204" y2="305.0" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
-  <text x="1272.0" y="299.0" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
-  <line x1="1340" y1="468.0" x2="1204" y2="468.0" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
-  <text x="1272.0" y="462.0" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
-  <line x1="1340" y1="705.0" x2="1204" y2="705.0" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
-  <text x="1272.0" y="699.0" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
-  <path d="M213.0,538 L206.0,548 L213.0,558 L220.0,548 Z" fill="#4A4F55"/>
-  <line x1="213.0" y1="558" x2="213.0" y2="628" stroke="#4A4F55" stroke-width="1.4"/>
-  <text x="225.0" y="554" font-size="12" fill="#222">1</text>
-  <text x="225.0" y="620" font-size="12" fill="#222">0..100</text>
-  <path d="M213.0,262 L206.0,252 L213.0,242 L220.0,252 Z" fill="#4A4F55"/>
-  <line x1="213.0" y1="242" x2="213.0" y2="202" stroke="#4A4F55" stroke-width="1.4"/>
-  <text x="225.0" y="256" font-size="12" fill="#222">1</text>
-  <text x="225.0" y="218" font-size="12" fill="#222">1</text>
-  <text x="418.6" y="625.7" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368" stroke="#FFFFFF" stroke-width="4" stroke-linejoin="round" paint-order="stroke" transform="rotate(-70.0 418.6 625.7)">«erzeugt»</text>
-  <line x1="501.0325" y1="984" x2="551.0325" y2="984" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
-  <text x="561.0325" y="988" font-size="12" fill="#5F6368">benutzt</text>
-  <line x1="650.4" y1="984" x2="700.4" y2="984" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
-  <text x="710.4" y="988" font-size="12" fill="#5F6368">realisiert</text>
-  <path d="M805.7524999999999,984 L815.7524999999999,978 L825.7524999999999,984 L815.7524999999999,990 Z" fill="#4A4F55"/>
-  <line x1="825.7524999999999" y1="984" x2="855.7524999999999" y2="984" stroke="#4A4F55" stroke-width="1.4"/>
-  <text x="865.7524999999999" y="988" font-size="12" fill="#5F6368">Komposition</text>
-  <rect x="981.7937499999999" y="975" width="50" height="18" rx="4" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
-  <text x="1041.7937499999998" y="988" font-size="12" fill="#5F6368">nur entworfen (Won’t)</text>
+  <text x="944" y="177" font-size="12" fill="#222">+hasUnreadableAlbums(): boolean</text>
+  <text x="944" y="193" font-size="12" fill="#222">+delete(id: AlbumId)</text>
+  <rect x="934" y="252" width="270" height="132" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M934,294 L934,262 Q934,252 944,252 L1194,252 Q1204,252 1204,262 L1204,294 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="1069.0" y="267" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
+  <text x="1069.0" y="285" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">PhotoRepository</text>
+  <text x="944" y="311" font-size="12" fill="#222">+save(photo: Photo)</text>
+  <text x="944" y="327" font-size="12" fill="#222">+findById(id: PhotoId): Optional&lt;Photo&gt;</text>
+  <text x="944" y="343" font-size="12" fill="#222">+findByHash(hash: ContentHash): List&lt;Photo&gt;</text>
+  <text x="944" y="359" font-size="12" fill="#222">+delete(id: PhotoId)</text>
+  <text x="944" y="375" font-size="12" fill="#222">+deleteAllExcept(keep: Set&lt;PhotoId&gt;)</text>
+  <rect x="934" y="434" width="270" height="116" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M934,476 L934,444 Q934,434 944,434 L1194,434 Q1204,434 1204,444 L1204,476 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="1069.0" y="449" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
+  <text x="1069.0" y="467" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">ImageInspector</text>
+  <text x="944" y="493" font-size="12" fill="#222">+isReadable(file: Path): boolean</text>
+  <text x="944" y="509" font-size="12" fill="#222">+format(file: Path): ImageFormat</text>
+  <text x="944" y="525" font-size="12" fill="#222">+sizeInBytes(file: Path): long</text>
+  <text x="944" y="541" font-size="12" fill="#222">+sha256(file: Path): ContentHash</text>
+  <rect x="934" y="600" width="270" height="116" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M934,642 L934,610 Q934,600 944,600 L1194,600 Q1204,600 1204,610 L1204,642 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="1069.0" y="615" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface»</text>
+  <text x="1069.0" y="633" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">PhotoStorage</text>
+  <text x="944" y="659" font-size="12" fill="#222">+storeCopy(photo: Photo, file: Path)</text>
+  <text x="944" y="675" font-size="12" fill="#222">+readCopy(photo: Photo): byte[]</text>
+  <text x="944" y="691" font-size="12" fill="#222">+deleteCopy(photo: Photo)</text>
+  <text x="944" y="707" font-size="12" fill="#222">+deleteCopiesExcept(keep: Set&lt;PhotoId&gt;)</text>
+  <rect x="934" y="892" width="270" height="68" rx="10" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <path d="M934,934 L934,902 Q934,892 944,892 L1194,892 Q1204,892 1204,902 L1204,934 Z" fill="#5F6368" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <text x="1069.0" y="907" text-anchor="middle" font-size="11" font-style="italic" fill="#FFFFFF">«interface» · nur Entwurf</text>
+  <text x="1069.0" y="925" text-anchor="middle" font-size="14" font-weight="bold" fill="#FFFFFF">DescriptionSuggester</text>
+  <text x="944" y="951" font-size="12" fill="#222">+suggest(image: byte[]): String</text>
+  <rect x="1340" y="62" width="270" height="148" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M1340,94 L1340,72 Q1340,62 1350,62 L1600,62 Q1610,62 1610,72 L1610,94 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="1475.0" y="83" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">FileAlbumRepository</text>
+  <line x1="1340" y1="120" x2="1610" y2="120" stroke="#9AA0A6" stroke-width="1"/>
+  <text x="1350" y="111" font-size="12" fill="#222">-directory: Path</text>
+  <text x="1350" y="137" font-size="12" fill="#222">+save(album: Album)</text>
+  <text x="1350" y="153" font-size="12" fill="#222">+findById(id: AlbumId): Optional&lt;Album&gt;</text>
+  <text x="1350" y="169" font-size="12" fill="#222">+findAll(): List&lt;Album&gt;</text>
+  <text x="1350" y="185" font-size="12" fill="#222">+hasUnreadableAlbums(): boolean</text>
+  <text x="1350" y="201" font-size="12" fill="#222">+delete(id: AlbumId)</text>
+  <line x1="1340" y1="128" x2="1204" y2="128" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
+  <text x="1272.0" y="122" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
+  <rect x="1340" y="244" width="270" height="148" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M1340,276 L1340,254 Q1340,244 1350,244 L1600,244 Q1610,244 1610,254 L1610,276 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="1475.0" y="265" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">FilePhotoRepository</text>
+  <line x1="1340" y1="302" x2="1610" y2="302" stroke="#9AA0A6" stroke-width="1"/>
+  <text x="1350" y="293" font-size="12" fill="#222">-directory: Path</text>
+  <text x="1350" y="319" font-size="12" fill="#222">+save(photo: Photo)</text>
+  <text x="1350" y="335" font-size="12" fill="#222">+findById(id: PhotoId): Optional&lt;Photo&gt;</text>
+  <text x="1350" y="351" font-size="12" fill="#222">+findByHash(hash: ContentHash): List&lt;Photo&gt;</text>
+  <text x="1350" y="367" font-size="12" fill="#222">+delete(id: PhotoId)</text>
+  <text x="1350" y="383" font-size="12" fill="#222">+deleteAllExcept(keep: Set&lt;PhotoId&gt;)</text>
+  <line x1="1340" y1="310" x2="1204" y2="310" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
+  <text x="1272.0" y="304" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
+  <rect x="1340" y="426" width="270" height="118" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M1340,458 L1340,436 Q1340,426 1350,426 L1600,426 Q1610,426 1610,436 L1610,458 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="1475.0" y="447" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">FileImageInspector</text>
+  <line x1="1340" y1="470" x2="1610" y2="470" stroke="#9AA0A6" stroke-width="1"/>
+  <text x="1350" y="487" font-size="12" fill="#222">+isReadable(file: Path): boolean</text>
+  <text x="1350" y="503" font-size="12" fill="#222">+format(file: Path): ImageFormat</text>
+  <text x="1350" y="519" font-size="12" fill="#222">+sizeInBytes(file: Path): long</text>
+  <text x="1350" y="535" font-size="12" fill="#222">+sha256(file: Path): ContentHash</text>
+  <line x1="1340" y1="492" x2="1204" y2="492" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
+  <text x="1272.0" y="486" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
+  <rect x="1340" y="592" width="270" height="132" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <path d="M1340,624 L1340,602 Q1340,592 1350,592 L1600,592 Q1610,592 1610,602 L1610,624 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5"/>
+  <text x="1475.0" y="613" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">FilePhotoStorage</text>
+  <line x1="1340" y1="650" x2="1610" y2="650" stroke="#9AA0A6" stroke-width="1"/>
+  <text x="1350" y="641" font-size="12" fill="#222">-directory: Path</text>
+  <text x="1350" y="667" font-size="12" fill="#222">+storeCopy(photo: Photo, file: Path)</text>
+  <text x="1350" y="683" font-size="12" fill="#222">+readCopy(photo: Photo): byte[]</text>
+  <text x="1350" y="699" font-size="12" fill="#222">+deleteCopy(photo: Photo)</text>
+  <text x="1350" y="715" font-size="12" fill="#222">+deleteCopiesExcept(keep: Set&lt;PhotoId&gt;)</text>
+  <line x1="1340" y1="658" x2="1204" y2="658" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
+  <text x="1272.0" y="652" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
+  <rect x="1340" y="886" width="270" height="80" rx="10" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <path d="M1340,928 L1340,896 Q1340,886 1350,886 L1600,886 Q1610,886 1610,896 L1610,928 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <text x="1475.0" y="901" text-anchor="middle" font-size="11" font-style="italic" fill="#222">«nur Entwurf»</text>
+  <text x="1475.0" y="919" text-anchor="middle" font-size="14" font-weight="bold" fill="#222">LlmDescriptionSuggester</text>
+  <line x1="1340" y1="940" x2="1610" y2="940" stroke="#9AA0A6" stroke-width="1"/>
+  <text x="1350" y="957" font-size="12" fill="#222">+suggest(image: byte[]): String</text>
+  <line x1="1340" y1="950" x2="1204" y2="950" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
+  <text x="1272.0" y="944" text-anchor="middle" font-size="11" font-style="italic" fill="#5F6368">realisiert</text>
+  <line x1="814" y1="264.0" x2="934" y2="123.2" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="282.0" x2="934" y2="305.2" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="273.0" x2="378" y2="812.4" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="361.6" x2="934" y2="134.5" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="369.2" x2="934" y2="316.5" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="376.8" x2="934" y2="513.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="384.4" x2="934" y2="656.8" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="366.7" x2="378" y2="329.6" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="379.3" x2="378" y2="886.8" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="464.0" x2="934" y2="145.8" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="482.0" x2="934" y2="327.8" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="473.0" x2="378" y2="375.2" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="572.0" x2="934" y2="157.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="590.0" x2="934" y2="339.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="572.0" x2="378" y2="961.2" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="590.0" x2="378" y2="1239.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="671.5" x2="934" y2="168.2" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="681.0" x2="934" y2="350.2" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="690.5" x2="934" y2="671.6" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="681.0" x2="378" y2="420.8" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="763.5" x2="934" y2="179.5" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="773.0" x2="934" y2="361.5" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="782.5" x2="934" y2="686.4" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="773.0" x2="378" y2="466.4" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="906.8" x2="934" y2="190.8" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="919.6" x2="934" y2="372.8" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="932.4" x2="934" y2="701.2" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="814" y1="945.2" x2="934" y2="947.0" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="514" y1="926.0" x2="378" y2="1035.6" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <line x1="501" y1="1350" x2="551" y2="1350" stroke="#4A4F55" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#dep)"/>
+  <text x="561" y="1354" font-size="12" fill="#5F6368">benutzt</text>
+  <line x1="650" y1="1350" x2="700" y2="1350" stroke="#4A4F55" stroke-width="1.3" stroke-dasharray="6 4" marker-end="url(#real)"/>
+  <text x="710" y="1354" font-size="12" fill="#5F6368">realisiert</text>
+  <path d="M806,1350 L816,1344 L826,1350 L816,1356 Z" fill="#4A4F55"/>
+  <line x1="826" y1="1350" x2="856" y2="1350" stroke="#4A4F55" stroke-width="1.4"/>
+  <text x="866" y="1354" font-size="12" fill="#5F6368">Komposition</text>
+  <line x1="960" y1="1350" x2="1010" y2="1350" stroke="#4A4F55" stroke-width="1.4" marker-end="url(#dep)"/>
+  <text x="1020" y="1354" font-size="12" fill="#5F6368">Verweis</text>
+  <rect x="1090" y="1341" width="50" height="18" rx="4" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5" stroke-dasharray="7 4"/>
+  <text x="1150" y="1354" font-size="12" fill="#5F6368">nur entworfen (Won’t)</text>
 </svg>

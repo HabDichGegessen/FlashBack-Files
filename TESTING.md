@@ -141,7 +141,11 @@ Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruch
 | AK-10.4 | Fehler | Use-Case-Test | `RemovePhotoUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfRemovedPhoto` |
 | AK-10.5 | Normal | Use-Case-Test | `RemovePhotoUseCaseTest.otherAlbumKeepsRemovedPhotoWithTitle` |
 | AK-10.6 | Normal | Use-Case-Test | `RemovePhotoUseCaseTest.removesPhotoAndItsCopy` |
-| AK-11.1 bis AK-11.5 | – | – | ausstehend; UC-08 „Foto in weiteres Album aufnehmen“ ist noch nicht umgesetzt (CHANGE_REQUEST.md 6.2) |
+| AK-11.1 | Normal | Use-Case-Test | `AddPhotoToAlbumUseCaseTest.addsExistingPhotoWithoutCopyingItsData` |
+| AK-11.2 | Grenze | Grenzwertanalyse | `AddPhotoToAlbumUseCaseTest.acceptsOneHundredthPhoto` |
+| AK-11.3 | Fehler | Grenzwertanalyse | `AddPhotoToAlbumUseCaseTest.rejectsFullAlbum` |
+| AK-11.4 | Fehler | Äquivalenzklasse | `AddPhotoToAlbumUseCaseTest.rejectsPhotoAlreadyInTarget` |
+| AK-11.5 | Normal | Use-Case-Test | `AddPhotoToAlbumUseCaseTest.addsExistingPhotoWithoutCopyingItsData` |
 | AK-13.1 | Normal | Use-Case-Test | `PhotoTest.assignsTag`, `AssignTagUseCaseTest.storesTag` |
 | AK-13.2 | Grenze | Grenzwertanalyse | `PhotoTest.acceptsFifthTag` |
 | AK-13.3 | Fehler | Grenzwertanalyse | `PhotoTest.rejectsSixthTag`, `AssignTagUseCaseTest.rejectsSixthTag` |
@@ -161,7 +165,12 @@ Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruch
 | AK-14.2 | Grenze | Grenzwertanalyse | `PhotoTest.removesLastTag`, `RemoveTagUseCaseTest.removesLastTag` |
 | AK-14.3 | Grenze | Grenzwertanalyse | `PhotoTest.removeThenAssignAtLimit` |
 | AK-14.4 | Normal | Use-Case-Test | `RemoveTagUseCaseTest.removingMissingTagChangesNothing` |
-| AK-15.1 bis AK-15.6 | – | – | ausstehend; UC-11 „Fotos nach Tag filtern“ ist noch nicht umgesetzt (CHANGE_REQUEST.md 6.2) |
+| AK-15.1 | Normal | Use-Case-Test | `ShowAlbumUseCaseTest.filtersAlbumPhotosByTagIgnoringCase` |
+| AK-15.2 | Grenze | Grenzwertanalyse | `ShowAlbumUseCaseTest.filterMatchesAllPhotosWhenAllHaveTheTag` |
+| AK-15.3 | Normal | Use-Case-Test | `ShowAlbumUseCaseTest.filtersAlbumPhotosByTagIgnoringCase` |
+| AK-15.4 | Normal | Äquivalenzklasse | `ShowAlbumUseCaseTest.filtersAlbumPhotosByTagIgnoringCase` |
+| AK-15.5 | Normal | Use-Case-Test | `ShowAlbumUseCaseTest.tagsOfReturnsUniqueTagsFromOpenedAlbum` |
+| AK-15.6 | Normal | manueller Test | nur Oberfläche („Alle“ in der Filterauswahl); manuell geprüft, Protokoll in AI_USAGE.md Fall 6 (#88) |
 | AK-NFA-02.1 | Fehler | Entscheidungstabelle | `AddPhotoUseCaseTest.saveFailureLeavesNoTrace` |
 | AK-KS-01.1 | Normal | Manueller Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
 
@@ -411,5 +420,5 @@ Ohne die Abfrage `hasUnreadableAlbums` in `PhotoAccess.deleteOrphans` blieben vo
 
 ### 11.3 Offen
 
-- **Albumdatei Version 1 ohne Migration:** `FileAlbumRepository` liest Version 1 weiter. Scheitert die Migration beim Start, läuft die App weiter. Wird ein noch nicht migriertes Album dann gespeichert (z. B. umbenannt), schreibt die App es als Version 2 ohne Fotodaten; Titel und Beschreibungen sind verloren, und die Migration findet beim nächsten Start nichts mehr. Das widerspricht CHANGE_REQUEST.md 5.3 („unterbrochene Migration läuft beim nächsten Start erneut mit demselben Ergebnis“). Ein Test dafür wäre heute rot; Issue #186, Korrektur mit Tests in #187.
-- **AK-11.x und AK-15.x:** UC-08 und UC-11 sind noch nicht umgesetzt; ihre Tests folgen mit der Umsetzung.
+- **Albumdatei Version 1 ohne Migration:** gelöst in #187 (Issue #186): `FileAlbumRepository` liest Version 1 nicht mehr, nur die Migration; Test `AlbumPersistenceIntegrationTest.failedMigrationLosesNoTitle`.
+- **Doppelter Albumname nach gescheiterter Migration:** Solange ein Album in Version 1 nicht migriert ist, fehlt es in der Übersicht, und die Nutzer:in kann ein Album mit demselben Namen anlegen. Nach der Migration gibt es den Namen dann zweimal (FA-06, A-06). Kommt nur vor, wenn die Migration scheitert; noch kein Test und kein Issue (ARCHITECTURE.md Abschnitt 10).

@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="920" height="736" viewBox="0 0 920 736" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="756" viewBox="0 0 920 756" font-family="Arial, Helvetica, sans-serif">
   <title>Komponentenübersicht Photo Album</title>
   <defs>
     <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#4A4F55"/></marker>
     <marker id="real" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="11" markerHeight="11" orient="auto-start-reverse"><path d="M1 1L11 6L1 11Z" fill="#FFFFFF" stroke="#4A4F55" stroke-width="1.2"/></marker>
   </defs>
-  <rect width="920" height="736" fill="#FFFFFF"/>
+  <rect width="920" height="756" fill="#FFFFFF"/>
   <rect x="30" y="30" width="700" height="100" rx="12" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
   <path d="M30,66 L30,42 Q30,30 42,30 L718,30 Q730,30 730,42 L730,66 Z" fill="#F7F8FA" stroke="#9AA0A6" stroke-width="1.5"/>
   <text x="50" y="55" font-size="17" font-weight="bold" fill="#222">Oberfläche</text>
   <text x="148.8196875" y="55" font-size="13" fill="#222">(JavaFX)</text>
   <text font-size="14" font-weight="bold" fill="#222">
-    <tspan x="50" y="88">Albenübersicht · Albumansicht · Dialoge zum Erstellen, Umbenennen und Löschen</tspan>
+    <tspan x="50" y="88">Albenübersicht · Albumansicht · Tags · Filter nach Tag · Dialoge</tspan>
   </text>
   <text font-size="13" font-style="italic" fill="#5F6368">
     <tspan x="50" y="111">zeigt an, fragt vor dem Löschen nach, zeigt die Meldung aus dem Result · enthält keine Regel</tspan>
@@ -22,32 +22,33 @@
   <text font-size="14" font-weight="bold" fill="#222">
     <tspan x="50" y="242">Use Cases: CreateAlbumUseCase · ShowAlbumUseCase · RenameAlbumUseCase ·</tspan>
     <tspan x="50" y="261">DeleteAlbumUseCase · AddPhotoUseCase · RemovePhotoUseCase · DescribePhotoUseCase ·</tspan>
-    <tspan x="50" y="280">CleanUpCopiesUseCase</tspan>
-    <tspan x="50" y="299">Ports «interface»: AlbumRepository · ImageInspector · PhotoStorage</tspan>
+    <tspan x="50" y="280">AddPhotoToAlbumUseCase · AssignTagUseCase · RemoveTagUseCase · CleanUpCopiesUseCase</tspan>
+    <tspan x="50" y="299">Ports «interface»: AlbumRepository · PhotoRepository · ImageInspector · PhotoStorage</tspan>
   </text>
   <text font-size="13" font-style="italic" fill="#5F6368">
-    <tspan x="50" y="322">koordiniert den Ablauf, je Pflichtfunktion ein Use Case, dazu der Abgleich beim Start · übersetzt Fehler in ein</tspan>
-    <tspan x="50" y="339">Result</tspan>
+    <tspan x="50" y="322">koordiniert den Ablauf, je Pflichtfunktion und je neuer Funktion aus CR-1 ein Use Case, dazu der Abgleich</tspan>
+    <tspan x="50" y="339">beim Start · löscht Fotos ohne Album (A-17) · übersetzt Fehler in ein Result</tspan>
   </text>
   <rect x="30" y="412" width="700" height="100" rx="12" fill="#FDF4F6" stroke="#D0021B" stroke-width="1.5"/>
   <path d="M30,448 L30,424 Q30,412 42,412 L718,412 Q730,412 730,424 L730,448 Z" fill="#D0021B" stroke="#D0021B" stroke-width="1.5"/>
   <text x="50" y="437" font-size="17" font-weight="bold" fill="#FFFFFF">Domäne</text>
   <text x="127.075625" y="437" font-size="13" fill="#FFFFFF">(domain)</text>
   <text font-size="14" font-weight="bold" fill="#222">
-    <tspan x="50" y="470">Album · AlbumName · Photo</tspan>
+    <tspan x="50" y="470">Album · AlbumName · Photo · PhotoRef · PhotoTag</tspan>
   </text>
   <text font-size="13" font-style="italic" fill="#5F6368">
-    <tspan x="50" y="493">alle 8 Geschäftsregeln · kennt weder Oberfläche noch Dateien</tspan>
+    <tspan x="50" y="493">alle Geschäftsregeln (GR-01 bis GR-09) · kennt weder Oberfläche noch Dateien</tspan>
   </text>
-  <rect x="30" y="566" width="700" height="100" rx="12" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
+  <rect x="30" y="566" width="700" height="120" rx="12" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="1.5"/>
   <path d="M30,602 L30,578 Q30,566 42,566 L718,566 Q730,566 730,578 L730,602 Z" fill="#E8EAED" stroke="#9AA0A6" stroke-width="1.5"/>
   <text x="50" y="591" font-size="17" font-weight="bold" fill="#222">Infrastruktur (Adapter)</text>
   <text x="241.36875" y="591" font-size="13" fill="#222">(infrastructure)</text>
   <text font-size="14" font-weight="bold" fill="#222">
-    <tspan x="50" y="624">FileAlbumRepository · FileImageInspector · FilePhotoStorage</tspan>
+    <tspan x="50" y="624">FileAlbumRepository · FilePhotoRepository · FileImageInspector · FilePhotoStorage</tspan>
+    <tspan x="50" y="643">AlbumFormatMigration (beim Start, vor dem Abgleich)</tspan>
   </text>
   <text font-size="13" font-style="italic" fill="#5F6368">
-    <tspan x="50" y="647">setzt die Ports um · im Test ersetzt durch InMemory-Repository und Fakes</tspan>
+    <tspan x="50" y="667">setzt die Ports um · im Test ersetzt durch InMemory-Repository und Fakes</tspan>
   </text>
   <line x1="380.0" y1="132" x2="380.0" y2="182" stroke="#4A4F55" stroke-width="1.6" marker-end="url(#a)"/>
   <text x="392.0" y="162.0" font-size="13" font-style="italic" fill="#5F6368">ruft Use Cases auf</text>
@@ -60,5 +61,5 @@
     <tspan x="802" y="441.5">implementiert</tspan>
     <tspan x="802" y="458.5">die Ports</tspan>
   </text>
-  <text x="30" y="696" font-size="13" fill="#222"><tspan font-weight="bold">Abhängigkeitsrichtung:</tspan> Alle Pfeile zeigen nach innen zur Domäne. Die Anwendung kennt nur die Ports, nie die Adapter.</text>
+  <text x="30" y="716" font-size="13" fill="#222"><tspan font-weight="bold">Abhängigkeitsrichtung:</tspan> Alle Pfeile zeigen nach innen zur Domäne. Die Anwendung kennt nur die Ports, nie die Adapter.</text>
 </svg>
