@@ -12,6 +12,7 @@ import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.ImageFormat;
 import de.dhbw.photoalbum.domain.PhotoId;
 import de.dhbw.photoalbum.domain.PhotoRef;
+import de.dhbw.photoalbum.domain.PhotoTag;
 import de.dhbw.photoalbum.domain.TestPhotos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -220,6 +221,44 @@ class ShowAlbumUseCaseTest {
         photoData.failOnRead();
 
         assertEquals(Reason.LOAD_FAILED, errorOf(useCase.photosOf(album.id())));
+    }
+
+    @Test
+    @DisplayName("AK-15.1 / AK-15.3 / AK-15.4: filtert nur dieses Album, ohne Unterschied bei Groß-/Kleinschreibung")
+    void filtersAlbumPhotosByTagIgnoringCase() {
+        Photo beach = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand"));
+        Photo lowercaseBeach = Photo.restore(TestPhotos.jpeg(2).id(), TestPhotos.hash(2), ImageFormat.JPEG, 1_000,
+                "", "", List.of("strand"));
+        Photo mountain = Photo.restore(TestPhotos.jpeg(3).id(), TestPhotos.hash(3), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Berg"));
+        Album album = saveAlbumWithPhotos(beach, lowercaseBeach, mountain);
+        Album otherAlbum = Album.restore(AlbumId.newId(), new AlbumName("Album B"), List.of(
+                Photo.restore(TestPhotos.jpeg(4).id(), TestPhotos.hash(4), ImageFormat.JPEG, 1_000,
+                        "", "", List.of("Strand")).ref()));
+        repository.save(otherAlbum);
+
+        List<Photo> matches = valueOf(useCase.photosWithTag(album.id(), new PhotoTag("STRAND")));
+
+        assertEquals(List.of(beach.id(), lowercaseBeach.id()), matches.stream().map(Photo::id).toList());
+    }
+
+    @Test
+    @DisplayName("AK-15.5: Filteroptionen können aus den Tags der Fotos des geöffneten Albums ermittelt werden")
+    void photosOfOnlyContainsTagsFromOpenedAlbum() {
+        Photo beach = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand"));
+        Album album = saveAlbumWithPhotos(beach);
+        Photo other = Photo.restore(TestPhotos.jpeg(2).id(), TestPhotos.hash(2), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Ski"));
+        Album otherAlbum = Album.restore(AlbumId.newId(), new AlbumName("Album B"), List.of(other.ref()));
+        repository.save(otherAlbum);
+        photoData.save(other);
+
+        List<PhotoTag> tags = valueOf(useCase.photosOf(album.id())).stream()
+                .flatMap(photo -> photo.tags().stream()).distinct().toList();
+
+        assertEquals(List.of(new PhotoTag("Strand")), tags);
     }
 
     /** Repository, dessen Alben sich nicht lesen lassen. */

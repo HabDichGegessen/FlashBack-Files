@@ -183,7 +183,8 @@ final class AlbumOverview extends BorderPane {
         ButtonType confirm = new ButtonType("Album löschen", ButtonData.OK_DONE);
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
                 "Das Album „" + album.name().value() + "“ mit " + photoCountText(album.photoCount())
-                        + " wird gelöscht. Die Fotos in diesem Album werden mitgelöscht.\n\n"
+                        + " wird gelöscht. Fotos, die nur in diesem Album liegen, werden mitgelöscht; "
+                        + "Fotos in anderen Alben bleiben erhalten.\n\n"
                         + "Deine Originaldateien auf dem Rechner bleiben erhalten. "
                         + "Das Löschen kann nicht rückgängig gemacht werden.",
                 cancel, confirm);

@@ -5,12 +5,15 @@ import de.dhbw.photoalbum.application.port.PhotoRepository;
 import de.dhbw.photoalbum.application.port.PhotoStorage;
 import de.dhbw.photoalbum.application.port.StorageException;
 import de.dhbw.photoalbum.application.usecase.AddPhotoUseCase;
+import de.dhbw.photoalbum.application.usecase.AddPhotoToAlbumUseCase;
+import de.dhbw.photoalbum.application.usecase.AssignTagUseCase;
 import de.dhbw.photoalbum.application.usecase.CleanUpCopiesUseCase;
 import de.dhbw.photoalbum.application.usecase.CreateAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DeleteAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DescribePhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.RemovePhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.RenameAlbumUseCase;
+import de.dhbw.photoalbum.application.usecase.RemoveTagUseCase;
 import de.dhbw.photoalbum.application.usecase.Result;
 import de.dhbw.photoalbum.application.usecase.ShowAlbumUseCase;
 import de.dhbw.photoalbum.infrastructure.AlbumFormatMigration;
@@ -60,7 +63,10 @@ public final class Main {
                 new DeleteAlbumUseCase(albums, photos, storage),
                 new AddPhotoUseCase(albums, photos, new FileImageInspector(), storage),
                 new RemovePhotoUseCase(albums, photos, storage),
-                new DescribePhotoUseCase(albums, photos));
+                new DescribePhotoUseCase(albums, photos),
+                new AddPhotoToAlbumUseCase(albums, photos),
+                new AssignTagUseCase(albums, photos),
+                new RemoveTagUseCase(albums, photos));
 
         Platform.startup(() -> app.start(new Stage()));
     }

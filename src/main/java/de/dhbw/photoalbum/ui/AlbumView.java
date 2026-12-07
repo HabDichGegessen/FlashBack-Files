@@ -1,15 +1,19 @@
 package de.dhbw.photoalbum.ui;
 
 import de.dhbw.photoalbum.application.usecase.AddPhotoUseCase;
+import de.dhbw.photoalbum.application.usecase.AddPhotoToAlbumUseCase;
+import de.dhbw.photoalbum.application.usecase.AssignTagUseCase;
 import de.dhbw.photoalbum.application.usecase.DescribePhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.Reason;
 import de.dhbw.photoalbum.application.usecase.RemovePhotoUseCase;
+import de.dhbw.photoalbum.application.usecase.RemoveTagUseCase;
 import de.dhbw.photoalbum.application.usecase.Result;
 import de.dhbw.photoalbum.application.usecase.ShowAlbumUseCase;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoTag;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -18,8 +22,11 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar.ButtonData;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ChoiceDialog;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.TextInputDialog;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -30,6 +37,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.text.TextAlignment;
+import javafx.util.StringConverter;
 import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
 
@@ -37,20 +45,26 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
  * Albumansicht (FA-07), Aufbau und Beschriftungen wie im Prototyp: Fotos als Kacheln mit Bild, Titel und
- * Beschreibung; Hinzufügen (FA-01 bis FA-04), Beschreiben (FA-05) und Entfernen nach Rückfrage (FA-10). Die Bilder
- * holt {@link ShowAlbumUseCase#readPhoto} im Hintergrund, damit die Oberfläche bedienbar bleibt (NFA-01); verkleinert
- * wird beim Dekodieren, gespeichert wird nichts. Ein nicht lesbares Foto zeigt an seiner Stelle einen Hinweis (A-08).
+ * Beschreibung, Tags, Tagfilter und Aufnahme in weitere Alben (CR-1). Die Bilder holt
+ * {@link ShowAlbumUseCase#readPhoto} im Hintergrund, damit die Oberfläche bedienbar bleibt (NFA-01); verkleinert wird
+ * beim Dekodieren, gespeichert wird nichts. Ein nicht lesbares Foto zeigt an seiner Stelle einen Hinweis (A-08).
  */
 final class AlbumView extends BorderPane {
+
+    private record FilterChoice(String label, PhotoTag tag) {
+    }
+
+    private static final FilterChoice ALL_PHOTOS = new FilterChoice("Alle", null);
 
     /** Log für die Messung nach A-14: Klick auf das Album bis das letzte Foto gezeichnet ist. */
     static final System.Logger TIMING = System.getLogger("de.dhbw.photoalbum.ui.timing");
@@ -63,29 +77,38 @@ final class AlbumView extends BorderPane {
     private final AddPhotoUseCase addPhoto;
     private final RemovePhotoUseCase removePhoto;
     private final DescribePhotoUseCase describePhoto;
+    private final AddPhotoToAlbumUseCase addPhotoToAlbum;
+    private final AssignTagUseCase assignTag;
+    private final RemoveTagUseCase removeTag;
     private final AlbumId albumId;
     private final String albumName;
     private final long clickedNanos;
 
     private final Label count = new Label();
     private final Label message = new Label();
+    private final ComboBox<FilterChoice> tagFilter = new ComboBox<>();
     private final FlowPane tiles = new FlowPane(14, 14);
     private final ScrollPane photoList = new ScrollPane(tiles);
     private final Label empty = new Label(
 "Noch keine Fotos in diesem Album.\nFüge mit „+ Foto hinzufügen“ das erste hinzu.");
     /** Verkleinerte Bilder, solange das Album offen ist; nur auf dem Oberflächen-Thread benutzt. */
     private final Map<PhotoId, Image> images = new HashMap<>();
+    private List<Photo> allPhotos = List.of();
     private final ExecutorService loader = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors(),
             Thread.ofPlatform().name("photo-loader").daemon().factory());
     /** Fotos, die beim Öffnen noch nicht fertig angezeigt sind (A-14). */
     private int pending;
 
     AlbumView(Album album, long clickedNanos, Runnable back, ShowAlbumUseCase showAlbum, AddPhotoUseCase addPhoto,
-              RemovePhotoUseCase removePhoto, DescribePhotoUseCase describePhoto) {
+              RemovePhotoUseCase removePhoto, DescribePhotoUseCase describePhoto,
+              AddPhotoToAlbumUseCase addPhotoToAlbum, AssignTagUseCase assignTag, RemoveTagUseCase removeTag) {
         this.showAlbum = showAlbum;
         this.addPhoto = addPhoto;
         this.removePhoto = removePhoto;
         this.describePhoto = describePhoto;
+        this.addPhotoToAlbum = addPhotoToAlbum;
+        this.assignTag = assignTag;
+        this.removeTag = removeTag;
         this.albumId = album.id();
         this.albumName = album.name().value();
         this.clickedNanos = clickedNanos;
@@ -101,16 +124,26 @@ final class AlbumView extends BorderPane {
         message.managedProperty().bind(message.visibleProperty());
         message.setVisible(false);
         VBox.setMargin(message, new Insets(0, 18, 0, 18));
-        setTop(new VBox(toolbar(back), message));
+        setTop(new VBox(toolbar(back), filterBar(), message));
         tiles.setPadding(new Insets(18));
         FlashbackStyle.tiltAlternately(tiles);
         photoList.setFitToWidth(true);
         empty.setTextAlignment(TextAlignment.CENTER);
         empty.getStyleClass().add("empty-text");
-        List<Photo> photos = photosOfAlbum();
-        pending = photos.size();
-        photos.forEach(photo -> tiles.getChildren().add(tile(photo, true)));
-        updateCount();
+        tagFilter.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(FilterChoice choice) {
+                return choice == null ? ALL_PHOTOS.label() : choice.label();
+            }
+
+            @Override
+            public FilterChoice fromString(String value) {
+                return tagFilter.getItems().stream().filter(choice -> choice.label().equals(value))
+                        .findFirst().orElse(ALL_PHOTOS);
+            }
+        });
+        tagFilter.setOnAction(event -> applyFilter());
+        refreshPhotos(true);
     }
 
     private HBox toolbar(Runnable back) {
@@ -136,9 +169,25 @@ final class AlbumView extends BorderPane {
         return toolbar;
     }
 
+    private HBox filterBar() {
+        Label label = new Label("Nach Tag filtern:");
+        label.getStyleClass().add("muted");
+        tagFilter.setPrefWidth(220);
+        HBox filterBar = new HBox(10, label, tagFilter);
+        filterBar.setAlignment(Pos.CENTER_LEFT);
+        filterBar.setPadding(new Insets(8, 18, 10, 18));
+        return filterBar;
+    }
+
     private void updateCount() {
-        count.setText(tiles.getChildren().size() + " von " + Album.MAX_PHOTOS + " Fotos");
-        setCenter(tiles.getChildren().isEmpty() ? empty : photoList);
+        FilterChoice selected = tagFilter.getValue();
+        int visible = tiles.getChildren().size();
+        if (selected == null || selected.tag() == null) {
+            count.setText(allPhotos.size() + " von " + Album.MAX_PHOTOS + " Fotos");
+        } else {
+            count.setText(visible + " Treffer");
+        }
+        setCenter(allPhotos.isEmpty() ? empty : photoList);
     }
 
     private VBox tile(Photo photo, boolean measured) {
@@ -155,13 +204,26 @@ final class AlbumView extends BorderPane {
         title.getStyleClass().add(photo.title().isEmpty() ? "untitled" : "photo-title");
         Label description = new Label(photo.description());
         description.getStyleClass().add("photo-description");
+        Label tags = new Label(photo.tags().isEmpty() ? "" : "Tags: " + photo.tags().stream()
+                .map(PhotoTag::value).reduce((left, right) -> left + " · " + right).orElse(""));
+        tags.getStyleClass().add("muted");
+        tags.setWrapText(true);
         Button describe = new Button("Beschreiben");
+        Button manageTags = new Button("Tags");
+        Button addToAlbum = new Button("+ Album");
         Button remove = new Button("Entfernen");
         remove.getStyleClass().add("danger-link");
-        VBox tile = new VBox(4, slot, title, description, new HBox(6, describe, remove));
+        HBox actions = new HBox(4, describe, manageTags, addToAlbum);
+        VBox tile = new VBox(4, slot, title, description);
+        if (!photo.tags().isEmpty()) {
+            tile.getChildren().add(tags);
+        }
+        tile.getChildren().addAll(actions, remove);
         describe.setOnAction(event -> onDescribe(photo, tile));
-        remove.setOnAction(event -> onRemove(photo, tile));
-        tile.setPrefWidth(TILE_WIDTH + 16);
+        manageTags.setOnAction(event -> onManageTags(photo));
+        addToAlbum.setOnAction(event -> onAddToAlbum(photo));
+        remove.setOnAction(event -> onRemove(photo));
+        tile.setPrefWidth(TILE_WIDTH + 48);
         tile.getStyleClass().addAll("polaroid", "photo-tile");
         return tile;
     }
@@ -248,7 +310,11 @@ final class AlbumView extends BorderPane {
     }
 
     private void showMessage(Reason reason, String styleClass) {
-        message.setText(reason.message());
+        showMessage(reason.message(), styleClass);
+    }
+
+    private void showMessage(String text, String styleClass) {
+        message.setText(text);
         message.getStyleClass().removeAll("warning", "error");
         message.getStyleClass().add(styleClass);
         message.setVisible(true);
@@ -269,25 +335,68 @@ final class AlbumView extends BorderPane {
     private void add(Path file) {
         Result<PhotoId> result = addPhoto.execute(albumId, file);
         showMessage(result);
-        if (result instanceof Result.Ok<PhotoId> ok) {
-            storedPhoto(ok.value()).ifPresent(photo -> tiles.getChildren().add(tile(photo, false)));
-            updateCount();
+        if (!(result instanceof Result.Error<PhotoId>)) {
+            refreshPhotos(false);
         }
     }
 
-    /** Fotos des Albums mit Titel und Beschreibung (ADR-005); lassen sie sich nicht lesen, ein Hinweis. */
-    private List<Photo> photosOfAlbum() {
+    /** Lädt Fotos und Filteroptionen über Use Cases; Fehler bleiben sichtbar und ersetzen keine gespeicherten Daten. */
+    private void refreshPhotos(boolean measured) {
         Result<List<Photo>> result = showAlbum.photosOf(albumId);
         if (!(result instanceof Result.Ok<List<Photo>> ok)) {
             showMessage(result);
-            return List.of();
+            return;
         }
-        return ok.value();
+        allPhotos = ok.value();
+        updateFilterOptions();
+        applyFilter(measured);
     }
 
-    /** Titel und Beschreibung wie gespeichert (die Domäne entfernt z. B. Leerzeichen am Rand). */
-    private Optional<Photo> storedPhoto(PhotoId photoId) {
-        return photosOfAlbum().stream().filter(photo -> photo.id().equals(photoId)).findFirst();
+    private void updateFilterOptions() {
+        FilterChoice selected = tagFilter.getValue();
+        List<FilterChoice> choices = allPhotos.stream()
+                .flatMap(photo -> photo.tags().stream())
+                .distinct()
+                .sorted(Comparator.comparing(tag -> tag.value().toLowerCase(Locale.ROOT)))
+                .map(tag -> new FilterChoice(filterLabel(tag), tag))
+                .toList();
+        tagFilter.getItems().setAll(ALL_PHOTOS);
+        tagFilter.getItems().addAll(choices);
+        FilterChoice replacement = selected == null || selected.tag() == null
+                ? ALL_PHOTOS
+                : choices.stream().filter(choice -> choice.tag().equals(selected.tag())).findFirst()
+                        .orElse(ALL_PHOTOS);
+        tagFilter.setValue(replacement);
+    }
+
+    private static String filterLabel(PhotoTag tag) {
+        return tag.value().equalsIgnoreCase(ALL_PHOTOS.label()) ? "Tag: " + tag.value() : tag.value();
+    }
+
+    private void applyFilter() {
+        applyFilter(false);
+    }
+
+    private void applyFilter(boolean measured) {
+        FilterChoice selected = tagFilter.getValue();
+        if (selected == null || selected.tag() == null) {
+            message.setVisible(false);
+            renderPhotos(allPhotos, measured);
+            return;
+        }
+        Result<List<Photo>> result = showAlbum.photosWithTag(albumId, selected.tag());
+        if (result instanceof Result.Ok<List<Photo>> ok) {
+            showMessage(result);
+            renderPhotos(ok.value(), measured);
+        } else {
+            showMessage(result);
+        }
+    }
+
+    private void renderPhotos(List<Photo> photos, boolean measured) {
+        pending = measured ? photos.size() : 0;
+        tiles.getChildren().setAll(photos.stream().map(photo -> tile(photo, measured)).toList());
+        updateCount();
     }
 
     private void onDescribe(Photo photo, VBox tile) {
@@ -296,8 +405,87 @@ final class AlbumView extends BorderPane {
         dialog.initOwner(getScene().getWindow());
         dialog.showAndWait().ifPresent(result -> {
             showMessage(result);
-            storedPhoto(photo.id()).ifPresent(described ->
-                    tiles.getChildren().set(tiles.getChildren().indexOf(tile), tile(described, false)));
+            refreshPhotos(false);
+        });
+    }
+
+    private void onManageTags(Photo photo) {
+        List<String> actions = photo.tags().isEmpty()
+                ? List.of("Tag zuweisen") : List.of("Tag zuweisen", "Tag entfernen");
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(actions.getFirst(), actions);
+        dialog.setTitle("Foto-Tags");
+        dialog.setHeaderText("Tags für „" + (photo.title().isEmpty() ? "ohne Titel" : photo.title()) + "“");
+        dialog.setContentText("Aktion:");
+        dialog.initOwner(getScene().getWindow());
+        FlashbackStyle.style(dialog);
+        dialog.showAndWait().ifPresent(action -> {
+            if (action.equals("Tag zuweisen")) {
+                assignTag(photo);
+            } else {
+                removeTag(photo);
+            }
+        });
+    }
+
+    private void assignTag(Photo photo) {
+        TextInputDialog dialog = new TextInputDialog();
+        dialog.setTitle("Tag zuweisen");
+        dialog.setHeaderText("Neuen Tag für das Foto eingeben");
+        dialog.setContentText("Tag:");
+        dialog.initOwner(getScene().getWindow());
+        FlashbackStyle.style(dialog);
+        dialog.showAndWait().ifPresent(tag -> {
+            Result<Void> result = assignTag.execute(albumId, photo.id(), tag);
+            showMessage(result);
+            if (!(result instanceof Result.Error<Void>)) {
+                refreshPhotos(false);
+            }
+        });
+    }
+
+    private void removeTag(Photo photo) {
+        List<String> values = photo.tags().stream().map(PhotoTag::value).toList();
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(values.getFirst(), values);
+        dialog.setTitle("Tag entfernen");
+        dialog.setHeaderText("Tag von diesem Foto entfernen");
+        dialog.setContentText("Tag:");
+        dialog.initOwner(getScene().getWindow());
+        FlashbackStyle.style(dialog);
+        dialog.showAndWait().ifPresent(tag -> {
+            Result<Void> result = removeTag.execute(albumId, photo.id(), tag);
+            showMessage(result);
+            if (!(result instanceof Result.Error<Void>)) {
+                refreshPhotos(false);
+            }
+        });
+    }
+
+    private void onAddToAlbum(Photo photo) {
+        Result<List<Album>> result = showAlbum.listAlbums();
+        if (!(result instanceof Result.Ok<List<Album>> ok)) {
+            showMessage(result);
+            return;
+        }
+        List<Album> targets = ok.value().stream().filter(album -> !album.id().equals(albumId)).toList();
+        if (targets.isEmpty()) {
+            showMessage("Lege zuerst ein weiteres Album an, um das Foto dorthin aufzunehmen.", "warning");
+            return;
+        }
+        Map<String, Album> albumsByName = new HashMap<>();
+        targets.forEach(album -> albumsByName.put(album.name().value(), album));
+        ChoiceDialog<String> dialog = new ChoiceDialog<>(targets.getFirst().name().value(),
+                targets.stream().map(album -> album.name().value()).toList());
+        dialog.setTitle("Foto in weiteres Album aufnehmen");
+        dialog.setHeaderText("Foto in weiteres Album aufnehmen");
+        dialog.setContentText("Zielalbum:");
+        dialog.initOwner(getScene().getWindow());
+        FlashbackStyle.style(dialog);
+        dialog.showAndWait().ifPresent(name -> {
+            Album target = albumsByName.get(name);
+            if (target != null) {
+                Result<PhotoId> added = addPhotoToAlbum.execute(albumId, target.id(), photo.id());
+                showMessage(added);
+            }
         });
     }
 
@@ -305,12 +493,13 @@ final class AlbumView extends BorderPane {
      * Rückfrage wie im Prototyp, der Fokus liegt auf „Abbrechen“. Nur „Entfernen“ ruft den Use Case auf (AK-10.2).
      * Bei warning ist das Foto trotzdem entfernt (AK-10.3).
      */
-    private void onRemove(Photo photo, VBox tile) {
+    private void onRemove(Photo photo) {
         ButtonType cancel = new ButtonType("Abbrechen", ButtonData.CANCEL_CLOSE);
         ButtonType confirm = new ButtonType("Entfernen", ButtonData.OK_DONE);
         String which = photo.title().isEmpty() ? "Dieses Foto" : "„" + photo.title() + "“";
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION, which + " aus dem Album „" + albumName
-                + "“ entfernen?\n\nDie Originaldatei auf deinem Rechner bleibt erhalten.", cancel, confirm);
+                + "“ entfernen?\n\nLiegt das Foto danach in keinem Album mehr, werden die eigenen Bilddaten gelöscht. "
+                + "Die Originaldatei auf deinem Rechner bleibt erhalten.", cancel, confirm);
         alert.initOwner(getScene().getWindow());
         FlashbackStyle.style(alert);
         alert.setTitle("Foto entfernen?");
@@ -327,9 +516,8 @@ final class AlbumView extends BorderPane {
         Result<Void> result = removePhoto.execute(albumId, photo.id());
         showMessage(result);
         if (!(result instanceof Result.Error<Void>)) {
-            tiles.getChildren().remove(tile);
             images.remove(photo.id());
-            updateCount();
+            refreshPhotos(false);
         }
     }
 }

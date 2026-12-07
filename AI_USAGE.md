@@ -70,3 +70,13 @@ Dokumentation unseres KI-Einsatzes nach Projektbeschreibung, Abschnitt 13.
 | Kritische Bewertung | Jeder Test wurde gegen die AK-ID und den betroffenen Vertrag geprüft. Fehlerfälle prüfen zusätzlich den `Result`/die Exception, den unveränderten Albumzustand und – soweit betroffen – das Fehlen einer Bildkopie. Die leere 0-Byte-Datei wurde nicht als ungeprüfter Zusatzvorschlag behandelt: #72 und AK-02.2 verlangen ihre Ablehnung; der Test dafür ist ergänzt. `.jpg` mit PNG-Inhalt, `../` und Steuerzeichen wurden dagegen nicht als Anforderungen angenommen. |
 | Verworfenes Beispiel | Ein naheliegender Test für AK-02.8 prüft nur `assertFalse(result.isOk())`. Er wurde verworfen: Auch eine Meldung „Datei zu groß“ würde ihn bestehen lassen, obwohl A-13 bei einer 60-MB-PDF zuerst das Format beanstandet. `AddPhotoUseCaseTest.reportsFormatBeforeSize` prüft stattdessen `Reason.FORMAT_NOT_SUPPORTED` und den unveränderten Albumstand. |
 | Entscheidung | Die Tests benennen die AK-ID und prüfen die fachlich entscheidende Ausgabe. Die verworfene Variante bleibt als Beispiel für eine zu schwache Assertion dokumentiert. #75 und #76 werden gemeinsam bearbeitet, weil das Evaluation Set die Testfälle für das spätere KI-Feature spezifiziert und Fall 4 die Herkunft und menschliche Prüfung der KI-unterstützten Testarbeit dokumentiert; beides sind zusammengehörige Block-5-Testdokumentation, keine Produktionsänderung. |
+
+## Fall 5 · Block 6 · Change Request in der UI (#88)
+
+| Feld | Inhalt |
+|---|---|
+| Aufgabe/Ziel | CR-1 in der JavaFX-Oberfläche bedienbar machen: Foto in ein weiteres Album aufnehmen, Tags zuweisen und entfernen sowie Fotos nach Tag filtern. |
+| Werkzeug/Modell | GitHub Copilot; Modell Auto-Auswahl, das konkrete Modell wurde nicht ausgewiesen. Prompt: [`prompts/block6-cr-ui.md`](prompts/block6-cr-ui.md). Als Kontext dienten `CHANGE_REQUEST.md`, `AGENTS.md` und die vorhandenen UI-, Use-Case- und Testklassen. |
+| Ergebnis | Ergänzt wurden die UI-Aktionen, Filterauswahl und Trefferzahl sowie die Composition-Root-Verdrahtung. Da der auf `main` erwartete UC-08-Use-Case fehlte, wurde er samt Tests ergänzt; `ShowAlbumUseCase` erhielt außerdem die Tagfilter-Abfrage. Die Album-Löschbestätigung erklärt jetzt, dass gemeinsam genutzte Fotos erhalten bleiben. |
+| Kritische Bewertung | Build und 275 automatisierte Tests liefen mit Java 21 erfolgreich. Der manuelle JavaFX-Klicktest und ein Screenshot wurden in dieser Umgebung nicht ausgeführt; die Abläufe müssen vor dem Merge von einem Menschen geprüft und im PR beschrieben werden. |
+| Entscheidung | Änderungen auf Branch `block6/cr-ui`; P2-Review und `ai-assisted`-Kennzeichnung bleiben für den PR erforderlich. |
