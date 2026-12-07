@@ -1,6 +1,7 @@
 package de.dhbw.photoalbum.domain;
 
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import static de.dhbw.photoalbum.domain.TestPhotos.hash;
@@ -21,6 +22,7 @@ class PhotoTest {
     }
 
     @Test
+    @Tag("grenze")
     @DisplayName("AK-02.5: genau 50 MB sind erlaubt")
     void acceptsExactlyMaxSize() {
         Photo photo = new Photo(PhotoId.newId(), hash(1), ImageFormat.PNG, FIFTY_MB);
@@ -28,6 +30,7 @@ class PhotoTest {
     }
 
     @Test
+    @Tag("fehler")
     @DisplayName("AK-02.6: 50 MB + 1 Byte werden abgelehnt")
     void rejectsOneByteOverMaxSize() {
         assertThrows(ImageTooLargeException.class,
@@ -42,6 +45,7 @@ class PhotoTest {
     }
 
     @Test
+    @Tag("grenze")
     @DisplayName("AK-05.2: Titel mit genau 100 Zeichen wird gespeichert")
     void acceptsHundredCharacterTitle() {
         Photo photo = new Photo(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000);
@@ -50,6 +54,7 @@ class PhotoTest {
     }
 
     @Test
+    @Tag("grenze")
     @DisplayName("AK-05.5: Beschreibung mit genau 500 Zeichen wird gespeichert")
     void acceptsFiveHundredCharacterDescription() {
         Photo photo = new Photo(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000);
@@ -113,6 +118,54 @@ class PhotoTest {
     void acceptsEmptyTitleAndDescription() {
         Photo photo = Photo.restore(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000, "Alt", "Alt");
         photo.describe("   ", "");
+        assertEquals("", photo.title());
+        assertEquals("", photo.description());
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-05.1: Titel mit 1 und 99 Zeichen sind gültig")
+    void acceptsTitleInsideLengthBoundaries() {
+        Photo photo = new Photo(PhotoId.newId(), hash(2), ImageFormat.JPEG, 1_000);
+        photo.describe("t", "");
+
+        assertEquals(1, photo.title().length());
+
+        photo.describe("t".repeat(99), "");
+
+        assertEquals(99, photo.title().length());
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-05.1: Beschreibung mit 1 und 499 Zeichen ist gültig")
+    void acceptsDescriptionInsideLengthBoundaries() {
+        Photo photo = new Photo(PhotoId.newId(), hash(3), ImageFormat.JPEG, 1_000);
+        photo.describe("", "d");
+
+        assertEquals(1, photo.description().length());
+
+        photo.describe("", "d".repeat(499));
+
+        assertEquals(499, photo.description().length());
+    }
+
+    @Test
+    @Tag("fehler")
+    @DisplayName("Whitebox (Photo-Konstruktor): negative Dateigröße wird abgelehnt")
+    void rejectsNegativeSize() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Photo(PhotoId.newId(), hash(1), ImageFormat.JPEG, -1));
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-05.4 (Whitebox describe): null als Titel und Beschreibung gilt als leer")
+    void treatsNullTitleAndDescriptionAsEmpty() {
+        Photo photo = Photo.restore(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000, "Alt", "Alt");
+
+        photo.describe(null, null);
+
         assertEquals("", photo.title());
         assertEquals("", photo.description());
     }
