@@ -26,3 +26,4 @@ tools:
     rules: AGENTS.md
     prompts:
       - prompts/ak-test-generation.md        # AI_USAGE.md, Fall 4 (Block 5)
+      - prompts/block6-cr-ui.md              # AI_USAGE.md, Fall 6 (Block 6; Fall 5 in #180)

@@ -9,6 +9,7 @@ import de.dhbw.photoalbum.domain.AlbumId;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 import de.dhbw.photoalbum.domain.PhotoRef;
+import de.dhbw.photoalbum.domain.PhotoTag;
 
 import java.text.Collator;
 import java.util.ArrayList;
@@ -75,6 +76,31 @@ public final class ShowAlbumUseCase {
             }
             return Result.ok(List.copyOf(found));
         });
+    }
+
+    /** A-21: einmalige Tags dieses Albums in erster Auftretensreihenfolge, ohne Unterschied bei Großschreibung. */
+    public Result<List<PhotoTag>> tagsOf(AlbumId albumId) {
+        Objects.requireNonNull(albumId, "albumId");
+        Result<List<Photo>> result = photosOf(albumId);
+        return switch (result) {
+            case Result.Ok<List<Photo>> ok -> Result.ok(ok.value().stream()
+                    .flatMap(photo -> photo.tags().stream())
+                    .distinct()
+                    .toList());
+            case Result.Warning<List<Photo>> warning -> Result.warning(warning.reason());
+            case Result.Error<List<Photo>> error -> Result.error(error.reason());
+        };
+    }
+
+    /** UC-11: Fotos dieses Albums mit dem Tag; {@link PhotoTag#equals(Object)} ignoriert Groß-/Kleinschreibung. */
+    public Result<List<Photo>> photosWithTag(AlbumId albumId, PhotoTag tag) {
+        Objects.requireNonNull(albumId, "albumId");
+        Objects.requireNonNull(tag, "tag");
+        Result<List<Photo>> result = photosOf(albumId);
+        if (result instanceof Result.Ok<List<Photo>> ok) {
+            return Result.ok(ok.value().stream().filter(photo -> photo.tags().contains(tag)).toList());
+        }
+        return result;
     }
 
     /** Liest die Bildkopie eines Fotos; ist sie nicht lesbar, kommt {@link Reason#PHOTO_UNREADABLE} (A-08). */

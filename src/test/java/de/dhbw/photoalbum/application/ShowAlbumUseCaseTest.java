@@ -12,6 +12,7 @@ import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.ImageFormat;
 import de.dhbw.photoalbum.domain.PhotoId;
 import de.dhbw.photoalbum.domain.PhotoRef;
+import de.dhbw.photoalbum.domain.PhotoTag;
 import de.dhbw.photoalbum.domain.TestPhotos;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -220,6 +221,62 @@ class ShowAlbumUseCaseTest {
         photoData.failOnRead();
 
         assertEquals(Reason.LOAD_FAILED, errorOf(useCase.photosOf(album.id())));
+    }
+
+    @Test
+    @DisplayName("AK-15.1 / AK-15.3 / AK-15.4: filtert nur dieses Album, ohne Unterschied bei Groß-/Kleinschreibung")
+    void filtersAlbumPhotosByTagIgnoringCase() {
+        Photo beach = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand"));
+        Photo lowercaseBeach = Photo.restore(TestPhotos.jpeg(2).id(), TestPhotos.hash(2), ImageFormat.JPEG, 1_000,
+                "", "", List.of("strand"));
+        Photo mountain = Photo.restore(TestPhotos.jpeg(3).id(), TestPhotos.hash(3), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Berg"));
+        Album album = saveAlbumWithPhotos(beach, lowercaseBeach, mountain);
+        Album otherAlbum = Album.restore(AlbumId.newId(), new AlbumName("Album B"), List.of(
+                Photo.restore(TestPhotos.jpeg(4).id(), TestPhotos.hash(4), ImageFormat.JPEG, 1_000,
+                        "", "", List.of("Strand")).ref()));
+        repository.save(otherAlbum);
+
+        List<Photo> matches = valueOf(useCase.photosWithTag(album.id(), new PhotoTag("STRAND")));
+
+        assertEquals(List.of(beach.id(), lowercaseBeach.id()), matches.stream().map(Photo::id).toList());
+    }
+
+    @Test
+    @DisplayName("AK-15.5: tagsOf liefert nur einmalige Tags des geöffneten Albums")
+    void tagsOfReturnsUniqueTagsFromOpenedAlbum() {
+        Photo beach = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand"));
+        Photo lowercaseBeach = Photo.restore(TestPhotos.jpeg(4).id(), TestPhotos.hash(4), ImageFormat.JPEG, 1_000,
+                "", "", List.of("strand"));
+        Photo mountain = Photo.restore(TestPhotos.jpeg(3).id(), TestPhotos.hash(3), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Berg"));
+        Album album = saveAlbumWithPhotos(beach, lowercaseBeach, mountain);
+        Photo other = Photo.restore(TestPhotos.jpeg(2).id(), TestPhotos.hash(2), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Ski"));
+        Album otherAlbum = Album.restore(AlbumId.newId(), new AlbumName("Album B"), List.of(other.ref()));
+        repository.save(otherAlbum);
+        photoData.save(other);
+
+        List<PhotoTag> tags = valueOf(useCase.tagsOf(album.id()));
+
+        assertEquals(List.of(new PhotoTag("Strand"), new PhotoTag("Berg")), tags);
+    }
+
+    @Test
+    @DisplayName("AK-15.5: tagsOf meldet LOAD_FAILED, wenn Fotodaten nicht gelesen werden können")
+    void tagsOfReportsLoadFailure() {
+        Album album = saveAlbumWithPhotos(TestPhotos.jpeg(1));
+        photoData.failOnRead();
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(useCase.tagsOf(album.id())));
+    }
+
+    @Test
+    @DisplayName("tagsOf: unbekanntes Album ergibt ALBUM_NOT_FOUND")
+    void tagsOfUnknownAlbum() {
+        assertEquals(Reason.ALBUM_NOT_FOUND, errorOf(useCase.tagsOf(AlbumId.newId())));
     }
 
     /** Repository, dessen Alben sich nicht lesen lassen. */
