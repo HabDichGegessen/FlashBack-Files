@@ -6,10 +6,11 @@ tools:
   - name: claude.ai
     model: Claude Opus 5.5
     model_id: claude-opus-5-5
-    use: Review von Anforderungen und Entwurf im Chat
+    use: Review von Anforderungen und Entwurf im Chat; ab Block 6 auch Code und Tests mit Zugriff auf das Repo
     prompts:
       - prompts/grill-me.md                # AI_USAGE.md, Fall 1 (Block 2)
       - prompts/class-diagram-review.md    # AI_USAGE.md, Fall 2 (Block 3)
+      - prompts/cr-umsetzung-86.md         # AI_USAGE.md, Fall 5 (Block 6)
 
   - name: Claude Code
     model: Claude Opus 5.5
