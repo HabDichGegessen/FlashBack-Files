@@ -2,6 +2,19 @@
 
 Dokumentation unseres KI-Einsatzes nach Projektbeschreibung, Abschnitt 13.
 
+## Übersicht und Abschluss-Check (B7-05, #99)
+
+| Fall | Block | Werkzeug/Modell | Prompt | Begründet verworfen |
+|---|---|---|---|---|
+| 1 | 2 | Claude Opus 5.5 (claude.ai) | [`grill-me.md`](prompts/grill-me.md) | 4 Vorschläge (Tabelle in Fall 1) |
+| 2 | 3 | Claude Opus 5.5 (claude.ai) | [`class-diagram-review.md`](prompts/class-diagram-review.md) | Vorschläge 4 und 5 |
+| 3 | 4 | Claude Code in VS Code, Claude Opus 5.5 | [`ui-albenuebersicht-plan.md`](prompts/ui-albenuebersicht-plan.md) | README-Änderung, gehört nicht zum Issue |
+| 4 | 5 | GitHub Copilot, Modell Auto | [`ak-test-generation.md`](prompts/ak-test-generation.md) | zu schwacher Test für AK-02.8 |
+| 5 | 6 | Claude Code im Web, Claude Opus 5.5 | [`cr-umsetzung-86.md`](prompts/cr-umsetzung-86.md) | ein einziger Umbau-PR für #86 b und #87 b |
+| 6 | 6 | GitHub Copilot, Modell Auto | [`block6-cr-ui.md`](prompts/block6-cr-ui.md) | nichts verworfen; Review-Fund behoben |
+
+Geprüft zur Abgabe: 6 Fälle, jeder mit Aufgabe/Ziel, Werkzeug/Modell, Ergebnis, kritischer Bewertung und Entscheidung; in 5 Fällen wurde etwas begründet verworfen (gefordert: mindestens 3 Fälle, mindestens 1 verworfen). Jeder Prompt liegt unter `prompts/` und steht in `config/ai.yml`.
+
 ## Fall 1 · Block 2 · „Grill me“ zur REQUIREMENTS.md
 
 | Feld | Inhalt |
@@ -91,4 +104,4 @@ Dokumentation unseres KI-Einsatzes nach Projektbeschreibung, Abschnitt 13.
 | Ergebnis | Ergänzt wurden die UI-Aktionen, Filterauswahl und Trefferzahl sowie die Composition-Root-Verdrahtung. Da der auf `main` erwartete UC-08-Use-Case fehlte, wurde er samt Tests ergänzt; `ShowAlbumUseCase` erhielt außerdem die Tagfilter-Abfrage. Die Album-Löschbestätigung erklärt jetzt, dass gemeinsam genutzte Fotos erhalten bleiben. |
 | Manuelles Prüfprotokoll | Laut P5 manuell durchgeklickt und bestanden: AK-11.1–11.5; AK-13.1–13.15; AK-14.1–14.4; AK-15.1–15.6. AK-10.3 war ebenfalls Teil der vorigen manuellen Prüfung; die Warnung verschwand dabei jedoch unbemerkt, was im Review auffiel. Den konkreten Warnungspfad nach dem Fix bitte erneut manuell bestätigen. |
 | Kritische Bewertung | Build und 279 automatisierte Tests liefen mit Java 21 erfolgreich. Das Review fand einen UI-Fehler, durch den Warnungen nach erfolgreicher Aktualisierung der Filteransicht verschwanden; der Ablauf wurde so geändert, dass eine erfolgreiche Filterung Meldungen nicht mehr überschreibt. Die Anzeige dieser Warnung muss nach dem Fix noch manuell bestätigt werden. |
-| Entscheidung | Dieser PR dokumentiert den Block-6-UI-Einsatz als Fall 6, da Fall 5 bereits in Emilys offenem PR #180 (#91) verwendet wird. Für den PR sind P2-Review und das Label `ai-assisted` erforderlich. |
+| Entscheidung | Übernommen nach Review: UI-Aktionen, Filter mit Trefferzahl und der fehlende Use Case UC-08 samt Tests; der Fehler mit verschwindenden Warnungen wurde vor dem Merge behoben. Offen bleibt die manuelle Bestätigung des Warnungspfads. Als Fall 6 nummeriert, weil Fall 5 schon für #91 vergeben war (#180). |
