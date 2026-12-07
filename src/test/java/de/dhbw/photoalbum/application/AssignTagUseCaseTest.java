@@ -160,4 +160,18 @@ class AssignTagUseCaseTest {
 
         assertEquals(Reason.LOAD_FAILED, errorOf(useCase.execute(albumId, photoA, "Strand")));
     }
+
+    @Test
+    @DisplayName("AK-13.14: Foto A liegt in Album A und Album B; „Strand“ in Album A zugewiesen, hängt auch in Album B")
+    void tagIsSharedBetweenAlbums() {
+        givenPhotoA();
+        Album albumB = new Album(AlbumId.newId(), new AlbumName("Album B"));
+        albumB.addPhoto(photos.findById(photoA).orElseThrow());
+        repository.save(albumB);
+
+        assertTrue(useCase.execute(albumId, photoA, "Strand").isOk());
+
+        assertTrue(repository.findById(albumB.id()).orElseThrow().contains(photoA));
+        assertEquals(List.of("Strand"), savedTags(photoA));
+    }
 }

@@ -7,6 +7,7 @@ import de.dhbw.photoalbum.application.usecase.CreateAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DeleteAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.DescribePhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.Reason;
+import de.dhbw.photoalbum.application.usecase.RenameAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.Result;
 import de.dhbw.photoalbum.domain.Album;
 import de.dhbw.photoalbum.domain.AlbumId;
@@ -14,6 +15,7 @@ import de.dhbw.photoalbum.domain.AlbumName;
 import de.dhbw.photoalbum.domain.ImageFormat;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
+import de.dhbw.photoalbum.domain.PhotoRef;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -156,6 +158,7 @@ class AlbumPersistenceIntegrationTest {
         FilePhotoRepository photosAfterRestart = new FilePhotoRepository(dataDirectory());
         assertTrue(photosAfterRestart.findById(a1.id()).isEmpty());
         assertEquals("B1", photosAfterRestart.findById(b1.id()).orElseThrow().title());
+        assertEquals("B2", photosAfterRestart.findById(b2.id()).orElseThrow().title());
         assertThrows(StorageException.class, () -> storageAfterRestart.readCopy(a1));
         assertThrows(StorageException.class, () -> storageAfterRestart.readCopy(a2));
         assertDoesNotThrow(() -> storageAfterRestart.readCopy(b1));
@@ -209,5 +212,32 @@ class AlbumPersistenceIntegrationTest {
         assertEquals("Zeile 1\nZeile 2", photos.findById(PhotoId.of(zelt)).orElseThrow().description());
         assertTrue(Files.exists(photosDir.resolve(strand + ".jpg")));
         assertTrue(Files.exists(photosDir.resolve(zelt + ".png")));
+    }
+
+    @Test
+    @Tag("normal")
+    @DisplayName("Regression UC-03, UC-07 nach der Migration: Umbenennen und Beschreiben überleben einen Neustart, "
+            + "kein Titel geht verloren")
+    void renameAndDescribeAfterMigrationSurviveRestart() throws IOException, URISyntaxException {
+        AlbumId albumId = AlbumId.of("2474739f-1a9c-4e32-8920-f4f99af51581");
+        PhotoId strand = PhotoId.of("0b6f4c1e-5d2a-4e8b-9a37-1c2d3e4f5a01");
+        PhotoId zelt = PhotoId.of("0b6f4c1e-5d2a-4e8b-9a37-1c2d3e4f5a02");
+        Path albums = Files.createDirectories(dataDirectory().resolve("albums"));
+        Files.copy(Path.of(getClass().getResource("/migration/album-v1.json").toURI()),
+                albums.resolve(albumId + ".json"));
+        new AlbumFormatMigration(dataDirectory()).migrate();
+        FileAlbumRepository repository = new FileAlbumRepository(dataDirectory());
+        FilePhotoRepository photos = new FilePhotoRepository(dataDirectory());
+
+        assertTrue(new RenameAlbumUseCase(repository).execute(albumId, "Kroatien").isOk());
+        assertTrue(new DescribePhotoUseCase(repository, photos).execute(albumId, zelt, "Zelt", "").isOk());
+
+        Album restored = new FileAlbumRepository(dataDirectory()).findById(albumId).orElseThrow();
+        FilePhotoRepository photosAfterRestart = new FilePhotoRepository(dataDirectory());
+        assertEquals("Kroatien", restored.name().value());
+        assertEquals(List.of(strand, zelt), restored.photos().stream().map(PhotoRef::id).toList());
+        assertEquals("Strand am Abend", photosAfterRestart.findById(strand).orElseThrow().title());
+        assertEquals("Sonnenuntergang in Kroatien 🌅", photosAfterRestart.findById(strand).orElseThrow().description());
+        assertEquals("Zelt", photosAfterRestart.findById(zelt).orElseThrow().title());
     }
 }

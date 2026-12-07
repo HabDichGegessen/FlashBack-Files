@@ -192,7 +192,7 @@ class DescribePhotoUseCaseTest {
     }
 
     @Test
-    @DisplayName("ADR-005: Foto A liegt auch in einem zweiten Album; der neue Titel gilt dort ebenso")
+    @DisplayName("AK-05.7 (ADR-005): Foto A liegt auch in einem zweiten Album; der neue Titel gilt dort ebenso")
     void titleIsSharedBetweenAlbums() {
         givenPhotoA("Alt", "");
         Album second = new Album(AlbumId.newId(), new AlbumName("Best of"));

@@ -85,7 +85,7 @@ class DeleteAlbumUseCaseTest {
     }
 
     @Test
-    @DisplayName("A-17, ADR-005: ein Foto von A liegt auch in B; es bleibt mit Fotodaten und Kopie, die übrigen gehen")
+    @DisplayName("AK-09.6 (A-17): ein Foto von A liegt auch in B; es bleibt mit Fotodaten und Kopie, die übrigen gehen")
     void keepsPhotoThatIsInAnotherAlbum() {
         Album a = saveAlbum("Album A", 3, 1);
         Album b = saveAlbum("Album B", 0, 10);
@@ -95,6 +95,9 @@ class DeleteAlbumUseCaseTest {
 
         assertTrue(useCase.execute(a.id()).isOk());
 
+        assertTrue(repository.findById(a.id()).isEmpty());
+        assertEquals(List.of(shared), repository.findById(b.id()).orElseThrow().photos().stream().map(PhotoRef::id)
+                .toList());
         assertEquals(Set.of(shared), storage.storedCopies());
         assertEquals(1, photoData.size());
         assertTrue(photoData.contains(shared));
@@ -175,5 +178,40 @@ class DeleteAlbumUseCaseTest {
         assertEquals(Reason.LOAD_FAILED, errorOf(result));
         assertEquals(1, repository.size());
         assertEquals(idsOf(a), storage.storedCopies());
+    }
+
+    @Test
+    @DisplayName("AK-09.5: Foto X mit Titel „Strand“ liegt in Album A und Album B; A gelöscht, "
+            + "B enthält X weiter mit Titel")
+    void otherAlbumKeepsSharedPhotoWithTitle() {
+        Album a = saveAlbum("Album A", 1, 1);
+        Photo x = photoData.findById(a.photos().get(0).id()).orElseThrow();
+        x.describe("Strand", "");
+        photoData.save(x);
+        Album b = new Album(AlbumId.newId(), new AlbumName("Album B"));
+        b.addPhoto(x);
+        repository.save(b);
+
+        assertTrue(useCase.execute(a.id()).isOk());
+
+        assertTrue(repository.findById(a.id()).isEmpty());
+        assertTrue(repository.findById(b.id()).orElseThrow().contains(x.id()));
+        assertEquals("Strand", photoData.findById(x.id()).orElseThrow().title());
+        assertEquals(Set.of(x.id()), storage.storedCopies());
+    }
+
+    @Test
+    @DisplayName("Regression AK-09.1 mit A-17 und #172: eine andere Albumdatei ist defekt; Album A wird gelöscht, "
+            + "Fotodaten und Kopien bleiben bis zum nächsten Start, Warnung")
+    void keepsPhotoDataWhenAnotherAlbumFileIsUnreadable() {
+        Album a = saveAlbum("Album A", 2, 1);
+        repository.addUnreadableAlbum();
+
+        Result<?> result = useCase.execute(a.id());
+
+        assertEquals(Reason.IMAGE_DATA_NOT_FULLY_REMOVED, warningOf(result));
+        assertTrue(repository.findById(a.id()).isEmpty());
+        assertEquals(idsOf(a), storage.storedCopies());
+        assertEquals(2, photoData.size());
     }
 }
