@@ -25,7 +25,7 @@
   <text x="110" y="268" text-anchor="middle" font-size="15" font-weight="bold" fill="#222">Nutzer:in</text>
   <line x1="152" y1="205" x2="328" y2="205" stroke="#4A4F55" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
   <text x="240" y="180" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">Alben und Fotos verwalten</text>
-  <text x="240" y="195" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">(7 Use Cases)</text>
+  <text x="240" y="195" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">(10 Use Cases)</text>
 
   <rect rx="10" x="700" y="40" width="230" height="60" fill="#F7F8FA" stroke="#9AA0A6"/>
   <text x="815" y="66" text-anchor="middle" font-size="15" fill="#222">Originale der Nutzer:in</text>
@@ -35,7 +35,7 @@
 
   <rect rx="10" x="700" y="175" width="230" height="60" fill="#F7F8FA" stroke="#9AA0A6"/>
   <text x="815" y="201" text-anchor="middle" font-size="15" fill="#222">Ablage der App</text>
-  <text x="815" y="221" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">Albumdaten, Kopie je Album</text>
+  <text x="815" y="221" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">Alben, Fotodaten, eine Kopie je Foto</text>
   <line x1="622" y1="205" x2="698" y2="205" stroke="#4A4F55" stroke-width="1.5" marker-start="url(#a)" marker-end="url(#a)"/>
   <text x="660" y="226" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">lesen,</text>
   <text x="660" y="241" text-anchor="middle" font-size="12" font-style="italic" fill="#5F6368">schreiben,</text>

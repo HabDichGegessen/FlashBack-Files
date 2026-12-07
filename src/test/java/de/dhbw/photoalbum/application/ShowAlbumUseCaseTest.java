@@ -244,6 +244,22 @@ class ShowAlbumUseCaseTest {
     }
 
     @Test
+    @DisplayName("AK-15.2: alle 3 Fotos haben den Tag – alle 3 sind Treffer")
+    void filterMatchesAllPhotosWhenAllHaveTheTag() {
+        Photo first = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand"));
+        Photo second = Photo.restore(TestPhotos.jpeg(2).id(), TestPhotos.hash(2), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand", "Berg"));
+        Photo third = Photo.restore(TestPhotos.jpeg(3).id(), TestPhotos.hash(3), ImageFormat.JPEG, 1_000,
+                "", "", List.of("Strand"));
+        Album album = saveAlbumWithPhotos(first, second, third);
+
+        List<Photo> matches = valueOf(useCase.photosWithTag(album.id(), new PhotoTag("Strand")));
+
+        assertEquals(List.of(first.id(), second.id(), third.id()), matches.stream().map(Photo::id).toList());
+    }
+
+    @Test
     @DisplayName("AK-15.5: tagsOf liefert nur einmalige Tags des geöffneten Albums")
     void tagsOfReturnsUniqueTagsFromOpenedAlbum() {
         Photo beach = Photo.restore(TestPhotos.jpeg(1).id(), TestPhotos.hash(1), ImageFormat.JPEG, 1_000,

@@ -1,27 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="580" viewBox="0 0 620 580" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="775" viewBox="0 0 620 775" font-family="Arial, Helvetica, sans-serif">
   <title>Use-Case-Diagramm Photo Album</title>
-  <rect width="620" height="580" fill="#FFFFFF"/>
+  <rect width="620" height="775" fill="#FFFFFF"/>
 
-  <rect x="260" y="30" width="300" height="520" rx="14" fill="#FDF4F6" stroke="#D0021B" stroke-width="1.5"/>
+  <rect x="260" y="30" width="300" height="715" rx="14" fill="#FDF4F6" stroke="#D0021B" stroke-width="1.5"/>
   <text x="410" y="62" text-anchor="middle" font-size="17" font-weight="bold" fill="#222">Photo Album</text>
 
   <g stroke="#333" stroke-width="1.5" fill="none">
-    <circle cx="110" cy="285" r="13"/>
-    <line x1="110" y1="298" x2="110" y2="335"/>
-    <line x1="84" y1="312" x2="136" y2="312"/>
-    <line x1="110" y1="335" x2="90" y2="365"/>
-    <line x1="110" y1="335" x2="130" y2="365"/>
+    <circle cx="110" cy="375" r="13"/>
+    <line x1="110" y1="388" x2="110" y2="425"/>
+    <line x1="84" y1="402" x2="136" y2="402"/>
+    <line x1="110" y1="425" x2="90" y2="455"/>
+    <line x1="110" y1="425" x2="130" y2="455"/>
   </g>
-  <text x="110" y="390" text-anchor="middle" font-size="15" font-weight="bold" fill="#222">Nutzer:in</text>
+  <text x="110" y="480" text-anchor="middle" font-size="15" font-weight="bold" fill="#222">Nutzer:in</text>
 
   <g stroke="#4A4F55" stroke-width="1.2">
-    <line x1="140" y1="310" x2="312" y2="110"/>
-    <line x1="140" y1="310" x2="312" y2="175"/>
-    <line x1="140" y1="310" x2="312" y2="240"/>
-    <line x1="140" y1="310" x2="312" y2="305"/>
-    <line x1="140" y1="310" x2="312" y2="370"/>
-    <line x1="140" y1="310" x2="312" y2="435"/>
-    <line x1="140" y1="310" x2="312" y2="500"/>
+    <line x1="140" y1="400" x2="312" y2="110"/>
+    <line x1="140" y1="400" x2="312" y2="175"/>
+    <line x1="140" y1="400" x2="312" y2="240"/>
+    <line x1="140" y1="400" x2="312" y2="305"/>
+    <line x1="140" y1="400" x2="312" y2="370"/>
+    <line x1="140" y1="400" x2="312" y2="435"/>
+    <line x1="140" y1="400" x2="312" y2="500"/>
+    <line x1="140" y1="400" x2="312" y2="565"/>
+    <line x1="140" y1="400" x2="312" y2="630"/>
+    <line x1="140" y1="400" x2="312" y2="695"/>
   </g>
 
   <g font-size="14" fill="#222" text-anchor="middle">
@@ -46,6 +49,15 @@
     <ellipse cx="405" cy="500" rx="95" ry="26" fill="#FCE8EC" stroke="#D0021B"/>
     <text x="405" y="497" font-weight="bold">Foto beschreiben</text>
     <text x="405" y="514" font-size="11" fill="#5F6368">UC-07</text>
+    <ellipse cx="405" cy="565" rx="95" ry="26" fill="#F7F8FA" stroke="#9AA0A6"/>
+    <text x="405" y="562" font-size="13">Foto in weiteres Album</text>
+    <text x="405" y="579" font-size="11" fill="#5F6368">UC-08 · CR-1</text>
+    <ellipse cx="405" cy="630" rx="95" ry="26" fill="#F7F8FA" stroke="#9AA0A6"/>
+    <text x="405" y="627">Fotos taggen</text>
+    <text x="405" y="644" font-size="11" fill="#5F6368">UC-10 · CR-1</text>
+    <ellipse cx="405" cy="695" rx="95" ry="26" fill="#F7F8FA" stroke="#9AA0A6"/>
+    <text x="405" y="692">Fotos nach Tag filtern</text>
+    <text x="405" y="709" font-size="11" fill="#5F6368">UC-11 · CR-1</text>
   </g>
 
 </svg>

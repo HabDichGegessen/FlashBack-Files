@@ -1,6 +1,7 @@
 package de.dhbw.photoalbum.infrastructure;
 
 import de.dhbw.photoalbum.application.port.StorageException;
+import de.dhbw.photoalbum.application.usecase.AddPhotoToAlbumUseCase;
 import de.dhbw.photoalbum.application.usecase.AddPhotoUseCase;
 import de.dhbw.photoalbum.application.usecase.CleanUpCopiesUseCase;
 import de.dhbw.photoalbum.application.usecase.CreateAlbumUseCase;
@@ -97,6 +98,28 @@ class AlbumPersistenceIntegrationTest {
         assertEquals(2, restored.photoCount());
         restoredPhotos.forEach(storedPhoto ->
                 assertDoesNotThrow(() -> storageAfterRestart.readCopy(storedPhoto)));
+    }
+
+    @Test
+    @Tag("normal")
+    @DisplayName("AK-11.1: Foto in weiteres Album aufnehmen – in der Ablage liegt genau eine Bildkopie")
+    void photoInSecondAlbumHasExactlyOneCopy() throws IOException, URISyntaxException {
+        FileAlbumRepository albums = new FileAlbumRepository(dataDirectory());
+        FilePhotoRepository photos = new FilePhotoRepository(dataDirectory());
+        FilePhotoStorage storage = new FilePhotoStorage(dataDirectory());
+        Album first = saveAlbum("Album A");
+        Album second = saveAlbum("Album B");
+        Result<PhotoId> added = new AddPhotoUseCase(albums, photos, new FileImageInspector(), storage)
+                .execute(first.id(), fixture("tiny.jpg"));
+        assertTrue(added.isOk());
+        PhotoId photoId = ((Result.Ok<PhotoId>) added).value();
+
+        assertTrue(new AddPhotoToAlbumUseCase(albums, photos).execute(first.id(), second.id(), photoId).isOk());
+
+        assertTrue(albums.findById(second.id()).orElseThrow().contains(photoId));
+        try (Stream<Path> copies = Files.list(dataDirectory().resolve("photos"))) {
+            assertEquals(1, copies.count());
+        }
     }
 
     @Test
