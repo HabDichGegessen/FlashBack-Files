@@ -190,15 +190,32 @@ Ziel: Ein Album mit 100 JPEG-Fotos nach A-10 (je etwa 4 MB) ist in jeder von fü
 
 Referenzgerät: MacBook Pro 14" (2021, MacBookPro18,3), Apple M1 Pro (8 Kerne), 16 GB RAM, macOS 27.0.1. Jeder Durchlauf erfordert einen frisch gestarteten App-Prozess.
 
-| Durchlauf | Dauer (ms) | ≤ 3000 ms? |
-|---|---:|---|
-| 1 | ausstehend | ausstehend |
-| 2 | ausstehend | ausstehend |
-| 3 | ausstehend | ausstehend |
-| 4 | ausstehend | ausstehend |
-| 5 | ausstehend | ausstehend |
+**Messung vom 06.12.2026** auf dem Referenzgerät (MacBookPro18,3, macOS 27.0.1, Akkubetrieb), Oracle JDK 25.0.1, JavaFX 21.0.13.1, Stand `main` bei `e0167d3`.
 
-**Ergebnis/Bewertung:** Noch nicht gemessen. Diese Arbeitsumgebung ist Windows; sie ersetzt das in A-14 festgelegte MacBook nicht. Das Ergebnis wird nach Ausführung auf dem Referenzgerät ergänzt. Zusätzliches Verhalten bei 1000 Fotos oder vielen Alben ist außerhalb der NFA und wird getrennt notiert.
+- **Testdaten:** `performance/Nfa01Fixture` (unter `src/test`) erzeugt 100 JPEG-Fotos mit 4032 × 3024 Pixeln (12 Megapixel), im Schnitt 4,01 MB (A-10), jedes mit anderem Inhalt, und fügt sie über `AddPhotoUseCase` einem Album hinzu, also mit Prüfung und Bildkopie wie in der App.
+- **Ablauf:** `performance/Nfa01Run` startet die App über `Main` in einem neuen Prozess, wartet, bis die Albenübersicht da ist, und drückt dann „Öffnen“. Gemessen wird die Dauer, die die App selbst als `A-14 end … durationMs` protokolliert. Danach zählt das Programm die angezeigten Fotos und die Kacheln mit Hinweis statt Foto; nur `photosShown=100 hints=0` gilt als vollständig angezeigt.
+- **Nachmessen (macOS/Linux, wie auf dem Referenzgerät):** Der Datenordner hängt dort an `user.home` (A-12), deshalb mit einem leeren Testordner starten, damit vorhandene Alben unberührt bleiben. Unter Windows liegt er unter `%LOCALAPPDATA%` (README), `-Duser.home` würde dort die echten Alben öffnen; auch der Trenner `:` im Klassenpfad gilt nur unter macOS/Linux. Klassenpfad aus `./mvnw test-compile dependency:build-classpath -Dmdep.outputFile=cp.txt -Dmdep.includeScope=test`, dann einmal `java -Duser.home=<Testordner> -cp "target/classes:target/test-classes:$(cat cp.txt)" de.dhbw.photoalbum.performance.Nfa01Fixture` und fünfmal dasselbe mit `Nfa01Run`.
+
+| Durchlauf | Dauer (ms) | angezeigte Fotos | ≤ 3000 ms? |
+|---|---:|---:|---|
+| 1 | 1379 | 100 | ja |
+| 2 | 1443 | 100 | ja |
+| 3 | 1647 | 100 | ja |
+| 4 | 1520 | 100 | ja |
+| 5 | 1377 | 100 | ja |
+| **Durchschnitt** | **1473** | | |
+
+**Ergebnis/Bewertung: NFA-01 erfüllt.** Alle fünf Messungen liegen unter 3 Sekunden, die längste mit 1647 ms bei 55 % der Grenze (A-09). Vor den fünf gewerteten Messungen lief ein Probedurchlauf zum Prüfen des Ablaufs (1471 ms); er ist nicht gewertet.
+
+**Einschränkungen der Messung:**
+
+- Der Klick wird mit `Button.fire()` ausgelöst. Das ruft denselben Handler auf wie ein Mausklick, und dort setzt die App den ersten Zeitstempel; die Messstrecke nach A-14 ist also dieselbe.
+- `A-14 end` ist eine Näherung für „das letzte Foto ist gezeichnet“: geloggt wird nach dem Layout des Pulses, der auf das Einfügen des letzten Fotos folgt (`AlbumView.logWhenDrawn`). JavaFX meldet nicht, wann ein Frame tatsächlich auf dem Bildschirm ist.
+- Die Bilddateien lagen im Dateicache des Betriebssystems, weil sie kurz vorher geschrieben und gelesen wurden. Ein Kaltstart nach einem Neustart des Rechners ist nicht gemessen.
+- Gemessen mit JDK 25, weil auf dem Referenzgerät kein JDK 21 installiert ist; kompiliert ist die App für Java 21 (`maven.compiler.release`). Der Rechner lief im Akkubetrieb.
+- Die Testfotos sind künstlich (Farbverlauf mit Rauschen). Dekodiert wird wie bei echten Fotos; Größe und Auflösung entsprechen A-10.
+
+Zusätzliches Verhalten bei 1000 Fotos oder vielen Alben ist außerhalb der NFA und wird getrennt notiert. Nach Änderungen am Laden der Fotos ist die Messung zu wiederholen.
 
 ## 8. Usability-Test (NFA-05)
 
@@ -234,7 +251,40 @@ Die Suite ist ein späteres manuelles/modelbasiertes Evaluationsset, keine autom
 
 ## 10. Coverage und Mutation
 
-JaCoCo-Bericht und Klassen-/Branch-Coverage entstehen mit `.\mvnw.cmd verify`; HTML-Bericht: `target/site/jacoco/index.html`. Die drei Klassen mit der niedrigsten Branch-Coverage nach dem aktuellen vollständigen Lauf stehen unten. Bei gleicher Coverage sind weitere Klassen mit 0 % als Gleichstand genannt.
+Der JaCoCo-Bericht entsteht mit `./mvnw verify` unter `target/site/jacoco/index.html`; in der CI liegt er als Artefakt `jacoco-report` an jedem Lauf (ADR-004). JaCoCo zeigt unter „Lines“ die Statement Coverage (wurde jede Anweisung ausgeführt?) und unter „Branches“ die Branch Coverage (wurde jede Entscheidung mit ja und nein durchlaufen?). Branch Coverage ist das stärkere Kriterium: 100 % Branch bedeutet 100 % Statement, aber nicht umgekehrt (Block 6, Folien 5 und 6).
+
+### 10.1 Coverage je Schicht
+
+Stand: `main` bei Commit `db52d6b`, 168 Tests, alle grün, JaCoCo 0.8.16, erhoben am 05.12.2026.
+
+| Schicht (Paket) | Zeilen (Statement) | Zweige (Branch) | Bewertung |
+|---|---:|---:|---|
+| `domain` | 137/141 = 97 % | 29/34 = 85 % | gut; die fünf fehlenden Zweige sind unten erklärt |
+| `application` | 217/222 = 98 % | 32/32 = 100 % | gut |
+| `infrastructure` | 238/293 = 81 % | 88/127 = 69 % | ausreichend; Lücken fast nur in technischen Fehlerpfaden, eine fachlich relevante Lücke im JSON-Format |
+| `ui` | 0/415 = 0 % | 0/70 = 0 % | bewusst nicht automatisiert, manuell geprüft |
+| `Main` (Composition Root) | 0/23 = 0 % | 0/3 = 0 % | bewusst nicht automatisiert |
+| **gesamt** | 592/1094 = 54 % | 149/266 = 56 % | ohne Aussagekraft, siehe unten |
+
+**`domain`:** Hier stehen alle Geschäftsregeln (ARCHITECTURE.md, Abschnitt 3), deshalb ist das die wichtigste Zahl. `Album`, also auch `Album.addPhoto`, ist zu 100 % abgedeckt. Die gelben Zeilen sind technische Schutzprüfungen, keine Fachregeln:
+
+| Klasse, Zeile | Bedingung | nicht durchlaufener Zweig | warum |
+|---|---|---|---|
+| `Photo`, Konstruktor | `sizeBytes < 0` | ja: negative Größe | kommt aus `ImageInspector` nie vor, kein AK |
+| `Photo.describe` | `newTitle == null`, `newDescription == null` | ja: `null` statt Text | die Oberfläche übergibt immer einen Text; `null` gilt als leer |
+| `ContentHash`, Konstruktor | `hex == null`, Muster für 64 Hex-Zeichen | ja: kein gültiger Hash | `FileImageInspector` liefert immer einen gültigen SHA-256 |
+
+Die rote Zeile `AlbumName.toString` ist keine Entscheidung; sie wird in keinem Test aufgerufen. Tests für die fehlenden Zweige stehen in Abschnitt 10.4.
+
+**`application`:** Die Use Cases koordinieren nur, jeder Zweig ist durchlaufen. Es fehlen drei `catch`-Blöcke: `AddPhotoUseCase` bei `UnreadableFileException` (die Datei war bei `isReadable` lesbar, beim Lesen dann nicht mehr), das Ignorieren eines Fehlers beim Zurücklöschen der Kopie und `ShowAlbumUseCase` bei einem Lesefehler. `FakeImageInspector` kann `UnreadableFileException` nicht auslösen; das ist ein seltener Zeitfall, deshalb vertretbar.
+
+**`infrastructure`:** Die meisten Lücken sind `catch (IOException)`-Pfade in `FilePhotoStorage`, `FileAlbumRepository` und `FileImageInspector`, die sich mit `@TempDir` kaum zuverlässig auslösen lassen, sowie der Zweig für das jeweils andere Betriebssystem in `DataDirectory`. Fachlich relevant ist eine Lücke in `AlbumJson`: Das Escaping für `\`, Zeilenumbruch, Wagenrücklauf, Tab und Steuerzeichen und der passende Teil im `Parser` werden nie ausgeführt. Eine Beschreibung mit Zeilenumbruch oder ein Name mit `\` ist also beim Speichern und Laden ungetestet (NFA-02). Dafür sollte ein Integrationstest ergänzt werden, der solche Texte speichert und nach einem Neustart vergleicht.
+
+**`ui` und `Main`:** Die Oberfläche hat keine Geschäftsregeln (ARCHITECTURE.md, Abschnitt 3) und wird über die manuellen Systemtests in Abschnitt 5 und den Usability-Test in Abschnitt 8 geprüft. `Main` verdrahtet nur; ein Fehler dort fällt beim ersten Start auf. 0 % ist hier eine bewusste Entscheidung, keine Lücke.
+
+**Gesamtwert:** 56 % Branch Coverage gesamt sagt wenig, weil die Oberfläche fast die Hälfte des Codes ausmacht. Aussagekräftig sind die Werte für `domain` und `application`. Hohe Coverage allein beweist keine Qualität: Ein Test kann Code ausführen, ohne etwas zu prüfen. Dass die Tests in der Domäne auch prüfen, zeigen die Mutationen in Abschnitt 10.2.
+
+### 10.2 Mutation von Hand
 
 | Mutation in `Album.addPhoto` | Beobachteter fehlschlagender Test |
 |---|---|
@@ -244,8 +294,44 @@ JaCoCo-Bericht und Klassen-/Branch-Coverage entstehen mit `.\mvnw.cmd verify`; H
 
 Die drei Mutationen wurden laut PR-Review am 05.12.2026 ausgeführt; die jeweils genannten Tests schlugen fehl.
 
-**Drei Klassen mit niedrigster Branch-Coverage** (JaCoCo-Lauf mit 161 Tests; Gleichstand bei 0 %):
+### 10.3 Klassen mit der niedrigsten Branch Coverage
 
-1. `AlbumView` – 0/37 Branches (0 %)
-2. `AlbumOverview` – 0/19 Branches (0 %)
-3. `AlbumNameDialog` – 0/4 Branches (0 %; gleichauf mit `PhotoDescriptionDialog` und `FlashbackStyle`)
+Stand wie 10.1 (168 Tests).
+
+| | gesamt | ohne `ui` und `Main` |
+|---|---|---|
+| 1 | `AlbumView` – 0/37 (0 %) | `ContentHash` – 2/4 (50 %) |
+| 2 | `AlbumOverview` – 0/19 (0 %) | `AlbumJson.Parser` – 34/57 (60 %) |
+| 3 | `AlbumNameDialog` – 0/4 (0 %; gleichauf mit `PhotoDescriptionDialog`) | `AlbumJson` – 17/26 (65 %) |
+
+Die Klassen der Oberfläche sind bewusst nicht automatisiert getestet (10.1). Die rechte Spalte zeigt, wo sich zusätzliche Tests lohnen.
+
+### 10.4 Whitebox-Prüfung der Domäne
+
+**`Album.addPhoto`** (FA-03, FA-04, A-13) hat zwei Entscheidungen, also 2 + 1 = 3 Pfade (McCabe, Block 6, Folie 8). `Objects.requireNonNull` und das `anyMatch` im Stream zählt JaCoCo nicht als eigene Zweige.
+
+| Entscheidung | ja | nein |
+|---|---|---|
+| E1 `duplicate` (gleicher `ContentHash` schon im Album) | `DuplicatePhotoException` | weiter zu E2 |
+| E2 `photos.size() >= MAX_PHOTOS` | `AlbumFullException` | Foto wird angehängt |
+
+| Pfad | E1 | E2 | Ergebnis | Test in `AlbumTest` |
+|---|---|---|---|---|
+| P1 | ja | – | Duplikat gemeldet | `rejectsDuplicateContent` (AK-03.2/03.4), `reportsDuplicateBeforeFullAlbum` (A-13) |
+| P2 | nein | ja | Album voll gemeldet | `rejectsHundredAndFirstPhoto` (AK-04.3) |
+| P3 | nein | nein | Foto hinten angehängt | `addsPhotoAtTheEnd` (AK-04.1), Grenze `acceptsHundredthPhoto` (AK-04.2) |
+
+JaCoCo zeigt für `addPhoto` 4/4 Zweige; es gab dort keinen fehlenden Zweig, also auch keinen neuen Test. Dass die Tests die Zweige nicht nur ausführen, sondern prüfen, zeigen die Mutationen in 10.2.
+
+**Weitere Methoden mit fehlenden Zweigen** (die gelben Zeilen aus 10.1). Die neuen Tests halten nur das bestehende Verhalten fest; am Produktionscode ändert sich nichts.
+
+| Methode | Zweig, der fehlte | neuer Test | Art |
+|---|---|---|---|
+| `Photo`-Konstruktor | `sizeBytes < 0` ja | `PhotoTest.rejectsNegativeSize` | Fehler |
+| `Photo.describe` | `newTitle == null` ja, `newDescription == null` ja | `PhotoTest.treatsNullTitleAndDescriptionAsEmpty` (AK-05.4) | Grenze |
+| `ContentHash`-Konstruktor | `hex == null` ja | `ContentHashTest.rejectsNull` | Fehler |
+| `ContentHash`-Konstruktor | Muster passt nicht | `ContentHashTest.rejectsSixtyThreeHexCharacters`, `rejectsNonHexCharacter` | Grenze, Fehler |
+
+Dazu kommt `ContentHashTest.normalizesUpperCaseHex` (AK-03.4, A-05): Ein Hash in Großbuchstaben wird klein gespeichert und ist gleich dem kleingeschriebenen. Sonst würde derselbe Inhalt nicht als Duplikat erkannt.
+
+Ergebnis mit 174 Tests: `domain` 140/141 Zeilen, **34/34 Zweige (100 %)**; `ContentHash` 4/4 statt 2/4. Die einzige rote Zeile bleibt `AlbumName.toString` (keine Entscheidung).

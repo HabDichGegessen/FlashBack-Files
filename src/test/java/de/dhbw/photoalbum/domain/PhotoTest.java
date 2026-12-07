@@ -153,6 +153,26 @@ class PhotoTest {
         assertEquals(499, photo.description().length());
     }
 
+    @Test
+    @Tag("fehler")
+    @DisplayName("Whitebox (Photo-Konstruktor): negative Dateigröße wird abgelehnt")
+    void rejectsNegativeSize() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Photo(PhotoId.newId(), hash(1), ImageFormat.JPEG, -1));
+    }
+
+    @Test
+    @Tag("grenze")
+    @DisplayName("AK-05.4 (Whitebox describe): null als Titel und Beschreibung gilt als leer")
+    void treatsNullTitleAndDescriptionAsEmpty() {
+        Photo photo = Photo.restore(PhotoId.newId(), hash(1), ImageFormat.JPEG, 1_000, "Alt", "Alt");
+
+        photo.describe(null, null);
+
+        assertEquals("", photo.title());
+        assertEquals("", photo.description());
+    }
+
     // ---- Tags (CR-1.3, FA-13, FA-14) ----
 
     private static Photo photoWithTags(String... tags) {

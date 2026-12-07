@@ -191,6 +191,21 @@ class AddPhotoUseCaseTest {
     }
 
     @Test
+    @DisplayName("NFA-02, ADR-002: Speichern scheitert, Kopie lässt sich nicht löschen – SAVE_FAILED, "
+            + "Album unverändert, Kopie bleibt bis zum Abgleich")
+    void saveFailureWithUndeletableCopy() {
+        repository.failOnSave();
+        storage.failOnAnyDelete();
+
+        Result<?> result = useCase.execute(albumId, NEU);
+
+        assertEquals(Reason.SAVE_FAILED, errorOf(result));
+        assertEquals(2, savedPhotoCount(albumId));
+        // Die Kopie bleibt liegen; der Abgleich beim nächsten Start entfernt sie (ADR-002).
+        assertEquals(1, storage.storedCopies().size());
+    }
+
+    @Test
     @DisplayName("NFA-02: Ablegen der Kopie scheitert – Album unverändert")
     void storeCopyFailureLeavesAlbumUnchanged() {
         storage.failOnStore();

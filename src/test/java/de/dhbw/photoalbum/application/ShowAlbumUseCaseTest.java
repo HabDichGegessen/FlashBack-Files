@@ -162,6 +162,16 @@ class ShowAlbumUseCaseTest {
     }
 
     @Test
+    @DisplayName("readPhoto: Album lässt sich nicht lesen, LOAD_FAILED statt Exception (ADR-003)")
+    void readPhotoReportsLoadFailure() {
+        Photo photo = TestPhotos.jpeg(1);
+        Album album = saveAlbumWithPhotos(photo);
+        repository.failOnFindById();
+
+        assertEquals(Reason.LOAD_FAILED, errorOf(useCase.readPhoto(album.id(), photo.id())));
+    }
+
+    @Test
     @DisplayName("readPhoto: Foto gehört nicht zum Album, PHOTO_NOT_FOUND")
     void readPhotoNotInAlbum() {
         Album album = saveAlbumWithPhotos(TestPhotos.jpeg(1));

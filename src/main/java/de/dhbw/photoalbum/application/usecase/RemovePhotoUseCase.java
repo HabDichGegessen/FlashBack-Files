@@ -10,7 +10,6 @@ import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 
 import java.util.Objects;
-import java.util.Optional;
 
 /**
  * UC-06 Foto entfernen (FA-10, NFA-04). Ablauf wie beim Löschen eines Albums (ARCHITECTURE.md 6.2): erst das Album
@@ -32,17 +31,10 @@ public final class RemovePhotoUseCase {
     public Result<Void> execute(AlbumId albumId, PhotoId photoId) {
         Objects.requireNonNull(albumId, "albumId");
         Objects.requireNonNull(photoId, "photoId");
-        Optional<Album> found;
-        try {
-            found = albums.findById(albumId);
-        } catch (StorageException e) {
-            return Result.error(Reason.LOAD_FAILED);
-        }
-        if (found.isEmpty()) {
-            return Result.error(Reason.ALBUM_NOT_FOUND);
-        }
-        Album album = found.get();
+        return AlbumAccess.withAlbum(albums, albumId, album -> remove(album, photoId));
+    }
 
+    private Result<Void> remove(Album album, PhotoId photoId) {
         Photo removed;
         try {
             removed = album.removePhoto(photoId);
@@ -50,11 +42,10 @@ public final class RemovePhotoUseCase {
             return Result.error(ErrorTranslator.toReason(e));
         }
 
-        try {
-            albums.save(album);
-        } catch (StorageException e) {
+        Result<Void> saved = AlbumAccess.save(albums, album, null);
+        if (!saved.isOk()) {
             // Kopie noch nicht angefasst: Album und Foto sind unverändert (NFA-02).
-            return Result.error(Reason.SAVE_FAILED);
+            return saved;
         }
 
         try {

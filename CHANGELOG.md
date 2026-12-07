@@ -5,6 +5,23 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+### Added
+
+- Teststrategie und Traceability für die Akzeptanzkriterien sowie Domänen-, Use-Case-, Integrations- und Dateieingabe-Tests (#64, #67–#72, #152).
+- Evaluation Set für den Entwurf der Funktion „Beschreibung vorschlagen“ (#75).
+- Messung von NFA-01 auf dem Referenzgerät (A-14): Ein Album mit 100 Fotos nach A-10 ist in allen fünf Messungen nach höchstens 1,7 Sekunden vollständig angezeigt (Grenze 3 Sekunden, #73).
+
+### Changed
+
+- Dependabot aktualisiert JavaFX auf 21.0.13.1, Surefire auf 3.6.1, JaCoCo auf 0.8.16 sowie `actions/checkout` auf v7, `setup-java` auf v6 und `upload-artifact` auf v7.
+- Die Use Cases laden und speichern ein Album über eine gemeinsame Stelle (`AlbumAccess`); das Verhalten ist unverändert (#85, docs/REFACTORING.md).
+
+### Known limitations
+
+- Fotos werden ohne Vorschaubilder geladen, und für den Duplikat-Vergleich wird jede Bilddatei ganz gelesen.
+- Usability-Test (NFA-05) steht noch aus (#74).
+- Die KI-Funktion „Beschreibung vorschlagen“ ist nur entworfen, nicht implementiert.
+
 ## [0.1.0] - 2026-12-05
 
 Erster lauffähiger Kern: Alben und Fotos lassen sich lokal verwalten. Alle zehn funktionalen Anforderungen (FA-01 bis FA-10) sind umgesetzt.

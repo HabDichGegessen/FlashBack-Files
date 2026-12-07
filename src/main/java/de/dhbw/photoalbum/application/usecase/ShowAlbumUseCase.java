@@ -47,29 +47,18 @@ public final class ShowAlbumUseCase {
     /** Öffnet ein Album mit seinen Fotos, ohne die Bilddaten zu lesen (FA-07, AK-07.1). */
     public Result<Album> openAlbum(AlbumId albumId) {
         Objects.requireNonNull(albumId, "albumId");
-        try {
-            return albums.findById(albumId)
-                    .<Result<Album>>map(Result::ok)
-                    .orElseGet(() -> Result.error(Reason.ALBUM_NOT_FOUND));
-        } catch (StorageException e) {
-            return Result.error(Reason.LOAD_FAILED);
-        }
+        return AlbumAccess.withAlbum(albums, albumId, Result::ok);
     }
 
     /** Liest die Bildkopie eines Fotos; ist sie nicht lesbar, kommt {@link Reason#PHOTO_UNREADABLE} (A-08). */
     public Result<byte[]> readPhoto(AlbumId albumId, PhotoId photoId) {
         Objects.requireNonNull(albumId, "albumId");
         Objects.requireNonNull(photoId, "photoId");
-        Optional<Album> album;
-        try {
-            album = albums.findById(albumId);
-        } catch (StorageException e) {
-            return Result.error(Reason.LOAD_FAILED);
-        }
-        if (album.isEmpty()) {
-            return Result.error(Reason.ALBUM_NOT_FOUND);
-        }
-        Optional<Photo> photo = album.get().photos().stream().filter(p -> p.id().equals(photoId)).findFirst();
+        return AlbumAccess.withAlbum(albums, albumId, album -> readCopy(album, photoId));
+    }
+
+    private Result<byte[]> readCopy(Album album, PhotoId photoId) {
+        Optional<Photo> photo = album.photos().stream().filter(p -> p.id().equals(photoId)).findFirst();
         if (photo.isEmpty()) {
             return Result.error(Reason.PHOTO_NOT_FOUND);
         }
