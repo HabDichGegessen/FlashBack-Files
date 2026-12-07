@@ -469,3 +469,21 @@ Fragen an das Team, nicht an den Auftraggeber; weder in ARCHITECTURE.md noch in 
 | P-02 | Bekommt `Photo.restore` einen Parameter für Tags? **Entschieden:** ja, als zusätzliche Variante mit Tags, die dieselben Tag-Regeln prüft wie das Zuweisen; die bisherige Variante ohne Tags bleibt (so umgesetzt in #169). | `Photo`, `PhotoJson`, `InMemoryPhotoRepository` | `PhotoTest#restoreChecksTagRules` (neu); die drei bisherigen `PhotoTest`-Tests bleiben grün (6.1) |
 | P-03 | Behält `DescribePhotoUseCase.execute` die `albumId`, obwohl Titel und Beschreibung am Foto geändert werden? | `DescribePhotoUseCase`, `PhotoDescriptionDialog` | `DescribePhotoUseCaseTest#unknownAlbum` und übrige Aufrufe |
 | P-04 | Name und Schicht der Klasse für die Migration (in 5.2 nicht genannt) | `Main`, `FileAlbumRepository`, neue Klasse | Test der Migration, Integrationstest (6.2) |
+
+### 6.8 Rückblick (#92)
+
+Die Stunden sind rückblickende Näherungswerte aus unserer Zusammenarbeit, keine gemessenen oder personengenau aufgeschlüsselten Team-Stunden. Die Schätzung pro Teil ist ebenfalls rückblickend angesetzt.
+
+| Teil | Geschätzt (h) | Tatsächlich, grob geschätzt (h) |
+|---|---:|---:|
+| #86 a | 1 | 0,5 |
+| #86 b1 | 1 | 0,5 |
+| #86 b2 | 1 | 0,5 |
+| #87 | 1 | 0,5 |
+| #88 | 1 | 0,25 |
+| Doku aus 5.5 | 1 | 1 |
+| **Summe für die geschätzten Teile** | **6** | **3,25** |
+| #89 Regressionstests | keine Schätzung in 6.4 | 0,5 |
+| **Summe einschließlich #89** | **keine Schätzung für #89** | **3,75** |
+
+Verglichen mit der rückblickenden Schätzung von 6 Stunden liegt der grob geschätzte Ist-Aufwand bei 3,25 Stunden für die geschätzten Teile; inklusive #89 sind es 3,75 Stunden, für das keine Schätzung vorliegt. Überraschend war, dass für #88 trotz abgeschlossener Abhängigkeit #86 der benötigte Use Case zum Aufnehmen eines Fotos in ein weiteres Album noch ergänzt werden musste. Im Review fiel außerdem auf, dass ein Filter-Refresh eine Warnmeldung verdecken konnte. Daraus nehmen wir mit, Abhängigkeiten anhand der tatsächlich benötigten Funktionen zu prüfen und Meldungen nach UI-Aktualisierungen gezielt zu testen.
