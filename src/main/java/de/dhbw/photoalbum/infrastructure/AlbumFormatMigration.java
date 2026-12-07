@@ -24,9 +24,10 @@ import java.util.stream.Stream;
  * temporäre Datei (NFA-02); nach einem Abbruch bleibt die Albumdatei Version 1, und der nächste Lauf kommt zum
  * selben Ergebnis. {@code photos/} bleibt unberührt. Werte werden unverändert übernommen, Ids in der Schreibweise
  * von {@code PhotoId}, die auch die Bildkopie trägt. Version 2 bleibt; unbekannte Versionen und Dateien, die
- * {@link AlbumJson#read} ablehnt (die App überspringt sie), bleiben unverändert in {@link Outcome#untouched()}.
+ * {@link AlbumJson#readVersionOne} ablehnt, bleiben unverändert in {@link Outcome#untouched()}.
  * <p>
- * Noch nicht in {@code Main} aufgerufen, erst wenn {@link FileAlbumRepository} Version 2 lesen kann (#86, #87).
+ * {@code Main} ruft sie beim Start vor dem Abgleich auf (R-01). Bis dahin liest die App keine Datei in Version 1 und
+ * überschreibt sie deshalb auch nicht (#186).
  * Name und Schicht sind ein Vorschlag zu P-04.
  */
 public final class AlbumFormatMigration {
@@ -81,7 +82,7 @@ public final class AlbumFormatMigration {
                         && version.compareTo(BigDecimal.valueOf(CURRENT_VERSION)) == 0;
                 return current ? FileResult.CURRENT : FileResult.UNTOUCHED;
             }
-            AlbumJson.read(text); // nur migrieren, was die App heute lesen kann; sonst bleibt die Datei unberührt
+            AlbumJson.readVersionOne(text); // nur migrieren, was die Regeln erfüllt; sonst bleibt die Datei unberührt
             StringBuilder references = new StringBuilder();
             for (Object entry : AlbumJson.array(root.get("photos"))) {
                 Map<String, Object> photo = AlbumJson.object(entry);

@@ -17,7 +17,7 @@ import java.util.Map;
 
 /**
  * Wandelt ein {@link Album} in das JSON-Format aus ARCHITECTURE.md, Abschnitt 2, und zurück: Version 2 nach ADR-005
- * mit Verweisen je Foto; Version 1 wird noch gelesen (siehe {@link AlbumFormatMigration}). Eigene kleine Umwandlung
+ * mit Verweisen je Foto; Version 1 liest nur {@link AlbumFormatMigration} (#186). Eigene kleine Umwandlung
  * ohne Bibliothek, weil das Format nur wenige feste Felder hat. Beim Lesen baut {@link Album#restore} das Album auf,
  * die Domäne prüft dabei alle Regeln erneut; eine unbekannte {@code formatVersion} wird abgelehnt (5.3).
  */
@@ -51,16 +51,29 @@ final class AlbumJson {
     }
 
     /**
-     * @throws IllegalArgumentException wenn der Text kein gültiges Album beschreibt (kein JSON, Feld fehlt,
-     *                                  falscher Typ oder ein Wert verletzt eine Regel der Domäne)
+     * Liest eine Albumdatei in Version 2. Version 1 wird abgelehnt wie eine defekte Datei: Die App darf sie nicht
+     * lesen und danach als Version 2 ohne Fotodaten überschreiben; das darf nur die Migration (#186, 5.3, R-01).
+     *
+     * @throws IllegalArgumentException wenn der Text kein gültiges Album in Version 2 beschreibt (kein JSON, andere
+     *                                  Version, Feld fehlt, falscher Typ oder ein Wert verletzt eine Regel der Domäne)
      */
     static Album read(String json) {
+        return read(json, false);
+    }
+
+    /** Nur für {@link AlbumFormatMigration}: prüft eine Albumdatei in Version 1 mit allen Regeln (#186). */
+    static Album readVersionOne(String json) {
+        return read(json, true);
+    }
+
+    private static Album read(String json, boolean versionOne) {
         try {
             Map<String, Object> root = object(parse(json));
-            boolean versionOne = !root.containsKey("formatVersion");
-            if (!versionOne && !(root.get("formatVersion") instanceof BigDecimal version
-                    && version.compareTo(BigDecimal.valueOf(FORMAT_VERSION)) == 0)) {
-                throw new IllegalArgumentException("unsupported formatVersion " + root.get("formatVersion"));
+            Object version = root.get("formatVersion");
+            boolean expected = versionOne ? !root.containsKey("formatVersion")
+                    : version instanceof BigDecimal number && number.compareTo(BigDecimal.valueOf(FORMAT_VERSION)) == 0;
+            if (!expected) {
+                throw new IllegalArgumentException("unsupported formatVersion " + version);
             }
             List<PhotoRef> photos = new ArrayList<>();
             for (Object entry : array(root.get("photos"))) {
@@ -77,8 +90,8 @@ final class AlbumJson {
     }
 
     /**
-     * Version 1 (vor ADR-005): Fotos eingebettet. Gelesen wird sie, bis {@link AlbumFormatMigration} sie umgeschrieben
-     * hat; das Album übernimmt nur die Verweise, alle Regeln am Foto werden trotzdem geprüft.
+     * Version 1 (vor ADR-005): Fotos eingebettet. Nur für die Migration; das Album übernimmt nur die Verweise, alle
+     * Regeln am Foto werden trotzdem geprüft.
      */
     private static Photo embeddedPhoto(Map<String, Object> p) {
         return Photo.restore(

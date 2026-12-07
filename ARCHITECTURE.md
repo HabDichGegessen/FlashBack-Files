@@ -96,7 +96,7 @@ Hier stehen nur Ports, die gebaut werden; der entworfene Port DescriptionSuggest
 | Punkt | Festlegung |
 |---|---|
 | Felder | wie in `Album`, `PhotoRef` und `Photo`; `id` ist eine UUID (`AlbumId`, `PhotoId`), `hash` der SHA-256 als 64 Hex-Zeichen, `format` `JPEG` oder `PNG`. Das Album hält je Foto nur `id` und `hash`; Titel, Beschreibung und Tags stehen einmal in der Fotodatei und gelten in jedem Album, in dem das Foto liegt (CR-1.1) |
-| `formatVersion` | eine Albumdatei ohne das Feld ist Version 1 (Fotos eingebettet, vor ADR-005); eine unbekannte Version wird nicht gelesen, der Abgleich beim Start löscht dann nichts (CHANGE_REQUEST.md 5.3) |
+| `formatVersion` | eine Albumdatei ohne das Feld ist Version 1 (Fotos eingebettet, vor ADR-005). Sie liest nur die Migration; bis dahin gilt sie für die App wie eine defekte Datei und wird nicht überschrieben (#186). Eine unbekannte Version wird nicht gelesen; in beiden Fällen löscht der Abgleich beim Start nichts (CHANGE_REQUEST.md 5.3) |
 | Fotodaten | unter `photo-data/`, nicht unter `photos/`, weil `deleteCopiesExcept` dort jede Datei löscht, die nicht `<photoId>.<jpg\|png>` heißt. Eine defekte Fotodatei gilt als nicht vorhanden; ist es die des vorhandenen Fotos, findet A-18 es nicht, und „Foto hinzufügen“ legt ein neues Foto an. Verloren geht nichts, die Datei bleibt (#181) |
 | Bildkopien | eine je Foto, benannt nach der `PhotoId`, Endung aus `ImageFormat.fileExtension()`; `PhotoStorage` braucht keine `AlbumId`. Liegt dieselbe Datei schon als Foto vor, wird dieses aufgenommen, ohne zweite Kopie (A-18) |
 | Datenordner | lokal und nicht synchronisiert (A-12); Windows z. B. `%LOCALAPPDATA%\PhotoAlbum`, macOS `~/Library/Application Support/PhotoAlbum` |
