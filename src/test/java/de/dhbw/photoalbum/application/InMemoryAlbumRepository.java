@@ -24,6 +24,7 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
     private boolean failOnFindAll;
     private boolean failOnFindById;
     private boolean failOnDelete;
+    private boolean unreadableAlbum;
 
     public void failOnSave() {
         this.failOnSave = true;
@@ -39,6 +40,11 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
 
     public void failOnDelete() {
         this.failOnDelete = true;
+    }
+
+    /** Wie eine defekte Albumdatei: {@link #findAll()} übergeht sie, {@link #hasUnreadableAlbums()} meldet sie. */
+    public void addUnreadableAlbum() {
+        this.unreadableAlbum = true;
     }
 
     @Override
@@ -63,6 +69,14 @@ public final class InMemoryAlbumRepository implements AlbumRepository {
             throw new StorageException("simulated: read failed", null);
         }
         return store.values().stream().map(InMemoryAlbumRepository::copy).toList();
+    }
+
+    @Override
+    public boolean hasUnreadableAlbums() {
+        if (failOnFindAll) {
+            throw new StorageException("simulated: read failed", null);
+        }
+        return unreadableAlbum;
     }
 
     /** Anzahl gespeicherter Alben, auch wenn {@link #findAll()} gerade einen Fehler simuliert. */

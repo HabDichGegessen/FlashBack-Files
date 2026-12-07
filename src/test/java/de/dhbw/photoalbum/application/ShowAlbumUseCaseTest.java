@@ -198,6 +198,11 @@ class ShowAlbumUseCaseTest {
         }
 
         @Override
+        public boolean hasUnreadableAlbums() {
+            throw new StorageException("simulated: cannot read", null);
+        }
+
+        @Override
         public void delete(AlbumId id) {
             throw new UnsupportedOperationException();
         }

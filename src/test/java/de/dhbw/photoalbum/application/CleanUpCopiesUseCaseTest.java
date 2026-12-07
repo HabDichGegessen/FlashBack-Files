@@ -109,6 +109,21 @@ class CleanUpCopiesUseCaseTest {
     }
 
     @Test
+    @DisplayName("#172: eine Albumdatei ist nicht lesbar – keine Kopie wird gelöscht, LOAD_FAILED")
+    void deletesNothingWhenAnAlbumFileIsUnreadable() {
+        Photo kept = TestPhotos.jpeg(9);
+        saveAlbumWith(kept);
+        Photo ofUnreadableAlbum = TestPhotos.jpeg(10);
+        storage.storeCopy(ofUnreadableAlbum, ANY_FILE);
+        repository.addUnreadableAlbum();
+
+        Result<?> result = useCase.execute();
+
+        assertEquals(Reason.LOAD_FAILED, assertInstanceOf(Result.Error.class, result).reason());
+        assertEquals(Set.of(kept.id(), ofUnreadableAlbum.id()), storage.storedCopies());
+    }
+
+    @Test
     @DisplayName("Löschen einer Kopie scheitert: Result.warning (AK-09.3, AK-10.3)")
     void reportsWarningWhenCleanUpFails() {
         storage.storeCopy(TestPhotos.jpeg(8), ANY_FILE);
@@ -132,6 +147,11 @@ class CleanUpCopiesUseCaseTest {
 
         @Override
         public List<Album> findAll() {
+            throw new StorageException("simulated: cannot read", null);
+        }
+
+        @Override
+        public boolean hasUnreadableAlbums() {
             throw new StorageException("simulated: cannot read", null);
         }
 
