@@ -141,7 +141,7 @@ Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruch
 | AK-10.4 | Fehler | Use-Case-Test | `RemovePhotoUseCaseTest.leftoverCopyIsRemovedOnNextStart`, `CleanUpCopiesUseCaseTest.removesCopyOfRemovedPhoto` |
 | AK-10.5 | Normal | Use-Case-Test | `RemovePhotoUseCaseTest.otherAlbumKeepsRemovedPhotoWithTitle` |
 | AK-10.6 | Normal | Use-Case-Test | `RemovePhotoUseCaseTest.removesPhotoAndItsCopy` |
-| AK-11.1 | Normal | Use-Case-Test | `AddPhotoToAlbumUseCaseTest.addsExistingPhotoWithoutCopyingItsData` |
+| AK-11.1 | Normal | Use-Case-Test, Integrationstest | `AddPhotoToAlbumUseCaseTest.addsExistingPhotoWithoutCopyingItsData`; `AlbumPersistenceIntegrationTest.photoInSecondAlbumHasExactlyOneCopy` (echte Dateien: genau eine Bildkopie) |
 | AK-11.2 | Grenze | Grenzwertanalyse | `AddPhotoToAlbumUseCaseTest.acceptsOneHundredthPhoto` |
 | AK-11.3 | Fehler | Grenzwertanalyse | `AddPhotoToAlbumUseCaseTest.rejectsFullAlbum` |
 | AK-11.4 | Fehler | Äquivalenzklasse | `AddPhotoToAlbumUseCaseTest.rejectsPhotoAlreadyInTarget` |
@@ -169,7 +169,7 @@ Die Art kennzeichnet den Akzeptanztest als Normal-, Fehler-, Grenz- oder Abbruch
 | AK-15.2 | Grenze | Grenzwertanalyse | `ShowAlbumUseCaseTest.filterMatchesAllPhotosWhenAllHaveTheTag` |
 | AK-15.3 | Normal | Use-Case-Test | `ShowAlbumUseCaseTest.filtersAlbumPhotosByTagIgnoringCase` |
 | AK-15.4 | Normal | Äquivalenzklasse | `ShowAlbumUseCaseTest.filtersAlbumPhotosByTagIgnoringCase` |
-| AK-15.5 | Normal | Use-Case-Test | `ShowAlbumUseCaseTest.tagsOfReturnsUniqueTagsFromOpenedAlbum` |
+| AK-15.5 | Normal | Use-Case-Test | `ShowAlbumUseCaseTest.tagsOfReturnsUniqueTagsFromOpenedAlbum` prüft, welche Tags zur Auswahl stehen (ohne „Ski“ aus Album B), in der Reihenfolge ihres Vorkommens. „Alle“ und die alphabetische Sortierung ergänzt `AlbumView`; das ist nur manuell geprüft (AI_USAGE.md Fall 6) |
 | AK-15.6 | Normal | manueller Test | nur Oberfläche („Alle“ in der Filterauswahl); manuell geprüft, Protokoll in AI_USAGE.md Fall 6 (#88) |
 | AK-NFA-02.1 | Fehler | Entscheidungstabelle | `AddPhotoUseCaseTest.saveFailureLeavesNoTrace` |
 | AK-KS-01.1 | Normal | Manueller Systemtest | ausstehend; Testprotokoll mit Datum, Tester:in und Commit-Version fehlt |
