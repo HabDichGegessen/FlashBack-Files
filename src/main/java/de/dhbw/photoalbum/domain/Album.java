@@ -70,6 +70,21 @@ public final class Album {
         findPhoto(photoId).removeTag(tag);
     }
 
+    /**
+     * Ersetzt das Foto mit derselben {@code PhotoId} durch den neuen Stand (#86 b1, ADR-005): Übergang, solange das
+     * Album seine Fotos noch selbst hält und Titel, Beschreibung und Tags über das {@code PhotoRepository} geändert
+     * werden. Entfällt mit #86 b2, wenn das Album nur noch Verweise hält.
+     */
+    public void replacePhoto(Photo photo) {
+        Objects.requireNonNull(photo, "photo");
+        int index = photos.indexOf(findPhoto(photo.id()));
+        photos.set(index, photo);
+    }
+
+    public boolean contains(PhotoId photoId) {
+        return photos.stream().anyMatch(p -> p.id().equals(photoId));
+    }
+
     private Photo findPhoto(PhotoId photoId) {
         return photos.stream()
                 .filter(p -> p.id().equals(photoId))

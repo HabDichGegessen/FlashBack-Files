@@ -9,6 +9,7 @@ import static de.dhbw.photoalbum.domain.TestPhotos.albumWith;
 import static de.dhbw.photoalbum.domain.TestPhotos.hash;
 import static de.dhbw.photoalbum.domain.TestPhotos.jpeg;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -163,5 +164,21 @@ class AlbumTest {
         assertThrows(PhotoNotFoundException.class, () -> album.assignTag(PhotoId.newId(), new PhotoTag("Strand")));
         assertThrows(PhotoNotFoundException.class, () -> album.removeTag(PhotoId.newId(), new PhotoTag("Strand")));
         assertTrue(album.photos().get(0).tags().isEmpty());
+    }
+
+    @Test
+    @DisplayName("#86 b1: replacePhoto ersetzt das Foto mit derselben Id an seiner Stelle; contains kennt die Fotos")
+    void replacesPhotoInPlace() {
+        Album album = albumWith(3);
+        Photo second = album.photos().get(1);
+        Photo changed = Photo.restore(second.id(), second.hash(), second.format(), second.sizeBytes(), "Neu", "");
+
+        album.replacePhoto(changed);
+
+        assertEquals("Neu", album.photos().get(1).title());
+        assertEquals(3, album.photoCount());
+        assertTrue(album.contains(second.id()));
+        assertFalse(album.contains(PhotoId.newId()));
+        assertThrows(PhotoNotFoundException.class, () -> album.replacePhoto(TestPhotos.jpeg(99)));
     }
 }

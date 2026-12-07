@@ -9,6 +9,7 @@ import de.dhbw.photoalbum.domain.AlbumName;
 import de.dhbw.photoalbum.domain.Photo;
 import de.dhbw.photoalbum.domain.PhotoId;
 import de.dhbw.photoalbum.domain.TestPhotos;
+import de.dhbw.photoalbum.infrastructure.AlbumPhotoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,7 +43,8 @@ class DescribePhotoUseCaseTest {
     @BeforeEach
     void setUp() {
         repository = new InMemoryAlbumRepository();
-        useCase = new DescribePhotoUseCase(repository);
+        // #86 b1: der Übergangs-Adapter hält Titel und Beschreibung weiter im Album, das Verhalten bleibt gleich.
+        useCase = new DescribePhotoUseCase(repository, new AlbumPhotoRepository(repository));
     }
 
     private void givenPhotoA(String title, String description) {
